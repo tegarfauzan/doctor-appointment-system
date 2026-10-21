@@ -20,12 +20,6 @@
 - ![Pending](https://img.shields.io/badge/Status-Pending-f59e0b?style=flat-square) **Payment Gateway & Webhook:** Menggantikan unggah bukti transfer manual dengan pembayaran otomatis.
 - ![Pending](https://img.shields.io/badge/Status-Pending-f59e0b?style=flat-square) **Realtime Slot Update:** Sinkronisasi status slot terisi secara *realtime* menggunakan WebSockets (Laravel Reverb).
 
-## Highlight Teknis
-- **Service-Repository Pattern (Backend):** Memisahkan *Controller* dari logika bisnis (*Service*) dan query Eloquent (*Repository*) agar kode modular dan mudah diuji.
-- **Multi-Guard RBAC (Keamanan):** Mengamankan seluruh *endpoint* API dan rute *client* menggunakan kombinasi **Laravel Sanctum** (SPA *cookie session*), **Spatie Permission**, dan React `ProtectedRoute`.
-- **Dynamic Slot Availability:** Menghitung ketersediaan 18 slot jadwal dokter (sliding window H+1 s/d H+3, 6 jam operasional/hari) secara dinamis dari tabel transaksi tanpa redundansi tabel jadwal statis.
-- **End-to-End Type Safety & Validation:** Validasi berlapis menggunakan skema **Zod + React Hook Form** di sisi *frontend* dan `FormRequest` di sisi *backend*, termasuk penanganan unggah berkas *multipart/form-data* bukti bayar.
-
 ## Fitur Utama
 **Portal Pasien (Customer)**
 - **Eksplorasi & Filter Dokter:** Mencari dokter berdasarkan kombinasi poliklinik spesialis dan lokasi rumah sakit.
@@ -36,6 +30,12 @@
 **Portal Klinik (Manager)**
 - **Manajemen Master Data:** Operasi CRUD penuh untuk data Rumah Sakit, Spesialisasi, Profil Dokter, dan penugasan poliklinik RS.
 - **Verifikasi Transaksi:** Meninjau bukti pembayaran pasien dan menyetujui atau menolak pesanan konsultasi.
+
+## Highlight Teknis
+- **Service-Repository Pattern (Backend):** Memisahkan *Controller* dari logika bisnis (*Service*) dan query Eloquent (*Repository*) agar kode modular dan mudah diuji.
+- **Multi-Guard RBAC (Keamanan):** Mengamankan seluruh *endpoint* API dan rute *client* menggunakan kombinasi **Laravel Sanctum** (SPA *cookie session*), **Spatie Permission**, dan React `ProtectedRoute`.
+- **Dynamic Slot Availability:** Menghitung ketersediaan 18 slot jadwal dokter (sliding window H+1 s/d H+3, 6 jam operasional/hari) secara dinamis dari tabel transaksi tanpa redundansi tabel jadwal statis.
+- **End-to-End Type Safety & Validation:** Validasi berlapis menggunakan skema **Zod + React Hook Form** di sisi *frontend* dan `FormRequest` di sisi *backend*, termasuk penanganan unggah berkas *multipart/form-data* bukti bayar.
 
 ## Sekilas Proyek & Peran Saya
 - **Masalah & Solusi:** Menggantikan pencatatan janji temu medis manual yang rawan bentrok dengan sistem reservasi slot dokter otomatis dan verifikasi pembayaran terpusat.
