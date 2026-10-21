@@ -1,0 +1,387 @@
+<!--
+KERANGKA CLAUDE.md / GEMINI.md (Fullstack Web)
+Cara pakai:
+- Hapus section yang tidak relevan. Target akhir: < 300 baris.
+- Tulis hanya hal yang TIDAK bisa disimpulkan AI dari membaca kode.
+- Pakai kalimat perintah, spesifik, bisa diverifikasi. ("Pakai 2 spasi" > "Format rapi")
+- Ganti semua [PLACEHOLDER]. Hapus komentar HTML ini setelah selesai.
+- GEMINI.md: isi sama, cukup rename. Dukung import: @./docs/arsitektur.md
+-->
+
+# [Nama Proyek]
+
+> [Satu kalimat: aplikasi ini apa, untuk siapa, masalah apa yang diselesaikan]
+
+- **Status:** [prototype | MVP | production]
+- **Repo type:** [single repo | monorepo (pnpm/turborepo/nx)]
+- **Terakhir diperbarui:** [YYYY-MM-DD]
+
+---
+
+## 1. Project Overview
+
+- **Tujuan bisnis:** [...]
+- **User utama:** [role: admin, customer, dll]
+- **Fitur inti:** [fitur 1, fitur 2, fitur 3]
+- **Non-goals (jangan dibangun/diubah):** [...]
+- **Glosarium domain:**
+
+| Istilah | Arti di proyek ini |
+|---|---|
+| [Order] | [...] |
+| [Tenant] | [...] |
+
+---
+
+## 2. Tech Stack
+
+| Layer | Teknologi | Versi | Catatan |
+|---|---|---|---|
+| Runtime | [Node.js] | [22.x] | [pakai .nvmrc] |
+| Package manager | [pnpm] | [9.x] | **Jangan pakai npm/yarn** |
+| Frontend | [Next.js App Router / React / Vue / Svelte] | [..] | [..] |
+| Language | [TypeScript strict] | [5.x] | [..] |
+| Styling | [Tailwind / CSS Modules] | [..] | [..] |
+| UI lib | [shadcn/ui / MUI] | [..] | [..] |
+| State/data fetching | [TanStack Query / Zustand / Redux] | [..] | [..] |
+| Forms & validation | [React Hook Form + Zod] | [..] | [..] |
+| Backend | [Next API / NestJS / Express / Laravel / Go] | [..] | [..] |
+| Database | [PostgreSQL / MySQL / MongoDB] | [..] | [..] |
+| ORM | [Prisma / Drizzle / TypeORM] | [..] | [..] |
+| Cache/queue | [Redis / BullMQ] | [..] | [..] |
+| Auth | [NextAuth / Clerk / JWT custom] | [..] | [..] |
+| Testing | [Vitest / Jest / Playwright] | [..] | [..] |
+| Infra | [Docker / Vercel / AWS / VPS] | [..] | [..] |
+
+---
+
+## 3. Struktur Repo
+
+```
+[root]/
+├── apps/
+│   ├── web/            # [frontend]
+│   └── api/            # [backend]
+├── packages/
+│   ├── ui/             # [shared components]
+│   ├── config/         # [eslint, tsconfig shared]
+│   └── types/          # [shared types/schemas]
+├── prisma/             # [schema & migrations]
+├── docs/               # [dokumentasi tambahan]
+├── scripts/            # [script utilitas]
+└── .github/workflows/  # [CI]
+```
+
+- **Entry point:** [path]
+- **Lokasi file penting:** [routes: `...`, schema: `...`, env validation: `...`]
+- **Aturan lokasi:** [komponen baru → `...`, util baru → `...`, hook baru → `...`]
+
+---
+
+## 4. Commands
+
+> Selalu jalankan dari root kecuali dinyatakan lain.
+
+| Tujuan | Command |
+|---|---|
+| Install | `[pnpm install]` |
+| Dev (semua) | `[pnpm dev]` |
+| Dev (spesifik) | `[pnpm --filter web dev]` |
+| Build | `[pnpm build]` |
+| Lint | `[pnpm lint]` |
+| Lint + fix | `[pnpm lint --fix]` |
+| Format | `[pnpm format]` |
+| Typecheck | `[pnpm typecheck]` |
+| Unit test | `[pnpm test]` |
+| Test satu file | `[pnpm test path/to/file.test.ts]` |
+| E2E | `[pnpm test:e2e]` |
+| DB migrate (dev) | `[pnpm db:migrate]` |
+| DB generate client | `[pnpm db:generate]` |
+| DB seed | `[pnpm db:seed]` |
+| DB studio | `[pnpm db:studio]` |
+| Docker up | `[docker compose up -d]` |
+
+**Verifikasi sebelum selesai (wajib):** `[pnpm lint && pnpm typecheck && pnpm test]`
+
+---
+
+## 5. Environment & Setup
+
+- **Prasyarat:** [Node 22, pnpm 9, Docker, PostgreSQL 16]
+- **Setup pertama kali:**
+  1. `[cp .env.example .env]`
+  2. `[pnpm install]`
+  3. `[docker compose up -d]`
+  4. `[pnpm db:migrate && pnpm db:seed]`
+  5. `[pnpm dev]`
+- **Env vars penting:**
+
+| Nama | Fungsi | Wajib | Contoh |
+|---|---|---|---|
+| `DATABASE_URL` | Koneksi DB | Ya | `postgresql://...` |
+| `[AUTH_SECRET]` | [...] | Ya | [...] |
+
+- **Aturan secret:** Jangan pernah commit `.env*` (kecuali `.env.example`). Jangan print/log secret. Env divalidasi di `[path/env.ts]`.
+
+---
+
+## 6. Arsitektur
+
+### 6.1 Gambaran Umum
+- **Pola:** [layered | modular monolith | microservices | feature-sliced]
+- **Alur request:** `[Client → Route/Controller → Service → Repository → DB]`
+- **Diagram/dokumen lengkap:** @[docs/architecture.md]
+
+### 6.2 Frontend
+- **Routing:** [App Router, `app/(group)/route/page.tsx`]
+- **Server vs Client Component:** [default Server; `"use client"` hanya jika perlu state/event]
+- **Data fetching:** [Server Components + fetch / TanStack Query di client]
+- **State management:** [server state → TanStack Query; UI state → useState/Zustand; jangan simpan server data di global store]
+
+### 6.3 Backend
+- **Layering:** [Controller tipis → Service (logika bisnis) → Repository (akses DB)]
+- **Validasi input:** [Zod di boundary, tidak ada trust ke client]
+- **Error handling:** [custom `AppError`, middleware global, format error di bawah]
+- **Auth & authorization:** [session/JWT, RBAC; cek permission di service, bukan hanya di UI]
+
+### 6.4 Database
+- **Skema sumber kebenaran:** `[prisma/schema.prisma]`
+- **Aturan migrasi:** [selalu buat migrasi baru; jangan edit migrasi yang sudah di-merge; migrasi harus backward compatible]
+- **Konvensi tabel/kolom:** [snake_case, `id` UUID, `created_at`, `updated_at`, soft delete via `deleted_at`]
+- **Query:** [hindari N+1; gunakan `select`/`include` eksplisit; index untuk kolom filter/sort]
+
+### 6.5 API Contract
+- **Gaya:** [REST | tRPC | GraphQL]
+- **Base path & versioning:** [`/api/v1`]
+- **Format sukses:** `{ "data": ..., "meta": { ... } }`
+- **Format error:** `{ "error": { "code": "...", "message": "...", "details": ... } }`
+- **Pagination:** [cursor | offset; param `page`, `limit` (max 100)]
+- **Status code:** [200/201/204/400/401/403/404/409/422/500, dipakai konsisten]
+
+---
+
+## 7. Coding Conventions
+
+### 7.1 Umum
+- [TypeScript `strict`; **dilarang `any`** (pakai `unknown` + narrowing)]
+- [Prefer `const`, pure function, early return]
+- [Fungsi maks ~50 baris, file maks ~300 baris; pecah jika lebih]
+- [Tidak ada dead code, `console.log`, atau komentar TODO tanpa issue]
+- [Komentar menjelaskan **kenapa**, bukan **apa**]
+
+### 7.2 Penamaan
+| Jenis | Konvensi | Contoh |
+|---|---|---|
+| File komponen | [PascalCase] | `UserCard.tsx` |
+| File non-komponen | [kebab-case] | `format-date.ts` |
+| Variabel/fungsi | [camelCase] | `getUserById` |
+| Konstanta | [UPPER_SNAKE_CASE] | `MAX_RETRY` |
+| Type/Interface | [PascalCase, tanpa prefix `I`] | `UserProfile` |
+| Hook | [`use` prefix] | `useDebounce` |
+| Boolean | [`is/has/can` prefix] | `isLoading` |
+| Test | [`*.test.ts` sejajar file] | `user.service.test.ts` |
+
+### 7.3 Import & Modul
+- [Gunakan alias `@/` untuk import dari `src/`]
+- [Urutan: node/builtin → third-party → internal alias → relative → style]
+- [Dilarang circular import; dilarang import lintas fitur kecuali via public API `index.ts`]
+
+### 7.4 Error Handling & Logging
+- [Jangan telan error (`catch {}` kosong dilarang)]
+- [Throw `AppError` dengan code; tangani di boundary]
+- [Logger: `[pino/winston]`; jangan log PII/token/password]
+
+### 7.5 Format & Lint
+- [Prettier/ESLint/Biome config di `...`; jangan ubah tanpa diminta]
+- [Jangan menambah `eslint-disable` tanpa alasan tertulis]
+
+---
+
+## 8. Frontend Guidelines
+
+- **Komponen:** [fungsional, satu tanggung jawab, props bertipe eksplisit, hindari prop drilling > 2 level]
+- **Reuse dulu:** [cek `packages/ui` / `components/ui` sebelum membuat komponen baru]
+- **Styling:** [Tailwind utility; token warna/spacing dari `tailwind.config`; tidak ada inline style/hardcoded hex]
+- **Forms:** [React Hook Form + Zod; schema dibagi dengan backend di `packages/types`]
+- **Loading/empty/error state:** [wajib ada untuk setiap data fetching]
+- **Accessibility:** [semantic HTML, label untuk input, keyboard navigable, kontras WCAG AA]
+- **i18n:** [`next-intl`; tidak ada string hardcoded di UI; file terjemahan di `...`]
+- **Performance:** [lazy load route berat, `next/image`, hindari re-render tak perlu, jangan `useEffect` untuk data yang bisa di-derive]
+- **SEO/meta:** [metadata per halaman publik]
+
+---
+
+## 9. Backend Guidelines
+
+- **Endpoint baru wajib:** validasi input → authz check → logika di service → response sesuai kontrak → test.
+- **Idempotency:** [endpoint POST pembayaran/kritikal memakai idempotency key]
+- **Transaksi:** [operasi multi-write harus dalam transaksi DB]
+- **Background job:** [BullMQ; job harus idempotent & retry-safe]
+- **Rate limiting:** [diterapkan di `...`]
+- **File upload:** [validasi tipe/ukuran, simpan di `S3/...`, jangan di filesystem server]
+- **Third-party API:** [bungkus dalam adapter di `...`; timeout & retry wajib]
+
+---
+
+## 10. Testing
+
+- **Strategi:** [unit untuk logika bisnis, integration untuk API+DB, E2E untuk alur kritis]
+- **Aturan:** [bug fix wajib disertai test regresi; fitur baru wajib test; jangan hapus/skip test agar hijau]
+- **Mocking:** [mock hanya boundary eksternal; DB test pakai `...`]
+- **Naming:** `describe('[unit]') → it('should [perilaku] when [kondisi]')`
+- **Coverage minimum:** [80% untuk `services/`]
+- **Fixture/factory:** [lokasi `...`]
+
+---
+
+## 11. Git Workflow
+
+- **Branch:** `[main]` (protected) ← `[feat|fix|chore|refactor]/[ticket]-[deskripsi-singkat]`
+- **Commit:** [Conventional Commits] → `feat(auth): add refresh token rotation`
+- **Commit kecil & atomik;** jangan campur refactor dengan fitur.
+- **PR:** [judul jelas, deskripsi + cara test, screenshot untuk UI, link issue; min 1 reviewer]
+- **Jangan:** force push ke `main`, rewrite history yang sudah di-push, commit file besar/binary/secret.
+
+---
+
+## 12. Security
+
+- Validasi & sanitasi **semua** input; gunakan parameterized query (via ORM).
+- Cegah XSS (jangan `dangerouslySetInnerHTML` tanpa sanitasi), CSRF, SSRF, IDOR.
+- Cek authorization di **server** untuk setiap resource (cek kepemilikan/tenant).
+- Password: [argon2/bcrypt]; token: [httpOnly + secure + sameSite cookie].
+- Header keamanan & CORS: [dikonfigurasi di `...`, whitelist origin eksplisit].
+- Dependensi: [`pnpm audit` di CI; jangan tambah dependensi tanpa alasan].
+- Data sensitif/PII: [dienkripsi/dimask; jangan masuk log].
+
+---
+
+## 13. Performance & Observability
+
+- **Target:** [LCP < 2.5s, API p95 < 300ms]
+- **Budget bundle:** [...]
+- **Caching:** [strategi `...`]
+- **Monitoring:** [Sentry / Datadog / OpenTelemetry]
+- **Logging level:** [info prod, debug dev]
+- **Healthcheck:** [`/api/health`]
+
+---
+
+## 14. CI/CD & Deployment
+
+- **CI:** [GitHub Actions: lint → typecheck → test → build]
+- **Environment:** [dev | staging | production, URL `...`]
+- **Deploy:** [auto dari `main` ke staging; production manual approve]
+- **Migrasi DB saat deploy:** [`pnpm db:migrate:deploy` sebelum rilis]
+- **Rollback:** [prosedur singkat]
+- **Feature flags:** [tool & konvensi]
+
+---
+
+## 15. Cara Kerja AI di Repo Ini
+
+### Alur kerja
+1. **Pahami dulu:** baca file terkait sebelum mengubah; cari pola yang sudah ada dan ikuti.
+2. **Rencana singkat** untuk perubahan > [3 file] atau yang menyentuh DB/auth/pembayaran; minta konfirmasi sebelum eksekusi.
+3. **Ubah minimal:** hanya yang diminta. Jangan refactor/rename/format file lain.
+4. **Verifikasi:** jalankan `[pnpm lint && pnpm typecheck && pnpm test]`; perbaiki sampai hijau.
+5. **Laporkan:** ringkas apa yang diubah, kenapa, dan apa yang belum diverifikasi.
+
+### Definition of Done
+- [ ] Sesuai konvensi & arsitektur di atas
+- [ ] Lint, typecheck, test lolos
+- [ ] Test baru/diperbarui untuk perubahan perilaku
+- [ ] Tidak ada secret, `console.log`, atau kode mati
+- [ ] Migrasi & `.env.example` diperbarui jika perlu
+- [ ] Dokumentasi/README diperbarui jika perilaku publik berubah
+
+### Boundaries
+
+**✅ Selalu**
+- Ikuti pola kode yang sudah ada
+- Validasi input di boundary
+- Tambah test untuk logika baru
+- Gunakan tipe eksplisit
+
+**⚠️ Tanya dulu**
+- Menambah/menghapus dependensi
+- Mengubah skema DB atau membuat migrasi
+- Mengubah kontrak API publik / breaking change
+- Mengubah auth, permission, atau konfigurasi CI/CD
+- Perubahan lintas banyak modul
+
+**🚫 Jangan pernah**
+- Commit/log secret atau `.env`
+- Edit file hasil generate (`[prisma/client, *.generated.*, dist/, .next/]`)
+- Edit migrasi yang sudah ter-apply
+- Menonaktifkan lint/test/type check agar lolos
+- Menjalankan command destruktif (`rm -rf`, `DROP`, `git push --force`, `db reset`) tanpa konfirmasi
+- Mengarang API/library yang tidak ada; verifikasi di dokumentasi/kode
+
+### Gaya komunikasi
+- [Bahasa Indonesia untuk penjelasan; kode, komentar, nama variabel, commit dalam bahasa Inggris]
+- [Singkat, langsung ke inti, tanpa basa-basi]
+- [Jika ragu atau spesifikasi ambigu: tanyakan, jangan berasumsi diam-diam]
+
+---
+
+## 16. Playbook Tugas Umum
+
+### Menambah endpoint API
+1. Definisikan schema Zod di `[path]`
+2. Buat route/controller di `[path]`
+3. Logika di service `[path]`, query di repository `[path]`
+4. Tambah authz check
+5. Tulis test (unit + integration)
+6. Update dokumentasi API `[path]`
+
+### Menambah halaman/fitur UI
+1. Buat route di `[path]`
+2. Reuse komponen dari `[path]`
+3. Tangani loading/empty/error state
+4. Tambah i18n key & a11y check
+5. Tambah test komponen/E2E
+
+### Menambah/mengubah tabel DB
+1. Ubah `[schema]`
+2. `[pnpm db:migrate --name deskripsi]`
+3. Update seed, tipe, dan repository
+4. Pastikan migrasi backward compatible
+
+### Menambah env var
+1. Tambah ke validasi `[path/env.ts]`
+2. Tambah ke `.env.example`
+3. Dokumentasikan di section 5
+4. Beritahu tim untuk update secret di environment deploy
+
+---
+
+## 17. Known Issues, Gotchas & Tech Debt
+
+- [Bug/keanehan yang sudah diketahui + workaround]
+- [Area rapuh: `path/...` — hati-hati karena ...]
+- [Keputusan sengaja yang terlihat salah: "X dibuat begini karena Y"]
+- [Library yang dilarang/deprecated + penggantinya]
+- [Hal yang sering salah dilakukan AI/kontributor baru]
+
+---
+
+## 18. Referensi & Dokumen Terkait
+
+- Arsitektur: @[docs/architecture.md]
+- Panduan API: @[docs/api.md]
+- Design system: @[docs/design-system.md]
+- ADR (keputusan arsitektur): `[docs/adr/]`
+- PRD/spec: [link]
+- Figma: [link]
+- Dashboard monitoring: [link]
+- Kontak/owner modul: [tim/nama]
+
+<!--
+CATATAN TOOL-SPESIFIK
+- Claude Code: CLAUDE.md di root (project), ~/.claude/CLAUDE.md (global), dan subfolder (per-modul, dimuat on-demand). Dukung `@path` import. Edit cepat dengan `#`; cek dengan `/memory`; generate awal dengan `/init`.
+- Gemini CLI: GEMINI.md di root, ~/.gemini/GEMINI.md (global), dan subfolder. Dukung `@file.md` import; cek dengan `/memory show`, muat ulang `/memory refresh`.
+- Pola monorepo: root = aturan umum, `apps/web/CLAUDE.md` = aturan frontend, `apps/api/CLAUDE.md` = aturan backend.
+- Agar satu sumber kebenaran: buat AGENTS.md lalu di CLAUDE.md/GEMINI.md cukup tulis `@AGENTS.md` + tambahan spesifik tool.
+- Perbarui file ini setiap kali AI mengulang kesalahan yang sama: tambahkan aturannya di sini.
+-->
