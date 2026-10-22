@@ -5,6 +5,7 @@
 [![React](https://img.shields.io/badge/React-19.x-61DAFB?style=flat&logo=react)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.x-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com)
+[![Security](https://img.shields.io/badge/Security-PHP2Shell_Patched-22c55e?style=flat&logo=shield)](https://mallory.ai/blog/php-rce-rapid-response)
 
 🔗 **[Live Demo]**
 
@@ -32,6 +33,7 @@
 - **Verifikasi Transaksi:** Meninjau bukti pembayaran pasien dan menyetujui atau menolak pesanan konsultasi.
 
 ## Highlight Teknis
+- **Proactive Security & CVE Hardening:** Mengamankan platform dari kerentanan *remote code execution* interpreter (**PHP2Shell / CVE-2026-109618 & 109619**) melalui *runtime guardrail* di `composer.json` (`>= 8.3.36 / 8.2.35`) guna memastikan proteksi penuh di level *production* dan *CI/CD*.
 - **Service-Repository Pattern (Backend):** Memisahkan *Controller* dari logika bisnis (*Service*) dan query Eloquent (*Repository*) agar kode modular dan mudah diuji.
 - **Multi-Guard RBAC (Keamanan):** Mengamankan seluruh *endpoint* API dan rute *client* menggunakan kombinasi **Laravel Sanctum** (SPA *cookie session*), **Spatie Permission**, dan React `ProtectedRoute`.
 - **Dynamic Slot Availability:** Menghitung ketersediaan 18 slot jadwal dokter (sliding window H+1 s/d H+3, 6 jam operasional/hari) secara dinamis dari tabel transaksi tanpa redundansi tabel jadwal statis.
