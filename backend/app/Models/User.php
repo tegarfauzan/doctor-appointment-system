@@ -44,6 +44,10 @@ class User extends Authenticatable
             return null; // No image available
         }
 
+        if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
+            return $value;
+        }
+
         return url(Storage::url($value));
     }
 
