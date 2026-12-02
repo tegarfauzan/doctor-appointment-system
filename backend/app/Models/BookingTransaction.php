@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Storage;
 
 class BookingTransaction extends Model
 {
@@ -44,7 +43,10 @@ class BookingTransaction extends Model
             return null; // No image available
         }
 
-        return url(Storage::url($value));
-        // domainkita.com/storage/namafolder/buktitransaksi.png
+        if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
+            return $value;
+        }
+
+        return $this->id ? url('/api/transactions/' . $this->id . '/proof') : null;
     }
 }

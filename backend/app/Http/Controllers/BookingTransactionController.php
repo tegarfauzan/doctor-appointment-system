@@ -6,6 +6,7 @@ use App\Http\Resources\TransactionResource;
 use App\Services\BookingTransactionService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class BookingTransactionController extends Controller
 {
@@ -49,6 +50,32 @@ class BookingTransactionController extends Controller
         } catch (ModelNotFoundException $e) {
             return response()->json(['message' => 'Transaction not found'], 404);
         }
+    }
+
+    public function showProof(Request $request, int $id)
+    {
+        try {
+            $user = $request->user();
+            $transaction = $user->hasRole('manager')
+                ? $this->bookingTransactionService->getByIdForManager($id)
+                : $this->bookingTransactionService->getById($id, $user->id);
+        } catch (ModelNotFoundException $e) {
+            return response()->json(['message' => 'Transaction not found'], 404);
+        }
+
+        $proofPath = $transaction->getRawOriginal('proof');
+        if (!$proofPath || str_contains($proofPath, '..') || !Storage::disk('local')->exists($proofPath)) {
+            return response()->json(['message' => 'Proof file not found'], 404);
+        }
+
+        return Storage::disk('local')->response(
+            $proofPath,
+            basename($proofPath),
+            [
+                'Cache-Control' => 'private, no-store',
+                'X-Content-Type-Options' => 'nosniff',
+            ]
+        );
     }
 
 }

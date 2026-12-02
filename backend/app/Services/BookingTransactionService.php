@@ -75,7 +75,7 @@ class BookingTransactionService
 
     private function uploadProof(UploadedFile $file)
     {
-        return $file->store('proofs', 'public');
+        return $file->store('proofs', 'local');
     }
 
     public function updateStatus(int $id, string $status)

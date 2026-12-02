@@ -41,6 +41,8 @@ Route::middleware(['auth:sanctum', 'role:manager'])->group(function () {
 });
 
 Route::middleware(['auth:sanctum', 'role:customer|manager'])->group(function () {
+    Route::get('transactions/{id}/proof', [BookingTransactionController::class, 'showProof'])->whereNumber('id');
+
     Route::get('specialists', [SpecialistController::class, 'index']);
     Route::get('specialists/{specialist}', [SpecialistController::class, 'show']);
 
