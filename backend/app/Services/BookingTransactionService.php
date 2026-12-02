@@ -42,6 +42,11 @@ class BookingTransactionService
         return $this->bookingTransactionRepository->getById($id, $userId);
     }
 
+    public function getForProof(int $id, ?int $userId = null)
+    {
+        return $this->bookingTransactionRepository->getForProof($id, $userId);
+    }
+
     // disini sulit karena ada banyak logic yang harus dilakukan, mulai dari validasi, pengecekan jadwal, perhitungan harga, dan upload bukti pembayaran
     public function create(array $data)
     {

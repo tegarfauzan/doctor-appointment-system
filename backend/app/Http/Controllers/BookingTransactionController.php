@@ -56,9 +56,10 @@ class BookingTransactionController extends Controller
     {
         try {
             $user = $request->user();
-            $transaction = $user->hasRole('manager')
-                ? $this->bookingTransactionService->getByIdForManager($id)
-                : $this->bookingTransactionService->getById($id, $user->id);
+            $transaction = $this->bookingTransactionService->getForProof(
+                $id,
+                $user->hasRole('manager') ? null : $user->id
+            );
         } catch (ModelNotFoundException $e) {
             return response()->json(['message' => 'Transaction not found'], 404);
         }
@@ -72,7 +73,7 @@ class BookingTransactionController extends Controller
             $proofPath,
             basename($proofPath),
             [
-                'Cache-Control' => 'private, no-store',
+                'Cache-Control' => 'private, max-age=60',
                 'X-Content-Type-Options' => 'nosniff',
             ]
         );

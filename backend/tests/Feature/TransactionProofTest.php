@@ -9,6 +9,7 @@ use App\Models\Specialist;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Role;
@@ -94,10 +95,22 @@ class TransactionProofTest extends TestCase
             $orderResponse->json('proof')
         );
 
-        // Owner can download/view own proof.
+        // Owner can download/view own proof without loading relation tables.
+        DB::flushQueryLog();
+        DB::enableQueryLog();
         $ownerResponse = $this->get("/api/transactions/{$transactionId}/proof");
+        $queries = collect(DB::getQueryLog())->pluck('query')->implode(' ');
+        DB::disableQueryLog();
+
         $ownerResponse->assertOk();
         $ownerResponse->assertHeader('X-Content-Type-Options', 'nosniff');
+        $cacheControl = (string) $ownerResponse->headers->get('Cache-Control');
+        $this->assertStringContainsString('private', $cacheControl);
+        $this->assertStringContainsString('max-age=60', $cacheControl);
+        $this->assertStringNotContainsString('doctors', $queries);
+        $this->assertStringNotContainsString('hospitals', $queries);
+        $this->assertStringNotContainsString('specialists', $queries);
+        $this->assertStringNotContainsString('users', $queries);
 
         // Manager can download/view any customer's proof.
         Sanctum::actingAs($manager);

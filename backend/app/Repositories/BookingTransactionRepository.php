@@ -36,6 +36,13 @@ class BookingTransactionRepository
             ->firstOrFail();
     }
 
+    public function getForProof(int $id, ?int $userId = null)
+    {
+        return BookingTransaction::select(['id', 'proof'])
+            ->when($userId !== null, fn ($q) => $q->where('user_id', $userId))
+            ->findOrFail($id);
+    }
+
     public function create(array $data)
     {
         return BookingTransaction::create($data);
