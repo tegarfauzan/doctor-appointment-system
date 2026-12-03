@@ -126,6 +126,13 @@ class TransactionProofTest extends TestCase
         // Non-customer/non-manager role is forbidden.
         Sanctum::actingAs($doctorRoleUser);
         $this->getJson("/api/transactions/{$transactionId}/proof")->assertForbidden();
+
+        // Missing proof file on disk returns 404.
+        Storage::disk('local')->delete($rawProofPath);
+        Sanctum::actingAs($owner);
+        $this->getJson("/api/transactions/{$transactionId}/proof")
+            ->assertNotFound()
+            ->assertJson(['message' => 'Proof file not found']);
     }
 
     public function test_unauthenticated_request_to_proof_route_is_rejected(): void
