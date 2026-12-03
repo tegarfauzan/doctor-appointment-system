@@ -103,61 +103,37 @@ class DoctorService
         return $this->doctorRepository->filterBySpecialistAndHospital($hospitalId, $specialistId);
     }
 
-    public function getAvailableSlots(int $doctorId) // 11
+    public function getAvailableSlots(int $doctorId)
     {
-        $doctor = $this->doctorRepository->getById($doctorId, ['id']);
+        $doctor = $this->doctorRepository->findIdOrFail($doctorId);
 
-        $dates = collect([
-            now()->addDays(1)->startOfDay(), // 21 apr
-            now()->addDays(2)->startOfDay(), // 22
-            now()->addDays(3)->startOfDay(), // 23
-        ]);
+        $today = now()->startOfDay();
+        $dates = [
+            $today->copy()->addDays(1)->toDateString(),
+            $today->copy()->addDays(2)->toDateString(),
+            $today->copy()->addDays(3)->toDateString(),
+        ];
+        $endExclusive = $today->copy()->addDays(4)->toDateString();
 
         $timeSlots = ['10:30', '11:30', '13:30', '14:30', '15:30', '16:30'];
 
-        // semua di kumpulin disini slot yang belum di booking
-        $availability = [
-            // resultnya kayak gini
-                // "data": {
-                //     "2026-04-10": [
-                //         "10:30",
-                //         "11:30",
-                //         "13:30",
-                //         "14:30",
-                //         "15:30",
-                //         "16:30"
-                //     ],
-                //     "2026-04-11": [
-                //         "10:30",
-                //         "11:30",
-                //         "13:30",
-                //         "14:30",
-                //         "15:30",
-                //         "16:30"
-                //     ],
-                //     "2026-04-12": [
-                //         "10:30",
-                //         "11:30",
-                //         "13:30",
-                //         "14:30",
-                //         "15:30",
-                //         "16:30"
-                //     ]
-                // }
-        ];
+        $bookedSlots = [];
+        $bookings = $doctor->bookingTransactions()
+            ->where('started_at', '>=', $dates[0])
+            ->where('started_at', '<', $endExclusive)
+            ->get(['started_at', 'time_at']);
 
-        foreach ($dates as $date) {
-            $dateStr = $date->toDateString(); // ubah object tanggal menjadi string format YYYY-MM-DD
+        foreach ($bookings as $booking) {
+            $bookedSlots[$booking->started_at->toDateString()][$booking->time_at->format('H:i')] = true;
+        }
+
+        $availability = [];
+        foreach ($dates as $dateStr) {
             $availability[$dateStr] = [];
 
             foreach ($timeSlots as $time) {
-                $isTaken = $doctor->bookingTransactions()
-                    ->whereDate('started_at', $dateStr)
-                    ->whereTime('time_at', $time)
-                    ->exists(); // cek apakah ada booking dokter di tanggal $dateStr dan waktu $time
-
-                if (!$isTaken) { // jika slot waktu BELUM diambil (tidak ada booking)
-                    $availability[$dateStr][] = $time; // tambahkan slot waktu tersebut ke array ketersediaan untuk tanggal itu
+                if (!isset($bookedSlots[$dateStr][$time])) {
+                    $availability[$dateStr][] = $time;
                 }
             }
         }

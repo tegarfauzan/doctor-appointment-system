@@ -16,6 +16,11 @@ class DoctorRepository
         return Doctor::select($fields)->with(['specialist', 'hospital', 'bookingTransactions.user'])->findOrFail($id); // 'bookingTransactions.user' adalah load relasi di dalam load relasi
     }
 
+    public function findIdOrFail(int $id)
+    {
+        return Doctor::select('id')->findOrFail($id);
+    }
+
     public function create(array $data)
     {
         return Doctor::create($data);
