@@ -43,10 +43,6 @@ class BookingTransaction extends Model
             return null; // No image available
         }
 
-        if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
-            return $value;
-        }
-
         return $this->id ? url('/api/transactions/' . $this->id . '/proof') : null;
     }
 }
