@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Repositories\AuthRepository;
 use App\Models\User;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\UploadedFile;
 
 class AuthService
@@ -27,7 +28,7 @@ class AuthService
 
     private function uploadPhoto(UploadedFile $photo)
     {
-        return $photo->store('users', 'public');
+        return ImageOptimizer::storeAsWebp($photo, 'users', 400);
     }
 
     public function login(array $data)

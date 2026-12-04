@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Repositories\DoctorRepository;
 use App\Repositories\HospitalSpecialistRepository;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -35,7 +36,7 @@ class DoctorService
 
     private function uploadPhoto(UploadedFile $photo)
     {
-        return $photo->store('doctors', 'public');
+        return ImageOptimizer::storeAsWebp($photo, 'doctors', 800);
     }
 
     private function deletePhoto(string $photoPath)

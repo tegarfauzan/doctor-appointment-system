@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Repositories\HospitalRepository;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -18,7 +19,7 @@ class HospitalService
 
     private function uploadPhoto(UploadedFile $photo)
     {
-        return $photo->store('hospitals', 'public');
+        return ImageOptimizer::storeAsWebp($photo, 'hospitals', 800);
     }
 
     private function deletePhoto(string $photoPath)

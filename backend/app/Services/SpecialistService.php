@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Repositories\SpecialistRepository;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -27,7 +28,7 @@ class SpecialistService
 
     private function uploadPhoto(UploadedFile $photo): string
     {
-        return $photo->store('specialists', 'public'); // domainkita.com/storage/specialists/namafoto.png
+        return ImageOptimizer::storeAsWebp($photo, 'specialists', 400);
     }
 
     private function deletePhoto(string $photoPath)
