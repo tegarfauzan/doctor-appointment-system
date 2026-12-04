@@ -40,7 +40,7 @@ export interface Doctor {
   gender: string;
   specialist: Specialist;
   hospital: Hospital;
-  booking_transactions: BookingTransaction[];
+  booking_transactions?: BookingTransaction[];
   booking_transactions_count?: number;
 }
 
