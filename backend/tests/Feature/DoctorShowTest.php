@@ -108,7 +108,8 @@ class DoctorShowTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('specialist.id', $doctor->specialist_id)
             ->assertJsonPath('hospital.id', $doctor->hospital_id)
-            ->assertJsonMissingPath('booking_transactions');
+            ->assertJsonMissingPath('booking_transactions')
+            ->assertJsonMissingPath('booking_transactions_count');
 
         $this->assertStringNotContainsString('booking_transactions', $sqlLog);
         $this->assertStringNotContainsString('users', $sqlLog);
@@ -147,6 +148,7 @@ class DoctorShowTest extends TestCase
 
         $response->assertOk()
             ->assertJsonCount(20, 'booking_transactions')
+            ->assertJsonPath('booking_transactions_count', 25)
             ->assertJsonPath('booking_transactions.0.id', $createdIds[24])
             ->assertJsonPath('booking_transactions.0.user.id', $customer->id);
 

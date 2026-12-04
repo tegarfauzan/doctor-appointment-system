@@ -41,6 +41,7 @@ export interface Doctor {
   specialist: Specialist;
   hospital: Hospital;
   booking_transactions: BookingTransaction[];
+  booking_transactions_count?: number;
 }
 
 export interface BookingTransaction {

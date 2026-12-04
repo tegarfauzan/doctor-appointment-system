@@ -19,7 +19,10 @@ class DoctorRepository
             $relations['bookingTransactions'] = fn ($query) => $query->with('user')->latest()->limit(20);
         }
 
-        return Doctor::select($fields)->with($relations)->findOrFail($id);
+        return Doctor::select($fields)
+            ->with($relations)
+            ->when($withRecentTransactions, fn ($query) => $query->withCount('bookingTransactions'))
+            ->findOrFail($id);
     }
 
     public function findIdOrFail(int $id)
