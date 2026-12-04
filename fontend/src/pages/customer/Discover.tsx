@@ -86,6 +86,7 @@ function DiscoverPage() {
                 src="/assets/images/backgrounds/banner-full.webp"
                 className="size-full"
                 alt="banner"
+                fetchPriority="high"
               />
             </a>
           </div>
@@ -107,7 +108,7 @@ function DiscoverPage() {
               </Link>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              {specialists?.map((specialist) => (
+              {specialists?.map((specialist, index) => (
                 <Link
                   to={`/customer/discover/${specialist.id}/hospitals`}
                   key={specialist.id}
@@ -119,6 +120,7 @@ function DiscoverPage() {
                         src={specialist.photo}
                         className="size-full object-contain"
                         alt="icon"
+                        loading={index >= 4 ? "lazy" : undefined}
                       />
                     </div>
                     <div className="flex flex-col gap-[6px]">
@@ -178,6 +180,7 @@ function DiscoverPage() {
                               src={doctor.photo}
                               className="size-full object-cover"
                               alt="photo"
+                              loading="lazy"
                             />
                             <img
                               src="/assets/images/icons/available.svg"
@@ -264,6 +267,7 @@ function DiscoverPage() {
                           src="/assets/images/thumbnails/product-1.png"
                           className="size-full object-cover"
                           alt="photo"
+                          loading="lazy"
                         />
                       </div>
                       <div className="flex flex-col gap-2 py-5 px-4 bg-white">
@@ -292,6 +296,7 @@ function DiscoverPage() {
                           src="/assets/images/thumbnails/product-2.png"
                           className="size-full object-cover"
                           alt="photo"
+                          loading="lazy"
                         />
                       </div>
                       <div className="flex flex-col gap-2 py-5 px-4 bg-white">
@@ -320,6 +325,7 @@ function DiscoverPage() {
                           src="/assets/images/thumbnails/product-1.png"
                           className="size-full object-cover"
                           alt="photo"
+                          loading="lazy"
                         />
                       </div>
                       <div className="flex flex-col gap-2 py-5 px-4 bg-white">
@@ -348,6 +354,7 @@ function DiscoverPage() {
                           src="/assets/images/thumbnails/product-2.png"
                           className="size-full object-cover"
                           alt="photo"
+                          loading="lazy"
                         />
                       </div>
                       <div className="flex flex-col gap-2 py-5 px-4 bg-white">

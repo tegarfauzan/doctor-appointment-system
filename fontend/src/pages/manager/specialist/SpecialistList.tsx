@@ -93,7 +93,7 @@ const SpecialistList = () => {
             <div className="flex flex-col px-5 gap-5 flex-1">
               {specialists && specialists.length > 0 ? (
                 <div className="flex flex-col gap-5">
-                  {specialists.map((specialist) => (
+                  {specialists.map((specialist, index) => (
                     <React.Fragment key={specialist.id}>
                       <div className="card flex items-center justify-between gap-6">
                         <div className="flex items-center gap-4 w-[280px] shrink-0">
@@ -102,6 +102,7 @@ const SpecialistList = () => {
                               src={specialist.photo}
                               className="size-full object-contain"
                               alt="icon"
+                              loading={index >= 2 ? "lazy" : undefined}
                             />
                           </div>
                           <div className="flex flex-col gap-[6px] flex-1">

@@ -106,7 +106,7 @@ function BrowseDoctor() {
           </div>
         </div>
         <div className="flex flex-col gap-4">
-        {doctors?.map((doctor) => (
+        {doctors?.map((doctor, index) => (
 
           <Link to={`/customer/doctor/details/${doctor.id}`} key={doctor.id} className="card">
             <div className="flex flex-col rounded-2xl border border-monday-stroke  p-4 bg-white gap-4">
@@ -116,6 +116,7 @@ function BrowseDoctor() {
                     src={doctor.photo}
                     className="size-full object-cover"
                     alt="icon"
+                    loading={index >= 2 ? "lazy" : undefined}
                   />
                 </div>
                 <div className="flex flex-col gap-[6px] w-full">

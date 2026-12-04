@@ -91,7 +91,7 @@ const HospitalList = () => {
             <div className="flex flex-col px-5 gap-5 flex-1">
               {hospitals && hospitals.length > 0 ? (
                 <div className="flex flex-col gap-5">
-                  {hospitals.map((hospital) => (
+                  {hospitals.map((hospital, index) => (
                     <div className="card flex flex-col gap-5 p-4 rounded-2xl border border-monday-stroke">
                       <div className="flex items-center justify-between gap-6">
                         <div className="flex items-center gap-4 w-[380px] shrink-0">
@@ -100,6 +100,7 @@ const HospitalList = () => {
                               src={hospital.photo}
                               className="size-full object-cover"
                               alt="icon"
+                              loading={index >= 2 ? "lazy" : undefined}
                             />
                           </div>
                           <div className="flex flex-col gap-[6px] flex-1">

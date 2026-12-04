@@ -63,7 +63,7 @@ function BrowseSpecialist() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               {specialists &&
-                specialists.map((specialist) => (
+                specialists.map((specialist, index) => (
                   <Link
                     to={`/customer/discover/${specialist.id}/hospitals`}
                     key={specialist.id}
@@ -75,6 +75,7 @@ function BrowseSpecialist() {
                           src={specialist.photo}
                           className="size-full object-contain"
                           alt="icon"
+                          loading={index >= 4 ? "lazy" : undefined}
                         />
                       </div>
                       <div className="flex flex-col gap-[6px]">

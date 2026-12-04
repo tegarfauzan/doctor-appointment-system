@@ -85,7 +85,7 @@ function BrowseHospital() {
               </div>
             </div>
             <div className="flex flex-col gap-4">
-              {specialist.hospitals?.map((hospital) => (
+              {specialist.hospitals?.map((hospital, index) => (
                 <Link
                   key={hospital.id}
                   to={`/customer/hospital/details/${hospital.id}/${specialistId}`}
@@ -97,6 +97,7 @@ function BrowseHospital() {
                         src={hospital.photo}
                         className="size-full object-cover"
                         alt="thumbnail"
+                        loading={index >= 2 ? "lazy" : undefined}
                       />
                     </div>
                     <div className="flex flex-col gap-[6px] overflow-hidden">
