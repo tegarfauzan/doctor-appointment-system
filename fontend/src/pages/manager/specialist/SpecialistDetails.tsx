@@ -109,7 +109,7 @@ const SpecialistDetails = () => {
                 alt="icon"
               />
               <p className="font-semibold text-lg text-nowrap">
-                {specialist.doctors.length} Doctors
+                {specialist.doctors?.length ?? 0} Doctors
               </p>
             </div>
             <div className="flex items-center gap-4">

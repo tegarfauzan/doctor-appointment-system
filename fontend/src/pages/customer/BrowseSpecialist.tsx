@@ -89,7 +89,7 @@ function BrowseSpecialist() {
                             alt="icon"
                           />
                           <p className="font-semibold text-monday-gray leading-none">
-                            {specialist.doctors.length} Doctors
+                            {specialist.doctors_count} Doctors
                           </p>
                         </div>
                       </div>

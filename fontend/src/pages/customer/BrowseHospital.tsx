@@ -60,7 +60,7 @@ function BrowseHospital() {
                   alt="icon"
                 />
                 <p className="font-semibold text-monday-gray leading-none">
-                  {specialist.doctors.length} Doctors
+                  {specialist.doctors?.length ?? 0} Doctors
                 </p>
               </div>
             </div>
@@ -79,7 +79,7 @@ function BrowseHospital() {
                     alt="icon"
                   />
                   <p className="font-semibold text-monday-gray leading-none">
-                    {specialist.hospitals.length} Total Hospitals
+                    {specialist.hospitals?.length ?? 0} Total Hospitals
                   </p>
                 </div>
               </div>

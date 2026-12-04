@@ -9,7 +9,7 @@ class SpecialistRepository
 
     public function getAll(array $fields)
     {
-        return Specialist::select($fields)->latest()->with(['hospitals', 'doctors'])->paginate(10);
+        return Specialist::select($fields)->withCount('doctors')->latest()->paginate(10);
 
         // select id, name, photo ...
 

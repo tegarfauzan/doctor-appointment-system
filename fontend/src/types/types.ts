@@ -24,9 +24,9 @@ export interface Specialist {
   about: string;
   photo: string;
   doctors_count: number;
-  doctors: Doctor[];
-  hospitals_count: number;
-  hospitals: Hospital[];
+  doctors?: Doctor[];
+  hospitals_count?: number;
+  hospitals?: Hospital[];
 }
 
 export interface Doctor {

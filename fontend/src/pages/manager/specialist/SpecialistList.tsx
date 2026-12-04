@@ -131,7 +131,7 @@ const SpecialistList = () => {
                             alt="icon"
                           />
                           <p className="font-semibold text-lg text-nowrap">
-                            {specialist.doctors.length.toLocaleString("id")}{" "}
+                            {specialist.doctors_count.toLocaleString("id")}{" "}
                             Doctors
                           </p>
                         </div>
