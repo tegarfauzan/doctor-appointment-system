@@ -3,13 +3,7 @@ import { AuthProviderProps, User } from "../types/types";
 import { authService } from "../api/authService";
 import { AuthContext } from "../context/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
-
-const PUBLIC_PATHS = [
-  "/",
-  "/customer/login",
-  "/customer/register",
-  "/admin/login",
-];
+import { PUBLIC_PATHS } from "../api/axiosConfig";
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [user, setUser] = useState<User | null>(null);
