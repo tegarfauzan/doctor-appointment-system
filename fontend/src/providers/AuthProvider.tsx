@@ -4,46 +4,59 @@ import { authService } from "../api/authService";
 import { AuthContext } from "../context/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
 
+const PUBLIC_PATHS = [
+  "/",
+  "/customer/login",
+  "/customer/register",
+  "/admin/login",
+];
+
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const location = useLocation();  
+  const [initialized, setInitialized] = useState(false);
+  const location = useLocation();
   const navigate = useNavigate();
 
-  useEffect(() => {
+  const isPublicPath = PUBLIC_PATHS.includes(location.pathname);
+  const loading = !isPublicPath && !initialized;
 
-     
-    if (location.pathname === "/customer/register" || location.pathname === "/admin/login" || location.pathname === "/" || location.pathname === "/customer/login") {
-      setLoading(false);
+  useEffect(() => {
+    if (isPublicPath || initialized) {
       return;
     }
-    
-    const initializeUser = async () => { 
 
+    let cancelled = false;
+
+    const initializeUser = async () => {
       try {
         const userData = await authService.fetchUser();
-        if (userData) { 
-          setUser(userData);
-        } else {
-          setUser(null); 
+        if (!cancelled) {
+          setUser(userData ?? null);
         }
       } catch (error) {
         console.error("Error fetching user:", error);
-        setUser(null);  
+        if (!cancelled) {
+          setUser(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setInitialized(true);
+        }
       }
-      finally {
-        setLoading(false);
-      }
-
     };
 
     initializeUser();
-  }, [location]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isPublicPath, initialized]);
 
   const login = async (email: string, password: string) => {
     try {
       const userData = await authService.login(email, password);
       setUser(userData);
+      setInitialized(true);
     } catch (error) {
       console.error("Login error:", error);
       throw error;
@@ -53,13 +66,12 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const logout = async () => {
     try {
       await authService.logout();
-      setUser(null); 
+      setUser(null);
       navigate("/", { replace: true });
     } catch (error) {
       console.error("Logout failed", error);
     }
   };
-  
 
   return (
     <AuthContext.Provider value={{ user, setUser, loading, login, logout }}>
