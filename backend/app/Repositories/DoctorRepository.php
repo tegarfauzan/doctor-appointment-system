@@ -11,9 +11,15 @@ class DoctorRepository
         return Doctor::select($fields)->with(['specialist', 'hospital'])->latest()->paginate(10);
     }
 
-    public function getById(int $id, array $fields)
+    public function getById(int $id, array $fields, bool $withRecentTransactions = false)
     {
-        return Doctor::select($fields)->with(['specialist', 'hospital', 'bookingTransactions.user'])->findOrFail($id); // 'bookingTransactions.user' adalah load relasi di dalam load relasi
+        $relations = ['specialist', 'hospital'];
+
+        if ($withRecentTransactions) {
+            $relations['bookingTransactions'] = fn ($query) => $query->with('user')->latest()->limit(20);
+        }
+
+        return Doctor::select($fields)->with($relations)->findOrFail($id);
     }
 
     public function findIdOrFail(int $id)

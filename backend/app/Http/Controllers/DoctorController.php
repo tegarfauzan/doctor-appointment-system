@@ -26,11 +26,12 @@ class DoctorController extends Controller
         return response()->json(DoctorResource::collection($doctors));
     }
 
-    public function show(int $id)
+    public function show(Request $request, int $id)
     {
         try {
             $fields = ['*'];
-            $doctor = $this->doctorService->getById($id, $fields);
+            $isManager = (bool) $request->user()?->hasRole('manager');
+            $doctor = $this->doctorService->getById($id, $fields, $isManager);
             return response()->json(new DoctorResource($doctor));
         } catch (ModelNotFoundException $e) {
             return response()->json(['message' => 'Doctor not found'], 404);
