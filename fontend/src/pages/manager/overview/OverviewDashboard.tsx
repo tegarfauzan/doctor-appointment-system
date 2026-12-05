@@ -1,4 +1,3 @@
-import Sidebar from "../../../components/Sidebar";
 import { useFetchTransactions } from "../../../hooks/useTransactions";
 import { useFetchDoctors } from "../../../hooks/useDoctors";
 import { useFetchSpecialists } from "../../../hooks/useSpecialists";
@@ -17,9 +16,7 @@ function OverviewDashboard() {
     transactions?.reduce((acc, tx) => acc + tx.grand_total, 0) || 0;
 
   return (
-    <div id="main-container" className="flex flex-1">
-      <Sidebar/>
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+    <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
         <div
           id="Top-Bar"
           className="flex items-center w-full gap-6 mt-[30px] mb-6"
@@ -312,7 +309,6 @@ function OverviewDashboard() {
           </div>
         </main>
       </div>
-    </div>
   );
 }
 

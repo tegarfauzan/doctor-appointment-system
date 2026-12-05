@@ -1,6 +1,5 @@
 import { AxiosError } from "axios";
 import { Link, useNavigate } from "react-router-dom";
-import Sidebar from "../../../components/Sidebar";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateSpecialist } from "../../../hooks/useSpecialists";
@@ -58,9 +57,7 @@ const AddSpecialist = () => {
   };
 
   return (
-    <div id="main-container" className="flex flex-1">
-      <Sidebar />
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+    <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
         <div
           id="Top-Bar"
           className="flex items-center w-full gap-6 mt-[30px] mb-6"
@@ -309,7 +306,6 @@ const AddSpecialist = () => {
           </form>
         </main>
       </div>
-    </div>
   );
 };
 

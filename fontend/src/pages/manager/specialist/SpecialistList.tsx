@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import Sidebar from "../../../components/Sidebar";
 import {
   useFetchSpecialists,
 } from "../../../hooks/useSpecialists";
@@ -8,12 +7,9 @@ import React from "react";
 
 const SpecialistList = () => {
   const { data: specialists, isPending } = useFetchSpecialists();
-  if (isPending) return <p>Loading specialists...</p>;
 
   return (
-    <div id="main-container" className="flex flex-1">
-      <Sidebar />
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+    <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
         <div
           id="Top-Bar"
           className="flex items-center w-full gap-6 mt-[30px] mb-6"
@@ -73,7 +69,7 @@ const SpecialistList = () => {
                     className="size-6"
                     alt="icon"
                   />
-                  {specialists && specialists.length.toLocaleString("id")} Total
+                  {(specialists?.length ?? 0).toLocaleString("id")} Total
                   Specialists
                 </p>
               </div>
@@ -91,7 +87,11 @@ const SpecialistList = () => {
             </div>
             <hr className="border-monday-border" />
             <div className="flex flex-col px-5 gap-5 flex-1">
-              {specialists && specialists.length > 0 ? (
+              {isPending ? (
+                <p className="py-8 text-center font-medium text-monday-gray">
+                  Loading specialists...
+                </p>
+              ) : specialists && specialists.length > 0 ? (
                 <div className="flex flex-col gap-5">
                   {specialists.map((specialist, index) => (
                     <React.Fragment key={specialist.id}>
@@ -183,7 +183,6 @@ const SpecialistList = () => {
           </section>
         </main>
       </div>
-    </div>
   );
 };
 

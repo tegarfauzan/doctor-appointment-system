@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import Sidebar from "../../../components/Sidebar";
 import {
   useFetchHospitals,
 } from "../../../hooks/useHospitals";
@@ -7,13 +6,9 @@ import UserProfileCard from "../../../components/UserProfileCard";
 
 const HospitalList = () => {
   const { data: hospitals, isPending } = useFetchHospitals(); 
-
-  if (isPending) return <p>Loading hospitals...</p>;
   
   return (
-    <div id="main-container" className="flex flex-1">
-      <Sidebar />
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+    <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
         <div
           id="Top-Bar"
           className="flex items-center w-full gap-6 mt-[30px] mb-6"
@@ -73,7 +68,7 @@ const HospitalList = () => {
                     className="size-5"
                     alt="icon"
                   />
-                  {hospitals && hospitals.length} Total Hospitals
+                  {hospitals?.length ?? 0} Total Hospitals
                 </p>
               </div>
               <Link
@@ -89,7 +84,11 @@ const HospitalList = () => {
               </Link>
             </div>
             <div className="flex flex-col px-5 gap-5 flex-1">
-              {hospitals && hospitals.length > 0 ? (
+              {isPending ? (
+                <p className="py-8 text-center font-medium text-monday-gray">
+                  Loading hospitals...
+                </p>
+              ) : hospitals && hospitals.length > 0 ? (
                 <div className="flex flex-col gap-5">
                   {hospitals.map((hospital, index) => (
                     <div className="card flex flex-col gap-5 p-4 rounded-2xl border border-monday-stroke">
@@ -228,7 +227,6 @@ const HospitalList = () => {
           </section>
         </main>
       </div>
-    </div>
   );
 };
 

@@ -10,9 +10,6 @@ function MyOrders() {
 
   if (!user) return <p className="p-8">User not logged in.</p>;
 
-  if (isLoading) return <p className="p-8">Loading orders...</p>;
-  if (isError) return <p className="p-8">Loading error...</p>;
-
   return (
     <div id="Mobile-Body" className="flex flex-col flex-1 bg-[#dae1e9]">
       <div
@@ -80,11 +77,19 @@ function MyOrders() {
             <div className="flex flex-col gap-1">
               <p className="font-bold text-2xl">My Orders</p>
               <p className="font-semibold text-sm leading-none text-monday-gray">
-                {orders && orders.length} Total Orders
+                {orders?.length ?? 0} Total Orders
               </p>
             </div>
 
-            {orders && orders.length > 0 ? (
+            {isLoading ? (
+              <p className="py-8 text-center font-medium text-monday-gray">
+                Loading orders...
+              </p>
+            ) : isError ? (
+              <p className="py-8 text-center font-medium text-monday-red">
+                Loading error...
+              </p>
+            ) : orders && orders.length > 0 ? (
               orders.map((order) => (
                 <div
                   key={order.id}

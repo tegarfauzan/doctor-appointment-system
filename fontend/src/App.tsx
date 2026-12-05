@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./providers/AuthProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import AdminLayout from "./components/AdminLayout";
 import LoginManager from "./pages/manager/LoginManager";
 import SpecialistList from "./pages/manager/specialist/SpecialistList";
 import AddSpecialist from "./pages/manager/specialist/AddSpecialist";
@@ -167,138 +168,53 @@ function App() {
             />
 
             <Route
-              path="/admin/overview"
               element={
                 <ProtectedRoute roles={["manager"]}>
-                  <OverviewDashboard />
+                  <AdminLayout />
                 </ProtectedRoute>
               }
-            />
-
-            <Route
-              path="/admin/specialists"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <SpecialistList />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/specialists/details/:id"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <SpecialistDetails />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/specialists/create"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <AddSpecialist />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/specialists/edit/:id"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <EditSpecialist />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/admin/hospitals"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <HospitalList />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/hospitals/create"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <AddHospital />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/hospitals/edit/:id"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <EditHospital />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/admin/hospitals/details/:id"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <HospitalDetails />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/hospitals/details/:id/assign-specialist"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <AssignHospitalSpecialist />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/admin/transactions"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <TransactionList />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/transactions/details/:id"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <TransactionDetails />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/admin/doctors"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <DoctorList />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/doctors/details/:id"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <DoctorDetails />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/doctors/create"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <AddDoctor />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/doctors/edit/:id"
-              element={
-                <ProtectedRoute roles={["manager"]}>
-                  <EditDoctor />
-                </ProtectedRoute>
-              }
-            />
+            >
+              <Route path="/admin/overview" element={<OverviewDashboard />} />
+              <Route path="/admin/specialists" element={<SpecialistList />} />
+              <Route
+                path="/admin/specialists/details/:id"
+                element={<SpecialistDetails />}
+              />
+              <Route
+                path="/admin/specialists/create"
+                element={<AddSpecialist />}
+              />
+              <Route
+                path="/admin/specialists/edit/:id"
+                element={<EditSpecialist />}
+              />
+              <Route path="/admin/hospitals" element={<HospitalList />} />
+              <Route path="/admin/hospitals/create" element={<AddHospital />} />
+              <Route
+                path="/admin/hospitals/edit/:id"
+                element={<EditHospital />}
+              />
+              <Route
+                path="/admin/hospitals/details/:id"
+                element={<HospitalDetails />}
+              />
+              <Route
+                path="/admin/hospitals/details/:id/assign-specialist"
+                element={<AssignHospitalSpecialist />}
+              />
+              <Route path="/admin/transactions" element={<TransactionList />} />
+              <Route
+                path="/admin/transactions/details/:id"
+                element={<TransactionDetails />}
+              />
+              <Route path="/admin/doctors" element={<DoctorList />} />
+              <Route
+                path="/admin/doctors/details/:id"
+                element={<DoctorDetails />}
+              />
+              <Route path="/admin/doctors/create" element={<AddDoctor />} />
+              <Route path="/admin/doctors/edit/:id" element={<EditDoctor />} />
+            </Route>
           </Routes>
         </AuthProvider>
       </BrowserRouter>

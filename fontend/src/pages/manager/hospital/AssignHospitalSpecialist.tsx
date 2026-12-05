@@ -1,5 +1,4 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
-import Sidebar from "../../../components/Sidebar";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFetchHospital } from "../../../hooks/useHospitals";
@@ -61,13 +60,23 @@ const AssignHospitalSpecialist = () => {
     );
   };
 
-  if (loadingHospital || loadingSpecialists) return <p>Loading...</p>;
-  if (!hospital) return <p> hospital notfound...</p>;
+  if (loadingHospital || loadingSpecialists) {
+    return (
+      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+        <p className="p-8 font-medium text-monday-gray">Loading...</p>
+      </div>
+    );
+  }
+  if (!hospital) {
+    return (
+      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+        <p className="p-8 font-medium text-monday-red">Hospital not found.</p>
+      </div>
+    );
+  }
 
   return (
-    <div id="main-container" className="flex flex-1">
-      <Sidebar />
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+    <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
         <div
           id="Top-Bar"
           className="flex items-center w-full gap-6 mt-[30px] mb-6"
@@ -242,7 +251,6 @@ const AssignHospitalSpecialist = () => {
           </form>
         </main>
       </div>
-    </div>
   );
 };
 

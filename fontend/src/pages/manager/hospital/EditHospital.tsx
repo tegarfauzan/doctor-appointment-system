@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import Sidebar from "../../../components/Sidebar";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { hospitalSchema, HospitalFormData } from "../../../schemas/hospitalSchema";
@@ -70,12 +69,18 @@ const EditHospital = () => {
     );
   };
 
-  if (isLoading) return <p>Loading hospital data...</p>;
+  if (isLoading) {
+    return (
+      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+        <p className="p-8 font-medium text-monday-gray">
+          Loading hospital data...
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div id="main-container" className="flex flex-1">
-      <Sidebar />
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+    <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
         <div
           id="Top-Bar"
           className="flex items-center w-full gap-6 mt-[30px] mb-6"
@@ -441,7 +446,6 @@ const EditHospital = () => {
           </form>
         </main>
       </div>
-    </div>
   );
 };
 

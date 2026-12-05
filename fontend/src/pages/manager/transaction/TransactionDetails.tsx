@@ -1,5 +1,4 @@
 import { Link, useParams } from "react-router-dom";
-import Sidebar from "../../../components/Sidebar";
 import {
   useFetchTransaction,
   useUpdateTransactionStatus,
@@ -35,14 +34,28 @@ const TransactionDetails = () => {
     );
   };
 
-  if (isPending) return <p className="p-8">Loading transaction...</p>;
-  if (!transaction) return <p className="p-8">Transaction not found.</p>;
+  if (isPending) {
+    return (
+      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+        <p className="p-8 font-medium text-monday-gray">
+          Loading transaction...
+        </p>
+      </div>
+    );
+  }
+  if (!transaction) {
+    return (
+      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+        <p className="p-8 font-medium text-monday-red">
+          Transaction not found.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <>
-      <div id="main-container" className="flex flex-1">
-        <Sidebar />
-        <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
           <div
             id="Top-Bar"
             className="flex items-center w-full gap-6 mt-[30px] mb-6"
@@ -435,7 +448,6 @@ const TransactionDetails = () => {
             </div>
           </main>
         </div>
-      </div>
 
       {isPreviewOpen && (
         <ImagePreviewModal

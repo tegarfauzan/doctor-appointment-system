@@ -1,5 +1,4 @@
 import { Link, useParams } from "react-router-dom";
-import Sidebar from "../../../components/Sidebar";
 import { useFetchDoctor } from "../../../hooks/useDoctors";
 import UserProfileCard from "../../../components/UserProfileCard";
 import React from "react"; 
@@ -9,13 +8,25 @@ const DoctorDetails = () => {
   const { id } = useParams<{ id: string }>();
   const { data: doctor, isPending } = useFetchDoctor(Number(id));
 
-  if (isPending) return <p className="p-8">Loading doctor details...</p>;
-  if (!doctor) return <p className="p-8">Doctor not found.</p>;
+  if (isPending) {
+    return (
+      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+        <p className="p-8 font-medium text-monday-gray">
+          Loading doctor details...
+        </p>
+      </div>
+    );
+  }
+  if (!doctor) {
+    return (
+      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+        <p className="p-8 font-medium text-monday-red">Doctor not found.</p>
+      </div>
+    );
+  }
 
   return (
-    <div id="main-container" className="flex flex-1">
-      <Sidebar />
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+    <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
         <div
           id="Top-Bar"
           className="flex items-center w-full gap-6 mt-[30px] mb-6"
@@ -253,7 +264,6 @@ const DoctorDetails = () => {
           </section>
         </main>
       </div>
-    </div>
   );
 };
 

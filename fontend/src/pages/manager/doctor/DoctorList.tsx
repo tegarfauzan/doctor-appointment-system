@@ -1,17 +1,12 @@
 import { Link } from "react-router-dom";
-import Sidebar from "../../../components/Sidebar";
 import { useFetchDoctors } from "../../../hooks/useDoctors";
 import UserProfileCard from "../../../components/UserProfileCard";
 
 const DoctorList = () => {
   const { data: doctors, isPending } = useFetchDoctors();
 
-  if (isPending) return <p>Loading doctors...</p>;
-
   return (
-    <div id="main-container" className="flex flex-1">
-      <Sidebar />
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
+    <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
         <div
           id="Top-Bar"
           className="flex items-center w-full gap-6 mt-[30px] mb-6"
@@ -69,7 +64,7 @@ const DoctorList = () => {
                     className="size-6"
                     alt="icon"
                   />
-                  {doctors && doctors.length} Total Doctors
+                  {doctors?.length ?? 0} Total Doctors
                 </p>
               </div>
               <Link
@@ -85,7 +80,11 @@ const DoctorList = () => {
               </Link>
             </div>
             <div className="flex flex-col px-5 gap-5 flex-1">
-              {doctors && doctors.length > 0 ? (
+              {isPending ? (
+                <p className="py-8 text-center font-medium text-monday-gray">
+                  Loading doctors...
+                </p>
+              ) : doctors && doctors.length > 0 ? (
                 <div className="flex flex-col gap-5">
                   {doctors.map((doctor, index) => (
                     <div className="card flex flex-col rounded-[20px] border border-monday-stroke p-5 gap-5">
@@ -204,7 +203,6 @@ const DoctorList = () => {
           </section>
         </main>
       </div>
-    </div>
   );
 };
 
