@@ -66,6 +66,8 @@ export const useMyOrders = () => {
       const response = await apiClient.get("/my-orders");
       return response.data;
     },
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 };
 

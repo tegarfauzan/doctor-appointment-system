@@ -19,6 +19,8 @@ export const useDoctorAvailability = (doctorId: number) => {
       return response.data.data;  
     },
     enabled: !!doctorId,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 };
 

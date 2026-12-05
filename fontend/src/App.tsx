@@ -36,7 +36,14 @@ import MyOrderDetails from "./pages/customer/MyOrderDetails";
 import BrowseSpecialist from "./pages/customer/BrowseSpecialist";
 import Onboarding from "./pages/customer/Onboarding";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 function App() {
   return (

@@ -10,6 +10,8 @@ export const useFetchTransactions = () => {
       const response = await apiClient.get("/transactions");
       return response.data;
     },
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 };
 
