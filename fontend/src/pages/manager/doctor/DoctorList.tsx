@@ -3,7 +3,7 @@ import { useFetchDoctors } from "../../../hooks/useDoctors";
 import UserProfileCard from "../../../components/UserProfileCard";
 
 const DoctorList = () => {
-  const { data: doctors, isPending } = useFetchDoctors();
+  const { data: doctors, isPending, isError } = useFetchDoctors();
 
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
@@ -83,6 +83,10 @@ const DoctorList = () => {
               {isPending ? (
                 <p className="py-8 text-center font-medium text-monday-gray">
                   Loading doctors...
+                </p>
+              ) : isError ? (
+                <p className="py-6 text-center font-medium text-monday-red">
+                  Failed to load doctors.
                 </p>
               ) : doctors && doctors.length > 0 ? (
                 <div className="flex flex-col gap-5">

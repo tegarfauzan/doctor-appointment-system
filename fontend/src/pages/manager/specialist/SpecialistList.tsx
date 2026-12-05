@@ -6,7 +6,7 @@ import UserProfileCard from "../../../components/UserProfileCard";
 import React from "react";
 
 const SpecialistList = () => {
-  const { data: specialists, isPending } = useFetchSpecialists();
+  const { data: specialists, isPending, isError } = useFetchSpecialists();
 
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
@@ -90,6 +90,10 @@ const SpecialistList = () => {
               {isPending ? (
                 <p className="py-8 text-center font-medium text-monday-gray">
                   Loading specialists...
+                </p>
+              ) : isError ? (
+                <p className="py-6 text-center font-medium text-monday-red">
+                  Failed to load specialists.
                 </p>
               ) : specialists && specialists.length > 0 ? (
                 <div className="flex flex-col gap-5">

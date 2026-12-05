@@ -4,7 +4,7 @@ import UserProfileCard from "../../../components/UserProfileCard";
 import { formatDate } from "../../../utils/format";
 
 const TransactionList = () => {
-  const { data: transactions, isPending } = useFetchTransactions();
+  const { data: transactions, isPending, isError } = useFetchTransactions();
 
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
@@ -75,6 +75,10 @@ const TransactionList = () => {
               {isPending ? (
                 <p className="py-8 text-center font-medium text-monday-gray">
                   Loading transactions...
+                </p>
+              ) : isError ? (
+                <p className="py-6 text-center font-medium text-monday-red">
+                  Failed to load transactions.
                 </p>
               ) : transactions && transactions.length > 0 ? (
                 <div className="flex flex-col gap-5">

@@ -5,7 +5,7 @@ import {
 import UserProfileCard from "../../../components/UserProfileCard";
 
 const HospitalList = () => {
-  const { data: hospitals, isPending } = useFetchHospitals(); 
+  const { data: hospitals, isPending, isError } = useFetchHospitals(); 
   
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
@@ -87,6 +87,10 @@ const HospitalList = () => {
               {isPending ? (
                 <p className="py-8 text-center font-medium text-monday-gray">
                   Loading hospitals...
+                </p>
+              ) : isError ? (
+                <p className="py-6 text-center font-medium text-monday-red">
+                  Failed to load hospitals.
                 </p>
               ) : hospitals && hospitals.length > 0 ? (
                 <div className="flex flex-col gap-5">
