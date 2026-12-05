@@ -88,7 +88,7 @@ const SpecialistList = () => {
             <hr className="border-monday-border" />
             <div className="flex flex-col px-5 gap-5 flex-1">
               {isPending ? (
-                <p className="py-8 text-center font-medium text-monday-gray">
+                <p className="py-6 text-center font-medium text-monday-gray">
                   Loading specialists...
                 </p>
               ) : isError ? (

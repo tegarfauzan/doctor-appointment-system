@@ -37,7 +37,7 @@ const TransactionDetails = () => {
   if (isPending) {
     return (
       <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-8 font-medium text-monday-gray">
+        <p className="p-6 font-medium text-monday-gray">
           Loading transaction...
         </p>
       </div>
@@ -46,7 +46,7 @@ const TransactionDetails = () => {
   if (!transaction) {
     return (
       <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-8 font-medium text-monday-red">
+        <p className="p-6 font-medium text-monday-red">
           Transaction not found.
         </p>
       </div>

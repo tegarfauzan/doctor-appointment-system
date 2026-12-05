@@ -10,7 +10,7 @@ const SpecialistDetails = () => {
   if (isPending) {
     return (
       <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-8 font-medium text-monday-gray">
+        <p className="p-6 font-medium text-monday-gray">
           Loading specialist details...
         </p>
       </div>
@@ -19,7 +19,7 @@ const SpecialistDetails = () => {
   if (!specialist) {
     return (
       <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-8 font-medium text-monday-red">Specialist not found.</p>
+        <p className="p-6 font-medium text-monday-red">Specialist not found.</p>
       </div>
     );
   }

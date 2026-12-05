@@ -72,7 +72,7 @@ const EditHospital = () => {
   if (isLoading) {
     return (
       <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-8 font-medium text-monday-gray">
+        <p className="p-6 font-medium text-monday-gray">
           Loading hospital data...
         </p>
       </div>

@@ -63,14 +63,14 @@ const AssignHospitalSpecialist = () => {
   if (loadingHospital || loadingSpecialists) {
     return (
       <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-8 font-medium text-monday-gray">Loading...</p>
+        <p className="p-6 font-medium text-monday-gray">Loading...</p>
       </div>
     );
   }
   if (!hospital) {
     return (
       <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-8 font-medium text-monday-red">Hospital not found.</p>
+        <p className="p-6 font-medium text-monday-red">Hospital not found.</p>
       </div>
     );
   }

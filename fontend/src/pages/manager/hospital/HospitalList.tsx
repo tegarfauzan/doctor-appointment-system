@@ -85,7 +85,7 @@ const HospitalList = () => {
             </div>
             <div className="flex flex-col px-5 gap-5 flex-1">
               {isPending ? (
-                <p className="py-8 text-center font-medium text-monday-gray">
+                <p className="py-6 text-center font-medium text-monday-gray">
                   Loading hospitals...
                 </p>
               ) : isError ? (

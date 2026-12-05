@@ -12,7 +12,7 @@ const HospitalDetails = () => {
   if (isPending) {
     return (
       <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-8 font-medium text-monday-gray">
+        <p className="p-6 font-medium text-monday-gray">
           Loading hospital details...
         </p>
       </div>
@@ -21,7 +21,7 @@ const HospitalDetails = () => {
   if (!hospital) {
     return (
       <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-8 font-medium text-monday-red">Hospital not found.</p>
+        <p className="p-6 font-medium text-monday-red">Hospital not found.</p>
       </div>
     );
   }

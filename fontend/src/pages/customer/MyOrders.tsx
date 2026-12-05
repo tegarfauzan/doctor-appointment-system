@@ -82,11 +82,11 @@ function MyOrders() {
             </div>
 
             {isLoading ? (
-              <p className="py-8 text-center font-medium text-monday-gray">
+              <p className="py-6 text-center font-medium text-monday-gray">
                 Loading orders...
               </p>
             ) : isError ? (
-              <p className="py-8 text-center font-medium text-monday-red">
+              <p className="py-6 text-center font-medium text-monday-red">
                 Loading error...
               </p>
             ) : orders && orders.length > 0 ? (
