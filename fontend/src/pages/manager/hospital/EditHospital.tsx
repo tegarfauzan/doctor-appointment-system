@@ -69,16 +69,6 @@ const EditHospital = () => {
     );
   };
 
-  if (isLoading) {
-    return (
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-6 font-medium text-monday-gray">
-          Loading hospital data...
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
         <div
@@ -137,7 +127,12 @@ const EditHospital = () => {
           <UserProfileCard />
         </div>
         <main className="flex flex-col gap-5 flex-1">
-          <form
+          {isLoading ? (
+            <p className="p-6 font-medium text-monday-gray">
+              Loading hospital data...
+            </p>
+          ) : (
+            <form
             onSubmit={handleSubmit(onSubmit)}
             className="flex flex-col w-full rounded-3xl p-5 gap-5 bg-white"
           >
@@ -444,6 +439,7 @@ const EditHospital = () => {
               </button>
             </div>
           </form>
+          )}
         </main>
       </div>
   );

@@ -7,23 +7,6 @@ const SpecialistDetails = () => {
   const { id } = useParams<{ id: string }>();
   const { data: specialist, isPending } = useFetchSpecialist(Number(id));
 
-  if (isPending) {
-    return (
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-6 font-medium text-monday-gray">
-          Loading specialist details...
-        </p>
-      </div>
-    );
-  }
-  if (!specialist) {
-    return (
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-6 font-medium text-monday-red">Specialist not found.</p>
-      </div>
-    );
-  }
-
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
         <div
@@ -82,8 +65,18 @@ const SpecialistDetails = () => {
           <UserProfileCard />
         </div>
         <main className="flex flex-col gap-5 flex-1">
-          <section
-            id="Specialist-Info"
+          {isPending ? (
+            <p className="p-6 font-medium text-monday-gray">
+              Loading specialist details...
+            </p>
+          ) : !specialist ? (
+            <p className="p-6 font-medium text-monday-red">
+              Specialist not found.
+            </p>
+          ) : (
+            <>
+              <section
+                id="Specialist-Info"
             className="flex items-center justify-between gap-5 rounded-[20px] p-5 bg-white"
           >
             <div className="flex items-center gap-4 w-[320px] shrink-0">
@@ -235,6 +228,8 @@ const SpecialistDetails = () => {
               </div>
             )}
           </section>
+            </>
+          )}
         </main>
       </div>
   );

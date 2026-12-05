@@ -9,23 +9,6 @@ const HospitalDetails = () => {
   const { data: hospital, isPending } = useFetchHospital(Number(id));
   const { mutate: deleteSpecialist } = useDeleteHospitalSpecialist();
 
-  if (isPending) {
-    return (
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-6 font-medium text-monday-gray">
-          Loading hospital details...
-        </p>
-      </div>
-    );
-  }
-  if (!hospital) {
-    return (
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-6 font-medium text-monday-red">Hospital not found.</p>
-      </div>
-    );
-  }
-
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
         <div
@@ -84,8 +67,18 @@ const HospitalDetails = () => {
           <UserProfileCard />
         </div>
         <main className="flex flex-col gap-5 flex-1">
-          <section
-            id="Hospital-Info"
+          {isPending ? (
+            <p className="p-6 font-medium text-monday-gray">
+              Loading hospital details...
+            </p>
+          ) : !hospital ? (
+            <p className="p-6 font-medium text-monday-red">
+              Hospital not found.
+            </p>
+          ) : (
+            <>
+              <section
+                id="Hospital-Info"
             className="flex items-center justify-between gap-5 rounded-[20px] p-5 bg-white"
           >
             <div className="flex items-center gap-4 w-[320px] shrink-0">
@@ -292,6 +285,8 @@ const HospitalDetails = () => {
               )}
             </section>
           </div>
+            </>
+          )}
         </main>
       </div>
   );

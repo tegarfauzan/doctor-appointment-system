@@ -60,21 +60,6 @@ const AssignHospitalSpecialist = () => {
     );
   };
 
-  if (loadingHospital || loadingSpecialists) {
-    return (
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-6 font-medium text-monday-gray">Loading...</p>
-      </div>
-    );
-  }
-  if (!hospital) {
-    return (
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-6 font-medium text-monday-red">Hospital not found.</p>
-      </div>
-    );
-  }
-
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
         <div
@@ -134,8 +119,16 @@ const AssignHospitalSpecialist = () => {
           <UserProfileCard />
         </div>
         <main className="flex flex-col gap-5 flex-1">
-          <section
-            id="Hospital-Info"
+          {loadingHospital || loadingSpecialists ? (
+            <p className="p-6 font-medium text-monday-gray">Loading...</p>
+          ) : !hospital ? (
+            <p className="p-6 font-medium text-monday-red">
+              Hospital not found.
+            </p>
+          ) : (
+            <>
+              <section
+                id="Hospital-Info"
             className="flex items-center justify-between gap-5 rounded-[20px] p-5 bg-white"
           >
             <div className="flex items-center gap-4 w-full">
@@ -249,6 +242,8 @@ const AssignHospitalSpecialist = () => {
               </button>
             </div>
           </form>
+            </>
+          )}
         </main>
       </div>
   );

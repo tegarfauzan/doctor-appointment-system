@@ -34,25 +34,6 @@ const TransactionDetails = () => {
     );
   };
 
-  if (isPending) {
-    return (
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-6 font-medium text-monday-gray">
-          Loading transaction...
-        </p>
-      </div>
-    );
-  }
-  if (!transaction) {
-    return (
-      <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <p className="p-6 font-medium text-monday-red">
-          Transaction not found.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <>
       <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
@@ -113,8 +94,18 @@ const TransactionDetails = () => {
             <UserProfileCard />
           </div>
           <main className="flex flex-col gap-5 flex-1">
-            <section
-              id="Transaction-info"
+            {isPending ? (
+              <p className="p-6 font-medium text-monday-gray">
+                Loading transaction...
+              </p>
+            ) : !transaction ? (
+              <p className="p-6 font-medium text-monday-red">
+                Transaction not found.
+              </p>
+            ) : (
+              <>
+                <section
+                  id="Transaction-info"
               className="flex items-center justify-between gap-5 rounded-[20px] p-5 bg-white"
             >
               <div className="flex items-center gap-4 w-full">
@@ -446,10 +437,12 @@ const TransactionDetails = () => {
                 </p>
               </section>
             </div>
+              </>
+            )}
           </main>
         </div>
 
-      {isPreviewOpen && (
+      {isPreviewOpen && transaction && (
         <ImagePreviewModal
           isOpen={isPreviewOpen}
           onClose={() => setIsPreviewOpen(false)}
