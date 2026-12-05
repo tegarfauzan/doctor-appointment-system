@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Outlet, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./providers/AuthProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ProtectedRoute from "./routes/ProtectedRoute";
@@ -60,112 +60,49 @@ function App() {
             <Route path="/unauthorized" element={<Unauthorized />} />
 
             <Route
-              path="/customer/discover"
               element={
                 <ProtectedRoute roles={["customer"]}>
-                  <Discover />
+                  <Outlet />
                 </ProtectedRoute>
               }
-            />
-
-            <Route
-              path="/customer/discover/specialists"
-              element={
-                <ProtectedRoute roles={["customer"]}>
-                  <BrowseSpecialist />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/customer/discover/:specialistId/hospitals"
-              element={
-                <ProtectedRoute roles={["customer"]}>
-                  <BrowseHospital />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/customer/hospital/details/:hospitalId/:specialistId"
-              element={
-                <ProtectedRoute roles={["customer"]}>
-                  <CustomerHospitalDetails />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/customer/browse-doctors/:hospitalId/:specialistId"
-              element={
-                <ProtectedRoute roles={["customer"]}>
-                  <BrowseDoctor />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/customer/doctor/details/:doctorId"
-              element={
-                <ProtectedRoute roles={["customer"]}>
-                  <CustomerDoctorDetail />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/customer/book-doctor/:doctorId"
-              element={
-                <ProtectedRoute roles={["customer"]}>
-                  <BookDoctor />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/customer/checkout"
-              element={
-                <ProtectedRoute roles={["customer"]}>
-                  <CheckoutDoctor />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/customer/booking-finished"
-              element={
-                <ProtectedRoute roles={["customer"]}>
-                  <BookFinished />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/customer/my-orders"
-              element={
-                <ProtectedRoute roles={["customer"]}>
-                  <MyOrders />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/customer/my-orders/:orderId"
-              element={
-                <ProtectedRoute roles={["customer"]}>
-                  <MyOrderDetails />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/customer/settings"
-              element={
-                <ProtectedRoute roles={["customer"]}>
-                  <CustomerSettings />
-                </ProtectedRoute>
-              }
-            />
+            >
+              <Route path="/customer/discover" element={<Discover />} />
+              <Route
+                path="/customer/discover/specialists"
+                element={<BrowseSpecialist />}
+              />
+              <Route
+                path="/customer/discover/:specialistId/hospitals"
+                element={<BrowseHospital />}
+              />
+              <Route
+                path="/customer/hospital/details/:hospitalId/:specialistId"
+                element={<CustomerHospitalDetails />}
+              />
+              <Route
+                path="/customer/browse-doctors/:hospitalId/:specialistId"
+                element={<BrowseDoctor />}
+              />
+              <Route
+                path="/customer/doctor/details/:doctorId"
+                element={<CustomerDoctorDetail />}
+              />
+              <Route
+                path="/customer/book-doctor/:doctorId"
+                element={<BookDoctor />}
+              />
+              <Route path="/customer/checkout" element={<CheckoutDoctor />} />
+              <Route
+                path="/customer/booking-finished"
+                element={<BookFinished />}
+              />
+              <Route path="/customer/my-orders" element={<MyOrders />} />
+              <Route
+                path="/customer/my-orders/:orderId"
+                element={<MyOrderDetails />}
+              />
+              <Route path="/customer/settings" element={<CustomerSettings />} />
+            </Route>
 
             <Route
               element={
