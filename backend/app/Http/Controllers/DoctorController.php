@@ -30,7 +30,7 @@ class DoctorController extends Controller
     {
         try {
             $fields = ['*'];
-            $isManager = (bool) $request->user()?->hasRole('manager');
+            $isManager = (bool) $request->user('sanctum')?->hasRole('manager');
             $doctor = $this->doctorService->getById($id, $fields, $isManager);
             return response()->json(new DoctorResource($doctor));
         } catch (ModelNotFoundException $e) {

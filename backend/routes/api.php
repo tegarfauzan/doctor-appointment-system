@@ -23,13 +23,24 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('user', [AuthController::class, 'user']);
 });
 
+// katalog publik read-only untuk guest dan customer
+Route::get('specialists', [SpecialistController::class, 'index']);
+Route::get('specialists/{specialist}', [SpecialistController::class, 'show']);
+
+Route::get('hospitals', [HospitalController::class, 'index']);
+Route::get('hospitals/{hospital}', [HospitalController::class, 'show']);
+
+Route::get('doctors', [DoctorController::class, 'index']);
+Route::get('doctors/{doctor}', [DoctorController::class, 'show']);
+Route::get('/doctors-filter', [DoctorController::class, 'filterBySpecialistAndHospital']);
+
 // Install Laravel Sanctum
 // Install Spatie Permission
 Route::middleware(['auth:sanctum', 'role:manager'])->group(function () {
 
-    Route::apiResource('specialists', SpecialistController::class);
-    Route::apiResource('doctors', DoctorController::class);
-    Route::apiResource('hospitals', HospitalController::class);
+    Route::apiResource('specialists', SpecialistController::class)->except(['index', 'show']);
+    Route::apiResource('doctors', DoctorController::class)->except(['index', 'show']);
+    Route::apiResource('hospitals', HospitalController::class)->except(['index', 'show']);
     
     Route::post('hospitals/{hospital}/specialists', [HospitalSpecialistController::class, 'attach']);
     Route::delete('hospitals/{hospital}/specialists/{specialist}', [HospitalSpecialistController::class, 'detach']);
@@ -42,20 +53,10 @@ Route::middleware(['auth:sanctum', 'role:manager'])->group(function () {
 
 Route::middleware(['auth:sanctum', 'role:customer|manager'])->group(function () {
     Route::get('transactions/{id}/proof', [BookingTransactionController::class, 'showProof'])->whereNumber('id');
-
-    Route::get('specialists', [SpecialistController::class, 'index']);
-    Route::get('specialists/{specialist}', [SpecialistController::class, 'show']);
-
-    Route::get('hospitals', [HospitalController::class, 'index']);
-    Route::get('hospitals/{hospital}', [HospitalController::class, 'show']);
-    
-    Route::get('doctors', [DoctorController::class, 'index']);
-    Route::get('doctors/{doctor}', [DoctorController::class, 'show']);
 });
 
 Route::middleware(['auth:sanctum', 'role:customer'])->group(function () {
     
-    Route::get('/doctors-filter', [DoctorController::class, 'filterBySpecialistAndHospital']);
     Route::get('/doctors/{doctorId}/available-slots', [DoctorController::class, 'availableSlots']);
     
     // order transaksi buat customer
