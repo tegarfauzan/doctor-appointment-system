@@ -91,7 +91,10 @@ function App() {
                 path="/customer/book-doctor/:doctorId"
                 element={<BookDoctor />}
               />
-              <Route path="/customer/checkout" element={<CheckoutDoctor />} />
+              <Route
+                path="/customer/checkout/:orderId?"
+                element={<CheckoutDoctor />}
+              />
               <Route
                 path="/customer/booking-finished"
                 element={<BookFinished />}

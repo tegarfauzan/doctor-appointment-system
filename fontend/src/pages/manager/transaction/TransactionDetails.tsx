@@ -342,26 +342,32 @@ const TransactionDetails = () => {
                     <p className="header font-semibold text-xl">
                       Proof of Payment
                     </p>
-                    <div className="relative w-full h-[333px] rounded-2xl overflow-hidden bg-monday-gray-background">
-                      <img
-                        src={transaction.proof}
-                        className="size-full object-cover"
-                        alt="proof"
-                      />
-                      <button
-                        onClick={() => setIsPreviewOpen(true)}
-                        className="absolute transform -translate-x-1/2 left-1/2 bottom-3 flex items-center justify-center rounded-full py-[10px] px-3 gap-[6px] bg-white"
-                      >
+                    {transaction.proof ? (
+                      <div className="relative w-full h-[333px] rounded-2xl overflow-hidden bg-monday-gray-background">
                         <img
-                          src="/assets/images/icons/maximize-3-black.svg"
-                          className="size-5 flex shrink-0"
-                          alt="icon"
+                          src={transaction.proof}
+                          className="size-full object-cover"
+                          alt="proof"
                         />
-                        <p className="font-extrabold text-sm leading-none">
-                          PREVIEW
-                        </p>
-                      </button>
-                    </div>
+                        <button
+                          onClick={() => setIsPreviewOpen(true)}
+                          className="absolute transform -translate-x-1/2 left-1/2 bottom-3 flex items-center justify-center rounded-full py-[10px] px-3 gap-[6px] bg-white"
+                        >
+                          <img
+                            src="/assets/images/icons/maximize-3-black.svg"
+                            className="size-5 flex shrink-0"
+                            alt="icon"
+                          />
+                          <p className="font-extrabold text-sm leading-none">
+                            PREVIEW
+                          </p>
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="text-sm font-medium text-monday-gray">
+                        No proof uploaded yet.
+                      </p>
+                    )}
                   </div>
 
                   {transaction.status === "Waiting" && (
@@ -442,7 +448,7 @@ const TransactionDetails = () => {
           </main>
         </div>
 
-      {isPreviewOpen && transaction && (
+      {isPreviewOpen && transaction && transaction.proof && (
         <ImagePreviewModal
           isOpen={isPreviewOpen}
           onClose={() => setIsPreviewOpen(false)}

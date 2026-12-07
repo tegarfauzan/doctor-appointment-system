@@ -2,11 +2,15 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useDoctorAvailability, useFetchDoctor } from "../../hooks/useDoctors";
 import { format, addDays } from "date-fns";
-import { useBookDoctor } from "../../hooks/useBookings";
+import { useReserveBooking } from "../../hooks/useBookings";
+import { useQueryClient } from "@tanstack/react-query";
+import { AxiosError } from "axios";
+import { ApiErrorResponse } from "../../types/types";
 
 function BookDoctor() {
   const { doctorId } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data: doctor, isPending, isError } = useFetchDoctor(Number(doctorId));
   const { data: availability, isPending: isLoadingAvailability } =
     useDoctorAvailability(Number(doctorId));
@@ -16,21 +20,37 @@ function BookDoctor() {
 
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
-  const saveBooking = useBookDoctor();
+  const [bookingError, setBookingError] = useState<string | null>(null);
+  const { mutate: reserveBooking, isPending: isReserving } = useReserveBooking();
 
   const handleContinue = () => {
     if (!selectedDate || !selectedTime || !doctor) return;
+    setBookingError(null);
 
-    saveBooking({
-      doctorId: doctor.id,
-      doctorName: doctor.name,
-      started_at: selectedDate,
-      time_at: selectedTime,
-      specialist: doctor.specialist?.name ?? "",
-      price: doctor.specialist?.price ?? 0,
-    });
-
-    navigate("/customer/checkout");
+    reserveBooking(
+      {
+        doctor_id: doctor.id,
+        started_at: selectedDate,
+        time_at: selectedTime,
+      },
+      {
+        onSuccess: (transaction) => {
+          navigate(`/customer/checkout/${transaction.id}`);
+        },
+        onError: (error: AxiosError<ApiErrorResponse>) => {
+          const { message, errors: fieldErrors } = error.response?.data || {};
+          setBookingError(
+            fieldErrors?.time_at?.[0] ||
+              fieldErrors?.started_at?.[0] ||
+              message ||
+              "Gagal mengunci jadwal. Silakan coba lagi."
+          );
+          queryClient.invalidateQueries({
+            queryKey: ["doctor-availability", doctor.id],
+          });
+        },
+      }
+    );
   };
 
   if (isPending || isLoadingAvailability) {
@@ -201,10 +221,12 @@ function BookDoctor() {
                           type="radio"
                           name="date"
                           className="absolute -z-10"
+                          checked={selectedDate === formattedDate}
                           disabled={isSoldOut}
                           onChange={() => {
                             setSelectedDate(formattedDate);
-                            setSelectedTime(null);  
+                            setSelectedTime(null);
+                            setBookingError(null);
                           }}
                         />
                         <p className="font-bold text-lg group-has-[:checked]:text-monday-blue transition-300">
@@ -235,8 +257,12 @@ function BookDoctor() {
                           name="time"
                           value={time}
                           className="absolute -z-10"
+                          checked={selectedTime === time}
                           disabled={!isAvailable}
-                          onChange={() => setSelectedTime(time)}
+                          onChange={() => {
+                            setSelectedTime(time);
+                            setBookingError(null);
+                          }}
                         />
                         <div className="flex items-center gap-1">
                           <div className="relative flex size-[18px] shrink-0">
@@ -269,6 +295,11 @@ function BookDoctor() {
                   })}
                 </div>
               </div>
+              {bookingError && (
+                <div className="rounded-2xl bg-monday-red/10 p-4 text-sm font-semibold text-monday-red">
+                  {bookingError}
+                </div>
+              )}
               <div className="peer-has-[:checked]/time:flex hidden h-[104px] w-full">
                 <div
                   id="Bottom-Bar"
@@ -278,10 +309,10 @@ function BookDoctor() {
                     <button
                       type="submit"
                       className="flex items-center w-full justify-between rounded-full py-4 px-6 bg-monday-blue disabled:bg-gray-300 disabled:cursor-not-allowed"
-                      disabled={!selectedDate || !selectedTime}
+                      disabled={!selectedDate || !selectedTime || isReserving}
                     >
                       <span className="font-semibold text-lg leading-none text-white">
-                        Continue Payment
+                        {isReserving ? "Locking Slot..." : "Continue Payment"}
                       </span>
                       <img
                         src="/assets/images/icons/arrow-right-circle-white.svg"

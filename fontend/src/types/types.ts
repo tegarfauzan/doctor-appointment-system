@@ -48,14 +48,15 @@ export interface BookingTransaction {
   id: number;
   started_at: string;
   time_at: string;
-  status: "Approved" | "Rejected" | "Waiting";
+  status: "Approved" | "Rejected" | "Waiting" | "Pending";
+  expires_at?: string | null;
   user: User;
   doctor: Doctor;
   doctor_id: number;
   sub_total: number;
   tax_total: number;
   grand_total: number;
-  proof: string;
+  proof: string | null;
 }
 
 export interface CreateSpecialistPayload {
@@ -65,11 +66,15 @@ export interface CreateSpecialistPayload {
   photo: File;
 }
 
-export interface CreateTransactionPayload {
-  proof: File;
+export interface ReserveBookingPayload {
   doctor_id: number;
   started_at: string;
   time_at: string;
+}
+
+export interface UploadProofPayload {
+  orderId: number;
+  proof: File;
 }
 
 export interface ApiErrorResponse {
@@ -115,15 +120,6 @@ export interface CreateDoctorPayload {
 export interface DeleteHospitalSpecialistPayload {
   hospital_id: number;
   specialist_id: number;
-}
-
-export interface BookingInfo {
-  doctorId: number;
-  doctorName: string;
-  started_at: string;
-  time_at: string;
-  specialist: string;
-  price: number;
 }
 
 export interface AssignHospitalSpecialistPayload {

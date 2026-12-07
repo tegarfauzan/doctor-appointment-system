@@ -17,6 +17,10 @@ function MyOrderDetails() {
   const isRejected = data.status === "Rejected";
   const isApproved = data.status === "Approved";
   const isWaiting = data.status === "Waiting";
+  const isPendingOrder = data.status === "Pending";
+  const isExpiredPending =
+    isPendingOrder &&
+    (!data.expires_at || new Date(data.expires_at).getTime() <= Date.now());
 
   return (
     <>
@@ -140,6 +144,38 @@ function MyOrderDetails() {
                   </div>
                   <hr className="border-monday-stroke" />
                   <div className="flex flex-col gap-4">
+                    {isPendingOrder && !isExpiredPending && (
+                      <div className="flex items-center justify-between">
+                        <p className="flex items-center gap-[6px] font-medium text-monday-gray leading-none">
+                          <img
+                            src="/assets/images/icons/timer-grey.svg"
+                            className="size-5"
+                            alt="icon"
+                          />
+                          Status
+                        </p>
+                        <p className="rounded-[4px] py-[6px] px-2 bg-monday-blue/10 font-bold text-monday-blue">
+                          Pending
+                        </p>
+                      </div>
+                    )}
+
+                    {isExpiredPending && (
+                      <div className="flex items-center justify-between">
+                        <p className="flex items-center gap-[6px] font-medium text-monday-gray leading-none">
+                          <img
+                            src="/assets/images/icons/timer-grey.svg"
+                            className="size-5"
+                            alt="icon"
+                          />
+                          Status
+                        </p>
+                        <p className="rounded-[4px] py-[6px] px-2 bg-monday-red/10 font-bold text-monday-red">
+                          Expired
+                        </p>
+                      </div>
+                    )}
+
                     {isWaiting && (
                       <div className="flex items-center justify-between">
                         <p className="flex items-center gap-[6px] font-medium text-monday-gray leading-none">
@@ -370,27 +406,33 @@ function MyOrderDetails() {
                       <p className="font-bold leading-none">555 300 2003</p>
                     </div>
                   </div>
-                  <div className="relative flex w-full h-[218px] rounded-[20px] shrink-0 overflow-hidden">
-                    <img
-                      id="Thumbnail"
-                      src={data.proof}
-                      className="relative size-full object-cover"
-                      alt="icon"
-                    />
-                    <button
-                      onClick={() => setIsPreviewOpen(true)}
-                      className="absolute transform -translate-x-1/2 left-1/2 bottom-3 flex items-center justify-center rounded-full py-[10px] px-3 gap-[6px] bg-white"
-                    >
+                  {data.proof ? (
+                    <div className="relative flex w-full h-[218px] rounded-[20px] shrink-0 overflow-hidden">
                       <img
-                        src="/assets/images/icons/maximize-3-black.svg"
-                        className="size-5 flex shrink-0"
+                        id="Thumbnail"
+                        src={data.proof}
+                        className="relative size-full object-cover"
                         alt="icon"
                       />
-                      <p className="font-semibold text-sm leading-none">
-                        PREVIEW
-                      </p>
-                    </button>
-                  </div>
+                      <button
+                        onClick={() => setIsPreviewOpen(true)}
+                        className="absolute transform -translate-x-1/2 left-1/2 bottom-3 flex items-center justify-center rounded-full py-[10px] px-3 gap-[6px] bg-white"
+                      >
+                        <img
+                          src="/assets/images/icons/maximize-3-black.svg"
+                          className="size-5 flex shrink-0"
+                          alt="icon"
+                        />
+                        <p className="font-semibold text-sm leading-none">
+                          PREVIEW
+                        </p>
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="text-sm font-medium text-monday-gray">
+                      Belum ada bukti pembayaran.
+                    </p>
+                  )}
                 </div>
               </div>
               <div
@@ -398,19 +440,30 @@ function MyOrderDetails() {
                 className="flex relative w-full h-[104px] -ml-5"
               >
                 <div className="fixed z-30 bottom-0 w-full max-w-[640px] px-5 py-6 bg-white border-t border-monday-stroke">
-                  <Link
-                    to={"/customer/discover"}
-                    className="flex items-center w-full justify-center gap-[6px] rounded-full py-4 px-6 bg-monday-blue/10 disabled:bg-monday-stroke"
-                  >
-                    <span className="font-semibold text-lg leading-none text-monday-blue">
-                      Customer Services
-                    </span>
-                    <img
-                      src="/assets/images/icons/messages-blue.svg"
-                      className="flex size-6 shrink-0"
-                      alt="icon"
-                    />
-                  </Link>
+                  {isPendingOrder && !isExpiredPending ? (
+                    <Link
+                      to={`/customer/checkout/${data.id}`}
+                      className="flex items-center w-full justify-center gap-[6px] rounded-full py-4 px-6 bg-monday-blue"
+                    >
+                      <span className="font-semibold text-lg leading-none text-white">
+                        Continue Payment
+                      </span>
+                    </Link>
+                  ) : (
+                    <Link
+                      to={"/customer/discover"}
+                      className="flex items-center w-full justify-center gap-[6px] rounded-full py-4 px-6 bg-monday-blue/10 disabled:bg-monday-stroke"
+                    >
+                      <span className="font-semibold text-lg leading-none text-monday-blue">
+                        Customer Services
+                      </span>
+                      <img
+                        src="/assets/images/icons/messages-blue.svg"
+                        className="flex size-6 shrink-0"
+                        alt="icon"
+                      />
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>
@@ -418,7 +471,7 @@ function MyOrderDetails() {
         </div>
       </div>
 
-      {isPreviewOpen && (
+      {isPreviewOpen && data.proof && (
         <ImagePreviewModal
           isOpen={isPreviewOpen}
           onClose={() => setIsPreviewOpen(false)}

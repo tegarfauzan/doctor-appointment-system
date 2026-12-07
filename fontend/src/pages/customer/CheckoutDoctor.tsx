@@ -1,23 +1,19 @@
 import { format } from "date-fns";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  getBookingInfo,
-  useCreateBookingTransaction,
+  useMyOrderDetails,
+  useUploadBookingProof,
 } from "../../hooks/useBookings";
 import { z } from "zod";
 import { AxiosError } from "axios";
 import { ApiErrorResponse } from "../../types/types";
-import { useFetchDoctor } from "../../hooks/useDoctors";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const checkoutSchema = z.object({
-  doctor_id: z.number(),
-  started_at: z.string(),
-  time_at: z.string(),
   proof: z
-    .instanceof(File)
+    .instanceof(File, { message: "Proof of payment is required" })
     .refine((file) => file.size <= 2 * 1024 * 1024, {
       message: "File must be less than 2MB",
     })
@@ -29,14 +25,22 @@ const checkoutSchema = z.object({
 type CheckoutFormData = z.infer<typeof checkoutSchema>;
 
 function CheckoutDoctor() {
-  const booking = getBookingInfo();
+  const { orderId } = useParams<{ orderId?: string }>();
+  const numericOrderId = Number(orderId);
+  const hasValidOrderId =
+    Boolean(orderId) && Number.isFinite(numericOrderId) && numericOrderId > 0;
+
   const navigate = useNavigate();
-  const { mutate: createBookingTransaction, isPending } =
-    useCreateBookingTransaction();
-  const { data: doctor } = useFetchDoctor(Number(booking?.doctorId));
+  const {
+    data: order,
+    isPending: isLoadingOrder,
+    isError: isOrderError,
+  } = useMyOrderDetails(hasValidOrderId ? numericOrderId : 0);
+  const { mutate: uploadProof, isPending } = useUploadBookingProof();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const {
     handleSubmit,
@@ -45,67 +49,119 @@ function CheckoutDoctor() {
     formState: { errors },
   } = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: {
-      doctor_id: booking?.doctorId || 0,
-      started_at: booking?.started_at || "",
-      time_at: booking?.time_at || "",
-    },
   });
 
-  if (!doctor) {
-    return (
-      <div className="text-center mt-10 text-red-500">Doctor not found</div>
-    );
-  }
+  useEffect(() => {
+    return () => {
+      if (previewImage) {
+        URL.revokeObjectURL(previewImage);
+      }
+    };
+  }, [previewImage]);
 
-  if (!booking) {
+  const expiresAtMs = order?.expires_at
+    ? new Date(order.expires_at).getTime()
+    : null;
+  const remainingSeconds =
+    order?.status === "Pending" && expiresAtMs !== null
+      ? Math.max(0, Math.ceil((expiresAtMs - nowMs) / 1000))
+      : 0;
+  const isExpired = order?.status === "Pending" && remainingSeconds <= 0;
+
+  useEffect(() => {
+    if (order?.status !== "Pending" || !expiresAtMs) return;
+    setNowMs(Date.now());
+    const interval = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [order?.status, expiresAtMs]);
+
+  if (!hasValidOrderId) {
     return (
-      <div className="text-center mt-10 text-red-500">
-        Booking info not found
+      <div className="p-6 text-center flex flex-col gap-3 items-center">
+        <p className="font-semibold text-monday-red">
+          Booking reservation not found.
+        </p>
+        <div className="flex gap-4">
+          <Link to="/customer/my-orders" className="font-bold text-monday-blue">
+            My Orders
+          </Link>
+          <Link to="/customer/discover" className="font-bold text-monday-blue">
+            Browse Doctors
+          </Link>
+        </div>
       </div>
     );
   }
 
-  const price = booking.price;
-  const tax = Math.round(price * 0.11);
-  const total = price + tax;
+  if (isLoadingOrder) {
+    return (
+      <div className="p-6 text-center font-medium text-monday-gray">
+        Loading reservation...
+      </div>
+    );
+  }
+
+  if (isOrderError || !order) {
+    return (
+      <div className="p-6 text-center flex flex-col gap-3 items-center">
+        <p className="font-semibold text-monday-red">
+          Booking reservation not found.
+        </p>
+        <Link to="/customer/my-orders" className="font-bold text-monday-blue">
+          Go to My Orders
+        </Link>
+      </div>
+    );
+  }
+
+  const doctor = order.doctor;
+  const minutes = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+  const seconds = String(remainingSeconds % 60).padStart(2, "0");
+  const canSubmit = order.status === "Pending" && !isExpired && !isPending;
 
   const onSubmit = async (data: CheckoutFormData) => {
+    if (order.status !== "Pending" || isExpired) return;
     setError("root", { type: "server", message: "" });
 
-    createBookingTransaction(data, {
-      onSuccess: (transaction) => {
-        const transactionState = {
-          doctorName: transaction.doctor.name,
-          doctorPhoto: transaction.doctor.photo,
-          specialistName: transaction.doctor.specialist.name,
-          hospitalName: transaction.doctor.hospital.name,
-          date: transaction.started_at,
-          time: transaction.time_at,
-          status: transaction.status,
-          grandTotal: transaction.grand_total,
-          transactionId: transaction.id,
-        };
+    uploadProof(
+      { orderId: order.id, proof: data.proof },
+      {
+        onSuccess: (transaction) => {
+          const transactionState = {
+            doctorName: transaction.doctor.name,
+            doctorPhoto: transaction.doctor.photo,
+            specialistName: transaction.doctor.specialist.name,
+            hospitalName: transaction.doctor.hospital.name,
+            date: transaction.started_at,
+            time: transaction.time_at,
+            status: transaction.status,
+            grandTotal: transaction.grand_total,
+            transactionId: transaction.id,
+          };
 
-        navigate("/customer/booking-finished", {
-          state: transactionState,
-        });
-      },
-      onError: (error: AxiosError<ApiErrorResponse>) => {
-        const { message, errors: fieldErrors } = error.response?.data || {};
-        if (message) {
-          setError("root", { type: "server", message });
-        }
-        if (fieldErrors) {
-          Object.entries(fieldErrors).forEach(([key, value]) => {
-            setError(key as keyof CheckoutFormData, {
-              type: "server",
-              message: value[0],
-            });
+          navigate("/customer/booking-finished", {
+            state: transactionState,
           });
-        }
-      },
-    });
+        },
+        onError: (error: AxiosError<ApiErrorResponse>) => {
+          const { message, errors: fieldErrors } = error.response?.data || {};
+          if (fieldErrors?.proof?.[0]) {
+            setError("proof", {
+              type: "server",
+              message: fieldErrors.proof[0],
+            });
+          }
+          const topMessage =
+            fieldErrors?.time_at?.[0] ||
+            fieldErrors?.started_at?.[0] ||
+            message ||
+            "Gagal mengirim bukti pembayaran. Silakan coba lagi.";
+          setError("root", { type: "server", message: topMessage });
+        },
+      }
+    );
   };
 
   return (
@@ -117,7 +173,8 @@ function CheckoutDoctor() {
         <div id="Top-Nav" className="flex relative w-full h-[128px]">
           <div className="fixed z-30 top-0 w-full max-w-[640px] px-5 pt-8">
             <div className="flex items-center justify-between h-[76px] bg-white rounded-2xl p-4 gap-5 drop-shadow-sm">
-              <Link to={`/customer/book-doctor/${doctor.id}`}
+              <Link
+                to={`/customer/book-doctor/${doctor.id}`}
                 className="size-11 flex shrink-0"
               >
                 <img
@@ -205,6 +262,43 @@ function CheckoutDoctor() {
               </div>
             </div>
           </div>
+
+          {order.status === "Pending" && !isExpired && (
+            <div className="rounded-2xl border border-monday-orange bg-monday-orange/10 p-4 mx-5 mt-5 text-sm font-semibold text-monday-orange">
+              Jadwal dikunci untuk Anda. Selesaikan transfer dan unggah bukti dalam{" "}
+              <span className="font-bold">
+                {minutes}:{seconds}
+              </span>
+              .
+            </div>
+          )}
+
+          {isExpired && (
+            <div className="rounded-2xl bg-monday-red/10 p-4 mx-5 mt-5 flex flex-col gap-2 text-sm font-semibold text-monday-red">
+              <p>
+                Waktu reservasi 15 menit telah habis dan jadwal dilepas kembali.
+              </p>
+              <Link
+                to={`/customer/book-doctor/${doctor.id}`}
+                className="font-bold text-monday-blue"
+              >
+                Pilih Jadwal Ulang
+              </Link>
+            </div>
+          )}
+
+          {order.status !== "Pending" && (
+            <div className="rounded-2xl bg-monday-blue/10 p-4 mx-5 mt-5 flex flex-col gap-2 text-sm font-semibold text-monday-blue">
+              <p>Transaksi ini sudah berstatus {order.status}.</p>
+              <Link
+                to={`/customer/my-orders/${order.id}`}
+                className="font-bold text-monday-blue"
+              >
+                Lihat Detail Pesanan
+              </Link>
+            </div>
+          )}
+
           <div
             id="Checkout-Details"
             className="flex flex-col w-full flex-1 p-5 pb-0 gap-4 bg-white mt-5 min-h-[536px]"
@@ -260,8 +354,8 @@ function CheckoutDoctor() {
                         Date
                       </p>
                       <p className="font-bold leading-none">
-                        {booking.started_at
-                          ? format(new Date(booking.started_at), "dd MMM yyyy")
+                        {order.started_at
+                          ? format(new Date(order.started_at), "dd MMM yyyy")
                           : "-"}
                       </p>
                     </div>
@@ -274,9 +368,7 @@ function CheckoutDoctor() {
                         />
                         Time
                       </p>
-                      <p className="font-bold leading-none">
-                        {booking.time_at}
-                      </p>
+                      <p className="font-bold leading-none">{order.time_at}</p>
                     </div>
                     <div className="flex items-center justify-between">
                       <p className="flex items-center gap-[6px] font-medium text-monday-gray leading-none">
@@ -288,7 +380,7 @@ function CheckoutDoctor() {
                         Price
                       </p>
                       <p className="font-bold leading-none">
-                        Rp {price.toLocaleString("id-ID")}
+                        Rp {order.sub_total.toLocaleString("id-ID")}
                       </p>
                     </div>
                     <div className="flex items-center justify-between">
@@ -301,7 +393,7 @@ function CheckoutDoctor() {
                         Sub Total
                       </p>
                       <p className="font-bold leading-none">
-                        Rp {price.toLocaleString("id-ID")}
+                        Rp {order.sub_total.toLocaleString("id-ID")}
                       </p>
                     </div>
                     <div className="flex items-center justify-between">
@@ -314,7 +406,7 @@ function CheckoutDoctor() {
                         Tax 11%
                       </p>
                       <p className="font-bold leading-none">
-                        Rp {tax.toLocaleString("id-ID")}
+                        Rp {order.tax_total.toLocaleString("id-ID")}
                       </p>
                     </div>
                     <hr className="border-monday-stroke" />
@@ -328,7 +420,7 @@ function CheckoutDoctor() {
                         Grand Total
                       </p>
                       <p className="font-bold text-lg leading-none text-monday-red">
-                        Rp {total.toLocaleString("id-ID")}
+                        Rp {order.grand_total.toLocaleString("id-ID")}
                       </p>
                     </div>
                   </div>
@@ -386,10 +478,11 @@ function CheckoutDoctor() {
                       type="file"
                       ref={fileInputRef}
                       accept="image/*"
+                      disabled={order.status !== "Pending" || isExpired}
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) {
-                          setValue("proof", file);
+                          setValue("proof", file, { shouldValidate: true });
                           setPreviewImage(URL.createObjectURL(file));
                         }
                       }}
@@ -419,6 +512,17 @@ function CheckoutDoctor() {
                   )}
                 </div>
               </div>
+              {errors.root?.message && (
+                <div className="rounded-2xl bg-monday-red/10 p-4 flex flex-col gap-2 text-sm font-semibold text-monday-red">
+                  <p>{errors.root.message}</p>
+                  <Link
+                    to={`/customer/book-doctor/${doctor.id}`}
+                    className="font-bold text-monday-blue"
+                  >
+                    Pilih Jadwal Ulang
+                  </Link>
+                </div>
+              )}
               <div
                 id="Bottom-Bar"
                 className="flex relative w-full h-[104px] -ml-5"
@@ -427,11 +531,15 @@ function CheckoutDoctor() {
                   <button
                     type="submit"
                     id="Submit-Btn"
-                    disabled={isPending}
-                    className="flex items-center w-full justify-between rounded-full py-4 px-6 bg-monday-blue disabled:bg-monday-stroke"
+                    disabled={!canSubmit}
+                    className="flex items-center w-full justify-between rounded-full py-4 px-6 bg-monday-blue disabled:bg-monday-stroke disabled:cursor-not-allowed"
                   >
                     <span className="font-semibold text-lg leading-none text-white">
-                      {isPending ? "Saving..." : "Book Now"}
+                      {isPending
+                        ? "Saving..."
+                        : isExpired
+                        ? "Reservation Expired"
+                        : "Book Now"}
                     </span>
                     <img
                       src="/assets/images/icons/arrow-right-circle-white.svg"

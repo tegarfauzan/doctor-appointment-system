@@ -1,61 +1,62 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback } from "react";
-import { ApiErrorResponse, BookingInfo, BookingTransaction, CreateTransactionPayload } from "../types/types";
+import {
+  ApiErrorResponse,
+  BookingTransaction,
+  ReserveBookingPayload,
+  UploadProofPayload,
+} from "../types/types";
 import { AxiosError } from "axios";
 import apiClient from "../api/axiosConfig";
 
-export const useBookDoctor = () => {
-  return useCallback((booking: BookingInfo) => {
-    localStorage.setItem("bookingInfo", JSON.stringify(booking));
-  }, []);
-};
-
-export const getBookingInfo = (): BookingInfo | null => {
-  const raw = localStorage.getItem("bookingInfo");
-  if (!raw) return null;
-
-  const parsed = JSON.parse(raw);
-
-  return {
-    doctorId: parsed.doctorId,
-    doctorName: parsed.doctorName,
-    started_at: parsed.started_at,
-    time_at: parsed.time_at,
-    specialist: parsed.specialist,
-    price: parsed.price,
-  };
-};
-
-export const clearBookingInfo = () => {
-  localStorage.removeItem("bookingInfo");
-};
-
-export const useCreateBookingTransaction = () => {
+export const useReserveBooking = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<BookingTransaction, AxiosError<ApiErrorResponse>, CreateTransactionPayload>({
+  return useMutation<
+    BookingTransaction,
+    AxiosError<ApiErrorResponse>,
+    ReserveBookingPayload
+  >({
     mutationFn: async (payload) => {
-      const formData = new FormData();
-      formData.append("proof", payload.proof);
-      formData.append("started_at", payload.started_at);
-      formData.append("time_at", payload.time_at);
-      formData.append("doctor_id", String(payload.doctor_id));
-
-      const response = await apiClient.post("/my-orders", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
+      const response = await apiClient.post("/my-orders", payload);
+      return response.data;
+    },
+    onSuccess: (transaction, payload) => {
+      queryClient.invalidateQueries({ queryKey: ["my-orders"] });
+      queryClient.invalidateQueries({
+        queryKey: ["doctor-availability", payload.doctor_id],
       });
+      queryClient.setQueryData(["my-order", transaction.id], transaction);
+    },
+  });
+};
+
+export const useUploadBookingProof = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    BookingTransaction,
+    AxiosError<ApiErrorResponse>,
+    UploadProofPayload
+  >({
+    mutationFn: async ({ orderId, proof }) => {
+      const formData = new FormData();
+      formData.append("proof", proof);
+
+      const response = await apiClient.post(
+        `/my-orders/${orderId}/proof`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
 
       return response.data;
     },
-    
-    onSuccess: () => {
+    onSuccess: (transaction, { orderId }) => {
       queryClient.invalidateQueries({ queryKey: ["my-orders"] });
+      queryClient.setQueryData(["my-order", orderId], transaction);
+      queryClient.invalidateQueries({ queryKey: ["doctor-availability"] });
     },
-
-    onError: (error) => {
-      console.error("Booking Error:", error);
-    },
-
   });
 };
 
@@ -79,5 +80,7 @@ export const useMyOrderDetails = (id: number) => {
       return response.data;
     },
     enabled: !!id,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 };

@@ -90,7 +90,14 @@ function MyOrders() {
                 Loading error...
               </p>
             ) : orders && orders.length > 0 ? (
-              orders.map((order) => (
+              orders.map((order) => {
+                const isPendingOrder = order.status === "Pending";
+                const isExpiredPending =
+                  isPendingOrder &&
+                  (!order.expires_at ||
+                    new Date(order.expires_at).getTime() <= Date.now());
+
+                return (
                 <div
                   key={order.id}
                   className="flex flex-col rounded-2xl border border-monday-stroke p-4 gap-4"
@@ -141,6 +148,16 @@ function MyOrders() {
                         />
                         Status
                       </p>
+                      {order.status === "Pending" && !isExpiredPending && (
+                        <p className="rounded-[4px] py-[6px] px-2 bg-monday-blue/10 font-bold text-monday-blue">
+                          Pending
+                        </p>
+                      )}
+                      {isExpiredPending && (
+                        <p className="rounded-[4px] py-[6px] px-2 bg-monday-red/10 font-bold text-monday-red">
+                          Expired
+                        </p>
+                      )}
                       {order.status === "Approved" && (
                         <p className="rounded-[4px] py-[6px] px-2 bg-monday-green/10 font-bold text-monday-green">
                           Approved
@@ -196,16 +213,37 @@ function MyOrders() {
                     </div>
                   </div>
                   <hr className="border-monday-stroke" />
-                  <Link
-                    to={`/customer/my-orders/${order.id}`}
-                    className="flex items-center justify-center w-full h-[56px] rounded-full py-4 px-6 bg-monday-blue/10"
-                  >
-                    <span className="font-semibold text-lg leading-none text-monday-blue">
-                      View Details
-                    </span>
-                  </Link>
+                  {isPendingOrder && !isExpiredPending ? (
+                    <Link
+                      to={`/customer/checkout/${order.id}`}
+                      className="flex items-center justify-center w-full h-[56px] rounded-full py-4 px-6 bg-monday-blue"
+                    >
+                      <span className="font-semibold text-lg leading-none text-white">
+                        Continue Payment
+                      </span>
+                    </Link>
+                  ) : isExpiredPending ? (
+                    <Link
+                      to={`/customer/book-doctor/${order.doctor.id}`}
+                      className="flex items-center justify-center w-full h-[56px] rounded-full py-4 px-6 bg-monday-red/10"
+                    >
+                      <span className="font-semibold text-lg leading-none text-monday-red">
+                        Book Again
+                      </span>
+                    </Link>
+                  ) : (
+                    <Link
+                      to={`/customer/my-orders/${order.id}`}
+                      className="flex items-center justify-center w-full h-[56px] rounded-full py-4 px-6 bg-monday-blue/10"
+                    >
+                      <span className="font-semibold text-lg leading-none text-monday-blue">
+                        View Details
+                      </span>
+                    </Link>
+                  )}
                 </div>
-              ))
+                );
+              })
             ) : (
               <div
                 id="Empty-State"
