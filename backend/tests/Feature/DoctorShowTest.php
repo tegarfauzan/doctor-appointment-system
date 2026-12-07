@@ -155,4 +155,19 @@ class DoctorShowTest extends TestCase
         $returnedIds = collect($response->json('booking_transactions'))->pluck('id')->all();
         $this->assertNotContains($createdIds[0], $returnedIds);
     }
+
+    public function test_guest_can_view_public_catalog_without_booking_transactions_and_cannot_write(): void
+    {
+        $doctor = $this->createDoctor();
+
+        $this->getJson('/api/specialists')->assertOk();
+        $this->getJson('/api/doctors')->assertOk();
+        $this->getJson("/api/doctors/{$doctor->id}")
+            ->assertOk()
+            ->assertJsonPath('id', $doctor->id)
+            ->assertJsonMissingPath('booking_transactions')
+            ->assertJsonMissingPath('booking_transactions_count');
+
+        $this->postJson('/api/specialists', ['name' => 'Unauthorized'])->assertUnauthorized();
+    }
 }
