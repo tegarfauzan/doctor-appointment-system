@@ -61,6 +61,7 @@ Route::middleware(['auth:sanctum', 'role:customer'])->group(function () {
     // order transaksi buat customer
     Route::get('my-orders', [MyOrderController::class, 'index']);
     Route::post('my-orders', [MyOrderController::class, 'store']);
+    Route::post('my-orders/{id}/proof', [MyOrderController::class, 'uploadProof'])->whereNumber('id');
     Route::get('my-orders/{id}', [MyOrderController::class, 'show']);
     
 });

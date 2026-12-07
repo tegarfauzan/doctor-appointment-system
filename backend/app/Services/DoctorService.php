@@ -120,6 +120,7 @@ class DoctorService
 
         $bookedSlots = [];
         $bookings = $doctor->bookingTransactions()
+            ->blockingSlot()
             ->where('started_at', '>=', $dates[0])
             ->where('started_at', '<', $endExclusive)
             ->get(['started_at', 'time_at']);

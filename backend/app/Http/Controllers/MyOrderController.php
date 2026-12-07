@@ -48,4 +48,22 @@ class MyOrderController extends Controller
         return response()->json(new TransactionResource($transaction), 201);
     }
 
+    public function uploadProof(Request $request, int $id)
+    {
+        $validated = $request->validate([
+            'proof' => 'required|image|max:2048',
+        ]);
+
+        try {
+            $transaction = $this->bookingTransactionService->uploadPaymentProof(
+                $id,
+                Auth::id(),
+                $validated['proof']
+            );
+            return response()->json(new TransactionResource($transaction));
+        } catch (ModelNotFoundException $e) {
+            return response()->json(['message' => 'Order not found'], 404);
+        }
+    }
+
 }

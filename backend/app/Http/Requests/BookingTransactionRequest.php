@@ -46,7 +46,7 @@ class BookingTransactionRequest extends FormRequest
                 Rule::in(['10:30', '11:30', '13:30', '14:30', '15:30', '16:30'])
             ],
 
-            'proof' => 'required|image|max:2048',
+            'proof' => 'nullable|image|max:2048',
         ];
     }
 }

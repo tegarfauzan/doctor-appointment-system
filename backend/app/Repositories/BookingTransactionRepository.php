@@ -9,7 +9,8 @@ class BookingTransactionRepository
 
     public function getAll()
     {
-        return BookingTransaction::with(['doctor', 'doctor.hospital', 'doctor.specialist', 'user'])
+        return BookingTransaction::where('status', '!=', 'Pending')
+            ->with(['doctor', 'doctor.hospital', 'doctor.specialist', 'user'])
             ->latest()
             ->paginate(10);
     }
@@ -57,10 +58,30 @@ class BookingTransactionRepository
 
     public function isTimeSlotTakenForDoctor(int $doctorId, string $date, string $time)
     {
-        return BookingTransaction::where('doctor_id', $doctorId)
-            ->where('started_at', $date)
+        return BookingTransaction::blockingSlot()
+            ->where('doctor_id', $doctorId)
+            ->whereDate('started_at', $date)
             ->where('time_at', $time)
             ->exists();
+    }
+
+    public function findActivePendingForUserSlot(int $userId, int $doctorId, string $date, string $time): ?BookingTransaction
+    {
+        return BookingTransaction::where('user_id', $userId)
+            ->where('doctor_id', $doctorId)
+            ->whereDate('started_at', $date)
+            ->where('time_at', $time)
+            ->where('status', 'Pending')
+            ->where('expires_at', '>', now())
+            ->first();
+    }
+
+    public function findForUserForUpdate(int $id, int $userId): BookingTransaction
+    {
+        return BookingTransaction::where('id', $id)
+            ->where('user_id', $userId)
+            ->lockForUpdate()
+            ->firstOrFail();
     }
 
 }
