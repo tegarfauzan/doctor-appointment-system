@@ -24,7 +24,7 @@ function CustomerDoctorDetail() {
     <div id="Top-Nav" className="flex relative w-full">
       <div className="fixed z-30 top-0 w-full max-w-[640px] px-5 pt-8">
         <div className="flex items-center justify-between h-[76px] bg-white rounded-2xl p-4 gap-5 drop-shadow-sm">
-          <Link to={`/customer/browse-doctors/${doctor.hospital.id}/${doctor.specialist.id}`}
+          <Link to={`/customer/hospital/details/${doctor.hospital.id}/${doctor.specialist.id}`}
             className="size-11 flex shrink-0"
           >
             <img

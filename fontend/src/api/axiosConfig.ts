@@ -14,7 +14,6 @@ export const isPublicPath = (pathname: string): boolean =>
   PUBLIC_PATHS.includes(pathname) ||
   pathname.startsWith("/customer/discover") ||
   pathname.startsWith("/customer/hospital/details") ||
-  pathname.startsWith("/customer/browse-doctors") ||
   pathname.startsWith("/customer/doctor/details");
 
 const apiClient = axios.create({

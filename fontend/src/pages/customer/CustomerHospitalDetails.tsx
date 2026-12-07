@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { useFetchHospital } from "../../hooks/useHospitals";
+import { useDoctorsByHospitalSpecialist } from "../../hooks/useDoctors";
 
 function CustomerHospitalDetails() {
   const { hospitalId, specialistId } = useParams<{
@@ -12,6 +13,15 @@ function CustomerHospitalDetails() {
     isLoading,
     error,
   } = useFetchHospital(Number(hospitalId));
+
+  const {
+    data: doctors,
+    isPending: isLoadingDoctors,
+    isError: isErrorDoctors,
+  } = useDoctorsByHospitalSpecialist(
+    Number(hospitalId),
+    Number(specialistId)
+  );
 
   if (isLoading) return <p className="p-4">Loading hospital details...</p>;
   if (error || !hospital)
@@ -98,79 +108,118 @@ function CustomerHospitalDetails() {
                 {hospital.about}
               </p>
             </div>
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-bold">Popular Facilities</h2>
-                <a
-                  href="#"
-                  className="rounded-full border border-monday-stroke py-3 px-4 font-bold text-xs leading-none text-monday-gray"
-                >
-                  VIEW ALL
-                </a>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="card flex flex-col rounded-2xl border border-monday-stroke py-5 px-4 bg-white gap-6">
-                  <div className="flex size-12 rounded-xl bg-monday-blue/10 overflow-hidden shrink-0 items-center justify-center">
-                    <img
-                      src="/assets/images/icons/house-blue.svg"
-                      className="size-6 object-contain"
-                      alt="icon"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <p className="font-semibold">Inpatient room</p>
-                    <p className="font-medium text-sm text-monday-gray leading-none">
-                      Rest with Family.
-                    </p>
-                  </div>
-                </div>
-                <div className="card flex flex-col rounded-2xl border border-monday-stroke py-5 px-4 bg-white gap-6">
-                  <div className="flex size-12 rounded-xl bg-monday-blue/10 overflow-hidden shrink-0 items-center justify-center">
-                    <img
-                      src="/assets/images/icons/help-desk-blue.svg"
-                      className="size-6 object-contain"
-                      alt="icon"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <p className="font-semibold">Room Services</p>
-                    <p className="font-medium text-sm text-monday-gray leading-none">
-                      All Good, Enjoy!
-                    </p>
-                  </div>
-                </div>
-                <div className="card flex flex-col rounded-2xl border border-monday-stroke py-5 px-4 bg-white gap-6">
-                  <div className="flex size-12 rounded-xl bg-monday-blue/10 overflow-hidden shrink-0 items-center justify-center">
-                    <img
-                      src="/assets/images/icons/wifi-square-blue.svg"
-                      className="size-6 object-contain"
-                      alt="icon"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <p className="font-semibold">Free WiFi</p>
-                    <p className="font-medium text-sm text-monday-gray leading-none">
-                      High speed Wi-Fi.
-                    </p>
-                  </div>
-                </div>
-                <div className="card flex flex-col rounded-2xl border border-monday-stroke py-5 px-4 bg-white gap-6">
-                  <div className="flex size-12 rounded-xl bg-monday-blue/10 overflow-hidden shrink-0 items-center justify-center">
-                    <img
-                      src="/assets/images/icons/weight-blue.svg"
-                      className="size-6 object-contain"
-                      alt="icon"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <p className="font-semibold">Gym Center</p>
-                    <p className="font-medium text-sm text-monday-gray leading-none">
-                      Always stay fit.
-                    </p>
-                  </div>
+          </div>
+          <div
+            id="Browse-Doctors"
+            className="flex flex-col w-full p-5 gap-4 bg-white mt-5"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-1">
+                <h2 className="font-bold text-lg">Available Doctors</h2>
+                <div className="flex items-center gap-1 text-nowrap">
+                  <img
+                    src="/assets/images/icons/profile-2user-grey.svg"
+                    className="flex size-5 shrink-0"
+                    alt="icon"
+                  />
+                  <p className="font-semibold text-monday-gray leading-none">
+                    {doctors?.length ?? 0} Doctors
+                  </p>
                 </div>
               </div>
             </div>
+            {isLoadingDoctors ? (
+              <p className="py-4 text-center font-medium text-monday-gray">
+                Loading doctors...
+              </p>
+            ) : isErrorDoctors ? (
+              <p className="py-4 text-center font-medium text-monday-red">
+                Failed to load doctors.
+              </p>
+            ) : doctors && doctors.length > 0 ? (
+              <div className="flex flex-col gap-4">
+                {doctors.map((doctor, index) => (
+                  <Link
+                    to={`/customer/doctor/details/${doctor.id}`}
+                    key={doctor.id}
+                    className="card"
+                  >
+                    <div className="flex flex-col rounded-2xl border border-monday-stroke p-4 bg-white gap-4">
+                      <div className="flex items-center gap-[10px]">
+                        <div className="flex size-16 rounded-full bg-monday-background overflow-hidden shrink-0">
+                          <img
+                            src={doctor.photo}
+                            className="size-full object-cover"
+                            alt="icon"
+                            loading={index >= 2 ? "lazy" : undefined}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-[6px] w-full">
+                          <p className="font-semibold">{doctor.name}</p>
+                          <div className="flex items-center gap-1 text-nowrap">
+                            <img
+                              src="/assets/images/icons/stetoscop-grey.svg"
+                              className="flex size-5 shrink-0"
+                              alt="icon"
+                            />
+                            <p className="font-semibold text-monday-gray leading-none">
+                              {doctor.specialist.name}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center rounded-full w-fit h-fit shrink-0 bg-monday-orange py-[6px] px-[10px] gap-0.5">
+                          <img
+                            src="/assets/images/icons/star-sliced-white.svg"
+                            className="flex size-5 shrink-0"
+                            alt="icon"
+                          />
+                          <p className="font-semibold leading-none text-white">
+                            4.8
+                          </p>
+                        </div>
+                      </div>
+                      <hr className="border border-monday-stroke" />
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="flex flex-col gap-2 items-center text-center shrink-0">
+                          <p className="flex items-center gap-0.5 font-semibold leading-none text-nowrap">
+                            <img
+                              src="/assets/images/icons/briefcase-blue-fill.svg"
+                              className="size-5"
+                              alt="icon"
+                            />
+                            {doctor.yoe} years
+                          </p>
+                          <p className="font-medium text-sm text-monday-gray leading-none">
+                            Experience
+                          </p>
+                        </div>
+                        <div className="flex flex-col gap-2 items-center text-center">
+                          <p className="flex items-center gap-0.5 font-semibold leading-none">
+                            <img
+                              src={
+                                doctor.gender == "Male"
+                                  ? "/assets/images/icons/man-black-fill.svg"
+                                  : "/assets/images/icons/woman-black-fill.svg"
+                              }
+                              className="size-5"
+                              alt="icon"
+                            />
+                            {doctor.gender}
+                          </p>
+                          <p className="font-medium text-sm text-monday-gray leading-none">
+                            Gender
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="py-4 text-center font-medium text-monday-gray">
+                No doctors available for this specialist.
+              </p>
+            )}
           </div>
           <div className="flex items-center rounded-2xl p-4 bg-white gap-2 mx-5 mt-5">
             <div className="flex size-[52px] rounded-full bg-monday-background overflow-hidden shrink-0">
@@ -214,23 +263,6 @@ function CustomerHospitalDetails() {
             <p className="font-semibold leading-[1.6em]">
               {hospital.address} {hospital.post_code} Indonesia
             </p>
-          </div>
-          <div id="Bottom-Bar" className="flex relative w-full h-[104px] mt-5">
-            <div className="fixed z-30 bottom-0 w-full max-w-[640px] px-5 py-6 bg-white border-t border-monday-stroke">
-              <Link
-                to={`/customer/browse-doctors/${hospital.id}/${specialistId}`}
-                className="flex items-center w-full justify-between rounded-full py-4 px-6 bg-monday-blue"
-              >
-                <span className="font-semibold text-lg leading-none text-white">
-                  Choose Available Doctors
-                </span>
-                <img
-                  src="/assets/images/icons/arrow-right-circle-white.svg"
-                  className="flex size-6 shrink-0"
-                  alt="icon"
-                />
-              </Link>
-            </div>
           </div>
         </main>
       </div>

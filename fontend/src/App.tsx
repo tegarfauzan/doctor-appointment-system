@@ -26,7 +26,6 @@ import RegisterCustomer from "./pages/customer/RegisterCustomer";
 import Discover from "./pages/customer/Discover";
 import BrowseHospital from "./pages/customer/BrowseHospital";
 import CustomerHospitalDetails from "./pages/customer/CustomerHospitalDetails";
-import BrowseDoctor from "./pages/customer/BrowseDoctor";
 import CustomerDoctorDetail from "./pages/customer/CustomerDoctorDetails";
 import BookDoctor from "./pages/customer/BookDoctor";
 import CheckoutDoctor from "./pages/customer/CheckoutDoctor";
@@ -67,10 +66,6 @@ function App() {
             <Route
               path="/customer/hospital/details/:hospitalId/:specialistId"
               element={<CustomerHospitalDetails />}
-            />
-            <Route
-              path="/customer/browse-doctors/:hospitalId/:specialistId"
-              element={<BrowseDoctor />}
             />
             <Route
               path="/customer/doctor/details/:doctorId"
