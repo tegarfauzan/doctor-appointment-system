@@ -12,7 +12,7 @@ const LoginCustomer = () => {
   useEffect(() => {
     if (!loading && user?.roles) {
       if (user.roles.includes("customer")) {
-        navigate("/customer/discover");
+        navigate("/");
       }
     }
   }, [user, loading, navigate]);
@@ -24,7 +24,7 @@ const LoginCustomer = () => {
     try {
       await login(email, password);
       if (user && user.roles?.includes("customer")) {
-        navigate("/customer/discover");
+        navigate("/");
       }
     } catch (error) {
       setError(error instanceof Error ? error.message : "Login failed");

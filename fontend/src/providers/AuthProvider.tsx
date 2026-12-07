@@ -3,7 +3,7 @@ import { AuthProviderProps, User } from "../types/types";
 import { authService } from "../api/authService";
 import { AuthContext } from "../context/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
-import { PUBLIC_PATHS } from "../api/axiosConfig";
+import { isPublicPath } from "../api/axiosConfig";
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [user, setUser] = useState<User | null>(null);
@@ -11,11 +11,11 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const isPublicPath = PUBLIC_PATHS.includes(location.pathname);
-  const loading = !isPublicPath && !initialized;
+  const isPublic = isPublicPath(location.pathname);
+  const loading = !isPublic && !initialized;
 
   useEffect(() => {
-    if (isPublicPath || initialized) {
+    if (isPublic || initialized) {
       return;
     }
 
@@ -44,7 +44,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return () => {
       cancelled = true;
     };
-  }, [isPublicPath, initialized]);
+  }, [isPublic, initialized]);
 
   const login = async (email: string, password: string) => {
     try {

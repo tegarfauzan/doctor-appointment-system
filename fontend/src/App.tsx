@@ -1,4 +1,4 @@
-import { BrowserRouter, Outlet, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./providers/AuthProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ProtectedRoute from "./routes/ProtectedRoute";
@@ -35,7 +35,6 @@ import MyOrders from "./pages/customer/MyOrders";
 import CustomerSettings from "./pages/customer/CustomerSettings";
 import MyOrderDetails from "./pages/customer/MyOrderDetails";
 import BrowseSpecialist from "./pages/customer/BrowseSpecialist";
-import Onboarding from "./pages/customer/Onboarding";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -52,7 +51,31 @@ function App() {
       <BrowserRouter>
         <AuthProvider>
           <Routes>
-            <Route path="/" element={<Onboarding />} />
+            <Route path="/" element={<Discover />} />
+            <Route
+              path="/customer/discover"
+              element={<Navigate to="/" replace />}
+            />
+            <Route
+              path="/customer/discover/specialists"
+              element={<BrowseSpecialist />}
+            />
+            <Route
+              path="/customer/discover/:specialistId/hospitals"
+              element={<BrowseHospital />}
+            />
+            <Route
+              path="/customer/hospital/details/:hospitalId/:specialistId"
+              element={<CustomerHospitalDetails />}
+            />
+            <Route
+              path="/customer/browse-doctors/:hospitalId/:specialistId"
+              element={<BrowseDoctor />}
+            />
+            <Route
+              path="/customer/doctor/details/:doctorId"
+              element={<CustomerDoctorDetail />}
+            />
             <Route path="/customer/login" element={<LoginCustomer />} />
             <Route path="/customer/register" element={<RegisterCustomer />} />
 
@@ -66,27 +89,6 @@ function App() {
                 </ProtectedRoute>
               }
             >
-              <Route path="/customer/discover" element={<Discover />} />
-              <Route
-                path="/customer/discover/specialists"
-                element={<BrowseSpecialist />}
-              />
-              <Route
-                path="/customer/discover/:specialistId/hospitals"
-                element={<BrowseHospital />}
-              />
-              <Route
-                path="/customer/hospital/details/:hospitalId/:specialistId"
-                element={<CustomerHospitalDetails />}
-              />
-              <Route
-                path="/customer/browse-doctors/:hospitalId/:specialistId"
-                element={<BrowseDoctor />}
-              />
-              <Route
-                path="/customer/doctor/details/:doctorId"
-                element={<CustomerDoctorDetail />}
-              />
               <Route
                 path="/customer/book-doctor/:doctorId"
                 element={<BookDoctor />}

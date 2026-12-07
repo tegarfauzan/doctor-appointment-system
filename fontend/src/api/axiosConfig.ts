@@ -10,6 +10,13 @@ export const PUBLIC_PATHS = [
   "/admin/login",
 ];
 
+export const isPublicPath = (pathname: string): boolean =>
+  PUBLIC_PATHS.includes(pathname) ||
+  pathname.startsWith("/customer/discover") ||
+  pathname.startsWith("/customer/hospital/details") ||
+  pathname.startsWith("/customer/browse-doctors") ||
+  pathname.startsWith("/customer/doctor/details");
+
 const apiClient = axios.create({
   // baseURL: "http://localhost:8000/api",
   baseURL: `${BACKEND_URL}/api`,
@@ -30,10 +37,14 @@ apiClient.interceptors.response.use(
       axios.isAxiosError(error) &&
       error.response?.status === 401 &&
       !isRedirectingToLogin &&
-      !PUBLIC_PATHS.includes(window.location.pathname)
+      !isPublicPath(window.location.pathname)
     ) {
       isRedirectingToLogin = true;
-      window.location.replace("/");
+      window.location.replace(
+        window.location.pathname.startsWith("/admin")
+          ? "/admin/login"
+          : "/customer/login"
+      );
     }
 
     return Promise.reject(error);

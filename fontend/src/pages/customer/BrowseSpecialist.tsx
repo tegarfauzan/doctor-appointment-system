@@ -1,13 +1,8 @@
 import { useFetchSpecialists } from "../../hooks/useSpecialists";
 import { Link } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth";
 
 function BrowseSpecialist() {
-  const { user } = useAuth();
-
   const { data: specialists } = useFetchSpecialists();
-
-  if (!user) return <p className="p-8">User not logged in.</p>;
 
   return (
     <div id="Mobile-Body" className="flex flex-col flex-1 bg-[#dae1e9]">
