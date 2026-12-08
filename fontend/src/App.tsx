@@ -13,7 +13,6 @@ import AddHospital from "./pages/manager/hospital/AddHospital";
 import HospitalList from "./pages/manager/hospital/HospitalList";
 import EditHospital from "./pages/manager/hospital/EditHospital";
 import HospitalDetails from "./pages/manager/hospital/HospitalDetails";
-import AssignHospitalSpecialist from "./pages/manager/hospital/AssignHospitalSpecialist";
 import DoctorList from "./pages/manager/doctor/DoctorList";
 import AddDoctor from "./pages/manager/doctor/AddDoctor";
 import EditDoctor from "./pages/manager/doctor/EditDoctor";
@@ -121,10 +120,6 @@ function App() {
               <Route
                 path="/admin/hospitals/details/:id"
                 element={<HospitalDetails />}
-              />
-              <Route
-                path="/admin/hospitals/details/:id/assign-specialist"
-                element={<AssignHospitalSpecialist />}
               />
               <Route path="/admin/transactions" element={<TransactionList />} />
               <Route

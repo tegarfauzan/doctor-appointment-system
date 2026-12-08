@@ -1,13 +1,53 @@
 import { Link, useParams } from "react-router-dom";
 import { useFetchHospital } from "../../../hooks/useHospitals";
+import { useFetchSpecialists } from "../../../hooks/useSpecialists";
 import UserProfileCard from "../../../components/UserProfileCard";
-import React from "react";
-import { useDeleteHospitalSpecialist } from "../../../hooks/useHospitalSpecialists";
+import React, { useState } from "react";
+import { AxiosError } from "axios";
+import { ApiErrorResponse } from "../../../types/types";
+import {
+  useAssignHospitalSpecialist,
+  useDeleteHospitalSpecialist,
+} from "../../../hooks/useHospitalSpecialists";
 
 const HospitalDetails = () => {
   const { id } = useParams<{ id: string }>();
   const { data: hospital, isPending } = useFetchHospital(Number(id));
+  const { data: specialists, isPending: loadingSpecialists } =
+    useFetchSpecialists();
+  const { mutate: assignSpecialist, isPending: isAssigning } =
+    useAssignHospitalSpecialist();
   const { mutate: deleteSpecialist } = useDeleteHospitalSpecialist();
+  const [selectedSpecialistId, setSelectedSpecialistId] = useState("");
+  const [assignError, setAssignError] = useState<string | null>(null);
+
+  const assignedIds = new Set(hospital?.specialists?.map((s) => s.id) ?? []);
+  const availableSpecialists =
+    specialists?.filter((s) => !assignedIds.has(s.id)) ?? [];
+
+  const handleAssignSpecialist = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!hospital || !selectedSpecialistId) return;
+    setAssignError(null);
+
+    assignSpecialist(
+      {
+        hospital_id: hospital.id,
+        specialist_id: Number(selectedSpecialistId),
+      },
+      {
+        onSuccess: () => setSelectedSpecialistId(""),
+        onError: (error: AxiosError<ApiErrorResponse>) => {
+          const { message, errors } = error.response?.data || {};
+          setAssignError(
+            errors?.specialist_id?.[0] ||
+              message ||
+              "Failed to assign specialist."
+          );
+        },
+      }
+    );
+  };
 
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
@@ -196,17 +236,58 @@ const HospitalDetails = () => {
               className="flex flex-col h-full w-full rounded-[20px] p-5 gap-6 bg-white"
             >
               <p className="header font-semibold text-xl">Specialist List</p>
-              <Link
-                to={`/admin/hospitals/details/${id}/assign-specialist`}
-                className="btn btn-primary font-semibold text-lg w-full"
+              <form
+                onSubmit={handleAssignSpecialist}
+                className="flex flex-col gap-3"
               >
-                Assign Specialist
-                <img
-                  src="/assets/images/icons/add-white.svg"
-                  className="flex sixe-6 shrink-0"
-                  alt="icon"
-                />
-              </Link>
+                <div className="flex items-center gap-3">
+                  <div className="relative flex-1 rounded-2xl border border-monday-border bg-white overflow-hidden">
+                    <select
+                      value={selectedSpecialistId}
+                      onChange={(e) => {
+                        setSelectedSpecialistId(e.target.value);
+                        setAssignError(null);
+                      }}
+                      disabled={
+                        isAssigning ||
+                        loadingSpecialists ||
+                        availableSpecialists.length === 0
+                      }
+                      className="appearance-none w-full h-12 font-semibold outline-none pl-4 pr-6 bg-white"
+                    >
+                      <option value="">
+                        {loadingSpecialists
+                          ? "Loading specialists..."
+                          : availableSpecialists.length === 0
+                          ? "All specialists assigned"
+                          : "Select specialist"}
+                      </option>
+                      {availableSpecialists.map((specialist) => (
+                        <option key={specialist.id} value={specialist.id}>
+                          {specialist.name}
+                        </option>
+                      ))}
+                    </select>
+                    <img
+                      src="/assets/images/icons/arrow-down-black.svg"
+                      className="absolute transform -translate-y-1/2 top-1/2 right-6 size-5"
+                      alt="icon"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={!selectedSpecialistId || isAssigning}
+                    className="btn btn-primary font-semibold shrink-0 disabled:bg-monday-stroke"
+                  >
+                    {isAssigning ? "Assigning..." : "Assign"}
+                  </button>
+                </div>
+                {assignError && (
+                  <p className="text-sm font-semibold text-monday-red">
+                    {assignError}
+                  </p>
+                )}
+              </form>
 
               {hospital.specialists && hospital.specialists.length > 0 ? (
                 <div className="flex flex-col gap-5">
@@ -266,7 +347,7 @@ const HospitalDetails = () => {
               ) : (
                 <div
                   id="Empty-State"
-                  className="hidden flex flex-col flex-1 items-center justify-center rounded-[20px] border-dashed border-2 border-monday-stroke gap-8"
+                  className="flex flex-col flex-1 items-center justify-center rounded-[20px] border-dashed border-2 border-monday-stroke gap-8 p-6"
                 >
                   <img
                     src="/assets/images/icons/note-remove-grey.svg"
@@ -277,9 +358,6 @@ const HospitalDetails = () => {
                     <p className="font-semibold text-monday-gray">
                       Oops, you don't have any data yet
                     </p>
-                    <a href="#" className="font-bold text-monday-blue">
-                      Add Now +
-                    </a>
                   </div>
                 </div>
               )}
