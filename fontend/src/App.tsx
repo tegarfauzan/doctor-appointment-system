@@ -27,7 +27,6 @@ import Discover from "./pages/customer/Discover";
 import BrowseHospital from "./pages/customer/BrowseHospital";
 import CustomerHospitalDetails from "./pages/customer/CustomerHospitalDetails";
 import CustomerDoctorDetail from "./pages/customer/CustomerDoctorDetails";
-import BookDoctor from "./pages/customer/BookDoctor";
 import CheckoutDoctor from "./pages/customer/CheckoutDoctor";
 import BookFinished from "./pages/customer/BookFinished";
 import MyOrders from "./pages/customer/MyOrders";
@@ -84,14 +83,7 @@ function App() {
                 </ProtectedRoute>
               }
             >
-              <Route
-                path="/customer/book-doctor/:doctorId"
-                element={<BookDoctor />}
-              />
-              <Route
-                path="/customer/checkout/:orderId?"
-                element={<CheckoutDoctor />}
-              />
+              <Route path="/customer/checkout/:orderId?" element={<CheckoutDoctor />} />
               <Route
                 path="/customer/booking-finished"
                 element={<BookFinished />}

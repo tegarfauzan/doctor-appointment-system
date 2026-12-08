@@ -1,11 +1,70 @@
-import { Link, useParams } from "react-router-dom";
-import { useFetchDoctor } from "../../hooks/useDoctors";
-
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { addDays, format } from "date-fns";
+import { useQueryClient } from "@tanstack/react-query";
+import { AxiosError } from "axios";
+import { useDoctorAvailability, useFetchDoctor } from "../../hooks/useDoctors";
+import { useReserveBooking } from "../../hooks/useBookings";
+import { ApiErrorResponse } from "../../types/types";
 
 function CustomerDoctorDetail() {
   const { doctorId } = useParams();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const { data: doctor, isPending, isError } = useFetchDoctor(Number(doctorId));
+  const { data: availability, isPending: isLoadingAvailability } =
+    useDoctorAvailability(Number(doctorId));
+  const { mutate: reserveBooking, isPending: isReserving } = useReserveBooking();
+
+  const bookingDays = [1, 2, 3].map((offset) => addDays(new Date(), offset));
+  const availableTimes = [
+    "10:30",
+    "11:30",
+    "13:30",
+    "14:30",
+    "15:30",
+    "16:30",
+  ];
+
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [bookingError, setBookingError] = useState<string | null>(null);
+
+  const handleContinue = () => {
+    if (!selectedDate || !selectedTime || !doctor) return;
+    setBookingError(null);
+
+    reserveBooking(
+      {
+        doctor_id: doctor.id,
+        started_at: selectedDate,
+        time_at: selectedTime,
+      },
+      {
+        onSuccess: (transaction) => {
+          navigate(`/customer/checkout/${transaction.id}`);
+        },
+        onError: (error: AxiosError<ApiErrorResponse>) => {
+          if (error.response?.status === 401) {
+            navigate("/customer/login");
+            return;
+          }
+          const { message, errors: fieldErrors } = error.response?.data || {};
+          setSelectedTime(null);
+          setBookingError(
+            fieldErrors?.time_at?.[0] ||
+              fieldErrors?.started_at?.[0] ||
+              message ||
+              "Gagal mengunci jadwal. Silakan coba lagi."
+          );
+          queryClient.invalidateQueries({
+            queryKey: ["doctor-availability", doctor.id],
+          });
+        },
+      }
+    );
+  };
 
   if (isPending) {
     return <div className="text-center mt-10">Loading...</div>;
@@ -118,6 +177,119 @@ function CustomerDoctorDetail() {
         </div>
       </div>
       <div className="flex flex-col w-full py-6 px-5 bg-white gap-8">
+        <div id="Choose-Date" className="flex flex-col gap-6">
+          {isLoadingAvailability ? (
+            <p className="text-sm font-medium text-monday-gray">
+              Loading schedule...
+            </p>
+          ) : !availability ? (
+            <p className="text-sm font-medium text-monday-red">
+              Failed to load schedule.
+            </p>
+          ) : (
+            <>
+              <div className="peer/date flex flex-col gap-4">
+                <p className="font-bold">Choose Date</p>
+                <div className="grid grid-cols-3 gap-4">
+                  {bookingDays.map((date) => {
+                    const formattedDate = format(date, "yyyy-MM-dd");
+                    const isSoldOut =
+                      availability[formattedDate] &&
+                      Object.values(availability[formattedDate]).every(
+                        (slot) => !slot
+                      );
+
+                    return (
+                      <label
+                        key={formattedDate}
+                        className="group relative flex flex-col items-center justify-center text-center rounded-xl ring-[1.5px] ring-monday-stroke p-4 gap-1 has-[:checked]:ring-2 has-[:checked]:ring-monday-blue has-[:checked]:bg-monday-blue/10 has-[:disabled]:bg-monday-stroke transition-300"
+                      >
+                        <input
+                          type="radio"
+                          name="date"
+                          className="absolute -z-10"
+                          checked={selectedDate === formattedDate}
+                          disabled={isSoldOut}
+                          onChange={() => {
+                            setSelectedDate(formattedDate);
+                            setSelectedTime(null);
+                            setBookingError(null);
+                          }}
+                        />
+                        <p className="font-bold text-lg group-has-[:checked]:text-monday-blue transition-300">
+                          {format(date, "dd MMM")}
+                        </p>
+                        <p className="font-semibold text-sm text-monday-gray leading-none">
+                          {format(date, "EEE")}
+                        </p>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="peer/time peer-has-[:checked]/date:flex hidden flex-col gap-4">
+                <p className="font-bold">Choose Time</p>
+                <div className="grid grid-cols-3 gap-4">
+                  {availableTimes.map((time) => {
+                    const isAvailable =
+                      availability[selectedDate || ""]?.includes(time);
+
+                    return (
+                      <label
+                        key={time}
+                        className="group relative flex flex-col items-center justify-center text-center rounded-xl ring-[1.5px] ring-monday-stroke p-4 gap-1 has-[:checked]:ring-2 has-[:checked]:ring-monday-blue has-[:checked]:bg-monday-blue/10 has-[:disabled]:bg-monday-stroke transition-300"
+                      >
+                        <input
+                          type="radio"
+                          name="time"
+                          value={time}
+                          className="absolute -z-10"
+                          checked={selectedTime === time}
+                          disabled={!isAvailable}
+                          onChange={() => {
+                            setSelectedTime(time);
+                            setBookingError(null);
+                          }}
+                        />
+                        <div className="flex items-center gap-1">
+                          <div className="relative flex size-[18px] shrink-0">
+                            <img
+                              src="/assets/images/icons/clock-blue-thick.svg"
+                              className="absolute size-full object-contain opacity-0 group-has-[:checked]:opacity-100 transition-300"
+                              alt="icon"
+                            />
+                            <img
+                              src="/assets/images/icons/clock-black-thick.svg"
+                              className="absolute size-full object-contain opacity-100 group-has-[:checked]:opacity-0 transition-300"
+                              alt="icon"
+                            />
+                          </div>
+                          <p className="font-bold group-has-[:checked]:text-monday-blue transition-300">
+                            {time}
+                          </p>
+                        </div>
+                        <p
+                          className={`font-semibold text-sm leading-none ${
+                            isAvailable
+                              ? "text-monday-blue group-has-[:checked]:text-monday-gray"
+                              : "text-monday-gray"
+                          } transition-300`}
+                        >
+                          {isAvailable ? "Available" : "Soldout"}
+                        </p>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+              {bookingError && (
+                <div className="rounded-2xl bg-monday-red/10 p-4 text-sm font-semibold text-monday-red">
+                  {bookingError}
+                </div>
+              )}
+            </>
+          )}
+        </div>
         <div className="flex flex-col gap-2">
           <p className="font-bold leading-none">About Doctor</p>
           <p className="font-medium leading-[1.6em] text-monday-gray">
@@ -197,102 +369,6 @@ function CustomerDoctorDetail() {
             </div>
           </div>
         </div>
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold">Happy Customer</h2>
-            <a
-              href="#"
-              className="rounded-full border border-monday-stroke py-3 px-4 font-bold text-xs leading-none text-monday-gray"
-            >
-              VIEW ALL
-            </a>
-          </div>
-          <div className="flex flex-col gap-4">
-            <div className="card flex flex-col rounded-2xl border border-monday-stroke  p-4 bg-white gap-4">
-              <div className="flex items-center gap-5">
-                <div className="flex items-center gap-3 w-full">
-                  <div className="flex size-[62px] rounded-2xl bg-monday-background overflow-hidden shrink-0">
-                    <img
-                      src="/assets/images/photos/reviewer-1.png"
-                      className="size-full object-cover"
-                      alt="icon"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-[6px] w-full">
-                    <p className="font-semibold">Neybila Rayna</p>
-                    <div className="flex items-center gap-0.5 text-nowrap">
-                      <img
-                        src="/assets/images/icons/woman-grey.svg"
-                        className="flex size-5 shrink-0"
-                        alt="icon"
-                      />
-                      <p className="font-medium text-monday-gray leading-none">
-                        Female
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center rounded-full w-fit h-fit shrink-0 bg-monday-orange/10 py-[6px] px-[10px] gap-0.5">
-                  <img
-                    src="/assets/images/icons/star-sliced.svg"
-                    className="flex size-5 shrink-0"
-                    alt="icon"
-                  />
-                  <p className="font-semibold leading-none text-monday-orange">
-                    5.0
-                  </p>
-                </div>
-              </div>
-              <hr className="border border-monday-stroke" />
-              <p className="font-medium text-monday-gray leading-[1.6em]">
-                “Quick and easy appointment! Dr. Momo Sunchiko was professional,
-                and the staff made me feel comfortable. Highly recommend!"
-              </p>
-            </div>
-            <div className="card flex flex-col rounded-2xl border border-monday-stroke  p-4 bg-white gap-4">
-              <div className="flex items-center gap-5">
-                <div className="flex items-center gap-3 w-full">
-                  <div className="flex size-[62px] rounded-2xl bg-monday-background overflow-hidden shrink-0">
-                    <img
-                      src="/assets/images/photos/reviewer-2.png"
-                      className="size-full object-cover"
-                      alt="icon"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-[6px] w-full">
-                    <p className="font-semibold">Alexander Win</p>
-                    <div className="flex items-center gap-0.5 text-nowrap">
-                      <img
-                        src="/assets/images/icons/man-grey.svg"
-                        className="flex size-5 shrink-0"
-                        alt="icon"
-                      />
-                      <p className="font-medium text-monday-gray leading-none">
-                        Male
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center rounded-full w-fit h-fit shrink-0 bg-monday-orange/10 py-[6px] px-[10px] gap-0.5">
-                  <img
-                    src="/assets/images/icons/star-sliced.svg"
-                    className="flex size-5 shrink-0"
-                    alt="icon"
-                  />
-                  <p className="font-semibold leading-none text-monday-orange">
-                    5.0
-                  </p>
-                </div>
-              </div>
-              <hr className="border border-monday-stroke" />
-              <p className="font-medium text-monday-gray leading-[1.6em]">
-                "Excellent service! Dr. Raze Invoker was attentive and thorough.
-                The clinic was clean, and the staff were friendly. Highly
-                recommend for in-person care!"
-              </p>
-            </div>
-          </div>
-        </div>
       </div>
       <div id="Bottom-Bar" className="flex relative w-full h-[141px] mt-3">
         <div className="fixed z-30 bottom-0 flex flex-col w-full max-w-[640px] px-5 py-6 bg-white border-t border-monday-stroke gap-3">
@@ -309,18 +385,25 @@ function CustomerDoctorDetail() {
             </div>
             <p className="font-bold text-xl text-monday-red">Rp {doctor.specialist.price.toLocaleString('id')}</p>
           </div>
-          <Link to={`/customer/book-doctor/${doctor.id}`}
-            className="flex items-center w-full justify-between rounded-full py-4 px-6 bg-monday-blue"
+          <button
+            type="button"
+            onClick={handleContinue}
+            disabled={!selectedDate || !selectedTime || isReserving}
+            className="flex items-center w-full justify-between rounded-full py-4 px-6 bg-monday-blue disabled:bg-monday-stroke"
           >
             <span className="font-semibold text-lg leading-none text-white">
-              Set Appointment
+              {isReserving
+                ? "Locking Slot..."
+                : !selectedDate || !selectedTime
+                ? "Choose Date & Time"
+                : "Continue Payment"}
             </span>
             <img
               src="/assets/images/icons/arrow-right-circle-white.svg"
               className="flex size-6 shrink-0"
               alt="icon"
             />
-          </Link>
+          </button>
         </div>
       </div>
     </main>

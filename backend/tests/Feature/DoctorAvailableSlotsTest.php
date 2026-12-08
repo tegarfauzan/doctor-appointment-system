@@ -155,4 +155,22 @@ class DoctorAvailableSlotsTest extends TestCase
             ->assertNotFound()
             ->assertJson(['message' => 'Doctor not found']);
     }
+
+    public function test_guest_can_view_available_slots(): void
+    {
+        $doctor = $this->createDoctor('Dr. Public');
+        $day1 = now()->addDays(1)->toDateString();
+        $day2 = now()->addDays(2)->toDateString();
+        $day3 = now()->addDays(3)->toDateString();
+
+        $this->getJson("/api/doctors/{$doctor->id}/available-slots")
+            ->assertOk()
+            ->assertExactJson([
+                'data' => [
+                    $day1 => ['10:30', '11:30', '13:30', '14:30', '15:30', '16:30'],
+                    $day2 => ['10:30', '11:30', '13:30', '14:30', '15:30', '16:30'],
+                    $day3 => ['10:30', '11:30', '13:30', '14:30', '15:30', '16:30'],
+                ],
+            ]);
+    }
 }

@@ -33,6 +33,7 @@ Route::get('hospitals/{hospital}', [HospitalController::class, 'show']);
 Route::get('doctors', [DoctorController::class, 'index']);
 Route::get('doctors/{doctor}', [DoctorController::class, 'show']);
 Route::get('/doctors-filter', [DoctorController::class, 'filterBySpecialistAndHospital']);
+Route::get('/doctors/{doctorId}/available-slots', [DoctorController::class, 'availableSlots']);
 
 // Install Laravel Sanctum
 // Install Spatie Permission
@@ -56,8 +57,6 @@ Route::middleware(['auth:sanctum', 'role:customer|manager'])->group(function () 
 });
 
 Route::middleware(['auth:sanctum', 'role:customer'])->group(function () {
-    
-    Route::get('/doctors/{doctorId}/available-slots', [DoctorController::class, 'availableSlots']);
     
     // order transaksi buat customer
     Route::get('my-orders', [MyOrderController::class, 'index']);

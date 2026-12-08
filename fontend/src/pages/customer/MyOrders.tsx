@@ -224,7 +224,7 @@ function MyOrders() {
                     </Link>
                   ) : isExpiredPending ? (
                     <Link
-                      to={`/customer/book-doctor/${order.doctor.id}`}
+                      to={`/customer/doctor/details/${order.doctor.id}`}
                       className="flex items-center justify-center w-full h-[56px] rounded-full py-4 px-6 bg-monday-red/10"
                     >
                       <span className="font-semibold text-lg leading-none text-monday-red">

@@ -174,7 +174,7 @@ function CheckoutDoctor() {
           <div className="fixed z-30 top-0 w-full max-w-[640px] px-5 pt-8">
             <div className="flex items-center justify-between h-[76px] bg-white rounded-2xl p-4 gap-5 drop-shadow-sm">
               <Link
-                to={`/customer/book-doctor/${doctor.id}`}
+                to={`/customer/doctor/details/${doctor.id}`}
                 className="size-11 flex shrink-0"
               >
                 <img
@@ -279,7 +279,7 @@ function CheckoutDoctor() {
                 Waktu reservasi 15 menit telah habis dan jadwal dilepas kembali.
               </p>
               <Link
-                to={`/customer/book-doctor/${doctor.id}`}
+                to={`/customer/doctor/details/${doctor.id}`}
                 className="font-bold text-monday-blue"
               >
                 Pilih Jadwal Ulang
@@ -516,7 +516,7 @@ function CheckoutDoctor() {
                 <div className="rounded-2xl bg-monday-red/10 p-4 flex flex-col gap-2 text-sm font-semibold text-monday-red">
                   <p>{errors.root.message}</p>
                   <Link
-                    to={`/customer/book-doctor/${doctor.id}`}
+                    to={`/customer/doctor/details/${doctor.id}`}
                     className="font-bold text-monday-blue"
                   >
                     Pilih Jadwal Ulang
