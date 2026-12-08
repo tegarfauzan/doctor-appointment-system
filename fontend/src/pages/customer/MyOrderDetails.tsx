@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { format } from "date-fns";
 import { useMyOrderDetails } from "../../hooks/useBookings";
 import { useState } from "react";
@@ -6,6 +6,8 @@ import { ImagePreviewModal } from "../../components/ImagePreviewModal";
 
 function MyOrderDetails() {
   const { orderId } = useParams();
+  const [searchParams] = useSearchParams();
+  const isSubmitted = searchParams.get("submitted") === "1";
 
   const { data, isPending, isError } = useMyOrderDetails(Number(orderId));
 
@@ -57,6 +59,30 @@ function MyOrderDetails() {
           </div>
           <main className="flex flex-col flex-1">
             <div id="status" className="w-full max-w-[640px] relative px-5">
+              {isSubmitted && isWaiting && (
+                <div
+                  id="Note-Submitted"
+                  className="relative w-full min-h-16 rounded-t-[20px] overflow-hidden"
+                >
+                  <div className="absolute w-[inherit] h-full overflow-hidden">
+                    <img
+                      src="/assets/images/backgrounds/light-green-note.svg"
+                      className="w-full h-full object-cover object-right"
+                      alt="background"
+                    />
+                  </div>
+                  <div className="relative flex items-center w-full h-full p-5 gap-[10px]">
+                    <img
+                      src="/assets/images/icons/calendar-tick-white-fill.svg"
+                      className="flex size-6 shrink-0"
+                      alt="icon"
+                    />
+                    <p className="font-bold text-sm leading-[1.4em] text-white">
+                      Booking submitted! Waiting for payment verification.
+                    </p>
+                  </div>
+                </div>
+              )}
               {isRejected && (
                 <div
                   id="Note-Red"

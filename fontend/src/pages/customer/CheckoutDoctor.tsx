@@ -129,20 +129,8 @@ function CheckoutDoctor() {
       { orderId: order.id, proof: data.proof },
       {
         onSuccess: (transaction) => {
-          const transactionState = {
-            doctorName: transaction.doctor.name,
-            doctorPhoto: transaction.doctor.photo,
-            specialistName: transaction.doctor.specialist.name,
-            hospitalName: transaction.doctor.hospital.name,
-            date: transaction.started_at,
-            time: transaction.time_at,
-            status: transaction.status,
-            grandTotal: transaction.grand_total,
-            transactionId: transaction.id,
-          };
-
-          navigate("/customer/booking-finished", {
-            state: transactionState,
+          navigate(`/customer/my-orders/${transaction.id}?submitted=1`, {
+            replace: true,
           });
         },
         onError: (error: AxiosError<ApiErrorResponse>) => {

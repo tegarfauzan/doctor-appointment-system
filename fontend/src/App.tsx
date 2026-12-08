@@ -28,7 +28,6 @@ import BrowseHospital from "./pages/customer/BrowseHospital";
 import CustomerHospitalDetails from "./pages/customer/CustomerHospitalDetails";
 import CustomerDoctorDetail from "./pages/customer/CustomerDoctorDetails";
 import CheckoutDoctor from "./pages/customer/CheckoutDoctor";
-import BookFinished from "./pages/customer/BookFinished";
 import MyOrders from "./pages/customer/MyOrders";
 import CustomerSettings from "./pages/customer/CustomerSettings";
 import MyOrderDetails from "./pages/customer/MyOrderDetails";
@@ -84,10 +83,6 @@ function App() {
               }
             >
               <Route path="/customer/checkout/:orderId?" element={<CheckoutDoctor />} />
-              <Route
-                path="/customer/booking-finished"
-                element={<BookFinished />}
-              />
               <Route path="/customer/my-orders" element={<MyOrders />} />
               <Route
                 path="/customer/my-orders/:orderId"
