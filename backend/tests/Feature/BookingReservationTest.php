@@ -147,10 +147,10 @@ class BookingReservationTest extends TestCase
         $customerA = $this->createUserWithRole('customer');
         $customerB = $this->createUserWithRole('customer');
         $doctor = $this->createDoctor();
-        $date = now()->addDay()->toDateString();
 
         try {
             Carbon::setTestNow(Carbon::create(2026, 12, 7, 10, 0, 0));
+            $date = now()->addDay()->toDateString();
 
             Sanctum::actingAs($customerA);
             $orderId = $this->postJson('/api/my-orders', [
