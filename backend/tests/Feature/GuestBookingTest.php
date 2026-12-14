@@ -229,4 +229,35 @@ class GuestBookingTest extends TestCase
             'status' => 'Approved',
         ])->assertOk()->assertJsonPath('data.status', 'Approved');
     }
+
+    public function test_guest_booking_ignores_active_manager_session_and_keeps_user_id_null(): void
+    {
+        Storage::fake('local');
+        $doctor = $this->createDoctor();
+        $manager = $this->createManager();
+        $date = now()->addDay()->toDateString();
+
+        $this->actingAs($manager, 'web');
+
+        $reserveResponse = $this->postJson('/api/bookings', [
+            'doctor_id' => $doctor->id,
+            'started_at' => $date,
+            'time_at' => '16:30',
+        ]);
+
+        $reserveResponse->assertCreated()->assertJsonPath('user_id', null);
+        $bookingCode = $reserveResponse->json('booking_code');
+
+        $this->postJson("/api/bookings/{$bookingCode}/proof", [
+            'patient_name' => 'Pasien Dibantu Manager',
+            'patient_phone' => '081234567890',
+            'patient_gender' => 'Male',
+            'proof' => UploadedFile::fake()->image('guest.png'),
+        ])->assertOk()
+            ->assertJsonPath('user_id', null)
+            ->assertJsonPath('proof', url("/api/bookings/{$bookingCode}/proof"));
+
+        $this->app['auth']->forgetGuards();
+        $this->get("/api/bookings/{$bookingCode}/proof")->assertOk();
+    }
 }

@@ -20,7 +20,7 @@ class GuestBookingController extends Controller
 
     public function store(BookingTransactionRequest $request)
     {
-        $transaction = $this->bookingTransactionService->create($request->validated());
+        $transaction = $this->bookingTransactionService->create($request->validated(), null);
         $booking = $this->bookingTransactionService->getByCode($transaction->booking_code);
 
         return response()->json(new TransactionResource($booking), 201);

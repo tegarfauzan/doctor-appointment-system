@@ -95,13 +95,11 @@ class BookingTransactionService
     }
 
     // disini sulit karena ada banyak logic yang harus dilakukan, mulai dari validasi, pengecekan jadwal, perhitungan harga, dan upload bukti pembayaran
-    public function create(array $data)
+    public function create(array $data, ?int $userId = null)
     {
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($data, $userId) {
             Doctor::whereKey($data['doctor_id'])->lockForUpdate()->firstOrFail();
 
-            // pastikan user_id diisi dengan user yang sedang login (atau null untuk guest booking)
-            $userId = auth()->id();
             $hasProof = isset($data['proof']) && $data['proof'] instanceof UploadedFile;
 
             if ($userId !== null && !$hasProof) {
