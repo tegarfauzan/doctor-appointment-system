@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   useMyOrderDetails,
-  useUploadBookingProof,
+  useSubmitGuestBooking,
 } from "../../hooks/useBookings";
 import { z } from "zod";
 import { AxiosError } from "axios";
@@ -12,6 +12,19 @@ import { ApiErrorResponse } from "../../types/types";
 import { useEffect, useRef, useState } from "react";
 
 const checkoutSchema = z.object({
+  patient_name: z
+    .string()
+    .trim()
+    .min(2, { message: "Full name is required" })
+    .max(255),
+  patient_phone: z
+    .string()
+    .trim()
+    .min(8, { message: "WhatsApp number is required" })
+    .max(25),
+  patient_gender: z.enum(["Male", "Female"], {
+    message: "Please choose gender",
+  }),
   proof: z
     .instanceof(File, { message: "Proof of payment is required" })
     .refine((file) => file.size <= 2 * 1024 * 1024, {
@@ -25,30 +38,34 @@ const checkoutSchema = z.object({
 type CheckoutFormData = z.infer<typeof checkoutSchema>;
 
 function CheckoutDoctor() {
-  const { orderId } = useParams<{ orderId?: string }>();
-  const numericOrderId = Number(orderId);
-  const hasValidOrderId =
-    Boolean(orderId) && Number.isFinite(numericOrderId) && numericOrderId > 0;
+  const { bookingCode } = useParams<{ bookingCode?: string }>();
+  const normalizedCode = (bookingCode ?? "").trim().toUpperCase();
 
   const navigate = useNavigate();
   const {
     data: order,
     isPending: isLoadingOrder,
     isError: isOrderError,
-  } = useMyOrderDetails(hasValidOrderId ? numericOrderId : 0);
-  const { mutate: uploadProof, isPending } = useUploadBookingProof();
+  } = useMyOrderDetails(normalizedCode);
+  const { mutate: submitGuestBooking, isPending } = useSubmitGuestBooking();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const {
+    register,
     handleSubmit,
     setError,
+    clearErrors,
     setValue,
     formState: { errors },
   } = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
+    defaultValues: {
+      patient_name: "",
+      patient_phone: "",
+    },
   });
 
   useEffect(() => {
@@ -69,15 +86,21 @@ function CheckoutDoctor() {
   const isExpired = order?.status === "Pending" && remainingSeconds <= 0;
 
   useEffect(() => {
-    if (order?.status !== "Pending" || !expiresAtMs) return;
+    if (order?.status !== "Pending" || !expiresAtMs || Date.now() >= expiresAtMs) {
+      return;
+    }
     setNowMs(Date.now());
     const interval = window.setInterval(() => {
-      setNowMs(Date.now());
+      const current = Date.now();
+      setNowMs(current);
+      if (current >= expiresAtMs) {
+        window.clearInterval(interval);
+      }
     }, 1000);
     return () => window.clearInterval(interval);
   }, [order?.status, expiresAtMs]);
 
-  if (!hasValidOrderId) {
+  if (!normalizedCode) {
     return (
       <div className="p-6 text-center flex flex-col gap-3 items-center">
         <p className="font-semibold text-monday-red">
@@ -87,7 +110,7 @@ function CheckoutDoctor() {
           <Link to="/customer/my-orders" className="font-bold text-monday-blue">
             My Orders
           </Link>
-          <Link to="/customer/discover" className="font-bold text-monday-blue">
+          <Link to="/" className="font-bold text-monday-blue">
             Browse Doctors
           </Link>
         </div>
@@ -122,31 +145,54 @@ function CheckoutDoctor() {
   const canSubmit = order.status === "Pending" && !isExpired && !isPending;
 
   const onSubmit = async (data: CheckoutFormData) => {
-    if (order.status !== "Pending" || isExpired) return;
-    setError("root", { type: "server", message: "" });
+    if (order.status !== "Pending" || isExpired || !order.booking_code) return;
+    clearErrors("root");
 
-    uploadProof(
-      { orderId: order.id, proof: data.proof },
+    submitGuestBooking(
+      {
+        bookingCode: order.booking_code,
+        patient_name: data.patient_name,
+        patient_phone: data.patient_phone,
+        patient_gender: data.patient_gender,
+        proof: data.proof,
+      },
       {
         onSuccess: (transaction) => {
-          navigate(`/customer/my-orders/${transaction.id}?submitted=1`, {
+          navigate(`/booking/${transaction.booking_code}?submitted=1`, {
             replace: true,
           });
         },
         onError: (error: AxiosError<ApiErrorResponse>) => {
           const { message, errors: fieldErrors } = error.response?.data || {};
-          if (fieldErrors?.proof?.[0]) {
-            setError("proof", {
-              type: "server",
-              message: fieldErrors.proof[0],
-            });
-          }
-          const topMessage =
+          (["patient_name", "patient_phone", "patient_gender", "proof"] as const).forEach(
+            (field) => {
+              if (fieldErrors?.[field]?.[0]) {
+                setError(field, {
+                  type: "server",
+                  message: fieldErrors[field][0],
+                });
+              }
+            }
+          );
+
+          const slotOrServerMessage =
             fieldErrors?.time_at?.[0] ||
             fieldErrors?.started_at?.[0] ||
-            message ||
-            "Gagal mengirim bukti pembayaran. Silakan coba lagi.";
-          setError("root", { type: "server", message: topMessage });
+            (!fieldErrors?.proof?.[0] &&
+            !fieldErrors?.patient_name?.[0] &&
+            !fieldErrors?.patient_phone?.[0] &&
+            !fieldErrors?.patient_gender?.[0]
+              ? message
+              : undefined);
+
+          if (slotOrServerMessage) {
+            setError("root", { type: "server", message: slotOrServerMessage });
+          } else if (!fieldErrors) {
+            setError("root", {
+              type: "server",
+              message: "Gagal mengirim bukti pembayaran. Silakan coba lagi.",
+            });
+          }
         },
       }
     );
@@ -234,11 +280,11 @@ function CheckoutDoctor() {
               <div className="flex flex-col gap-2 items-center text-center">
                 <p className="flex items-center gap-0.5 font-semibold leading-none">
                   <img
-                    src={`${
+                    src={
                       doctor.gender == "Male"
                         ? "/assets/images/icons/man-black-fill.svg"
-                        : "/assets/images/icons/woman-black-fill.svg "
-                    }`}
+                        : "/assets/images/icons/woman-black-fill.svg"
+                    }
                     className="size-5"
                     alt="icon"
                   />
@@ -253,7 +299,8 @@ function CheckoutDoctor() {
 
           {order.status === "Pending" && !isExpired && (
             <div className="rounded-2xl border border-monday-orange bg-monday-orange/10 p-4 mx-5 mt-5 text-sm font-semibold text-monday-orange">
-              Jadwal dikunci untuk Anda. Selesaikan transfer dan unggah bukti dalam{" "}
+              Jadwal dikunci untuk Anda (Kode:{" "}
+              <span className="font-bold">{order.booking_code}</span>). Selesaikan transfer dan unggah bukti dalam{" "}
               <span className="font-bold">
                 {minutes}:{seconds}
               </span>
@@ -279,7 +326,7 @@ function CheckoutDoctor() {
             <div className="rounded-2xl bg-monday-blue/10 p-4 mx-5 mt-5 flex flex-col gap-2 text-sm font-semibold text-monday-blue">
               <p>Transaksi ini sudah berstatus {order.status}.</p>
               <Link
-                to={`/customer/my-orders/${order.id}`}
+                to={`/booking/${order.booking_code}`}
                 className="font-bold text-monday-blue"
               >
                 Lihat Detail Pesanan
@@ -295,6 +342,90 @@ function CheckoutDoctor() {
               onSubmit={handleSubmit(onSubmit)}
               className="flex flex-col gap-8"
             >
+              <div className="flex flex-col gap-4">
+                <p className="font-bold">Patient Details</p>
+                <div className="flex flex-col rounded-2xl border border-monday-stroke p-4 gap-4">
+                  <div className="flex flex-col gap-2">
+                    <label
+                      htmlFor="patient_name"
+                      className="text-sm font-semibold text-monday-gray"
+                    >
+                      Full Name
+                    </label>
+                    <input
+                      id="patient_name"
+                      type="text"
+                      placeholder="Masukkan nama lengkap pasien"
+                      disabled={order.status !== "Pending" || isExpired}
+                      {...register("patient_name")}
+                      className="w-full h-12 rounded-2xl border border-monday-border px-4 font-semibold outline-none"
+                    />
+                    {errors.patient_name && (
+                      <p className="text-sm font-semibold text-monday-red">
+                        {errors.patient_name.message}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <label
+                      htmlFor="patient_phone"
+                      className="text-sm font-semibold text-monday-gray"
+                    >
+                      WhatsApp Number
+                    </label>
+                    <input
+                      id="patient_phone"
+                      type="tel"
+                      placeholder="081234567890"
+                      disabled={order.status !== "Pending" || isExpired}
+                      {...register("patient_phone")}
+                      className="w-full h-12 rounded-2xl border border-monday-border px-4 font-semibold outline-none"
+                    />
+                    {errors.patient_phone && (
+                      <p className="text-sm font-semibold text-monday-red">
+                        {errors.patient_phone.message}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <p className="text-sm font-semibold text-monday-gray">
+                      Gender
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <label className="group flex items-center justify-center h-12 rounded-2xl border border-monday-border px-4 cursor-pointer has-[:checked]:border-monday-blue has-[:checked]:bg-monday-blue/10">
+                        <input
+                          type="radio"
+                          value="Male"
+                          disabled={order.status !== "Pending" || isExpired}
+                          {...register("patient_gender")}
+                          className="hidden"
+                        />
+                        <span className="font-semibold text-monday-gray group-has-[:checked]:text-monday-blue">
+                          Male
+                        </span>
+                      </label>
+                      <label className="group flex items-center justify-center h-12 rounded-2xl border border-monday-border px-4 cursor-pointer has-[:checked]:border-monday-blue has-[:checked]:bg-monday-blue/10">
+                        <input
+                          type="radio"
+                          value="Female"
+                          disabled={order.status !== "Pending" || isExpired}
+                          {...register("patient_gender")}
+                          className="hidden"
+                        />
+                        <span className="font-semibold text-monday-gray group-has-[:checked]:text-monday-blue">
+                          Female
+                        </span>
+                      </label>
+                    </div>
+                    {errors.patient_gender && (
+                      <p className="text-sm font-semibold text-monday-red">
+                        {errors.patient_gender.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               <div className="flex flex-col gap-4">
                 <p className="font-bold">Booking Details</p>
                 <div className="flex flex-col rounded-2xl border border-monday-stroke">
@@ -366,19 +497,6 @@ function CheckoutDoctor() {
                           alt="icon"
                         />
                         Price
-                      </p>
-                      <p className="font-bold leading-none">
-                        Rp {order.sub_total.toLocaleString("id-ID")}
-                      </p>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <p className="flex items-center gap-[6px] font-medium text-monday-gray leading-none">
-                        <img
-                          src="/assets/images/icons/money-grey.svg"
-                          className="size-5"
-                          alt="icon"
-                        />
-                        Sub Total
                       </p>
                       <p className="font-bold leading-none">
                         Rp {order.sub_total.toLocaleString("id-ID")}
@@ -470,6 +588,7 @@ function CheckoutDoctor() {
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) {
+                          clearErrors("root");
                           setValue("proof", file, { shouldValidate: true });
                           setPreviewImage(URL.createObjectURL(file));
                         }
@@ -520,7 +639,7 @@ function CheckoutDoctor() {
                     type="submit"
                     id="Submit-Btn"
                     disabled={!canSubmit}
-                    className="flex items-center w-full justify-between rounded-full py-4 px-6 bg-monday-blue disabled:bg-monday-stroke disabled:cursor-not-allowed"
+                    className="flex items-center w-full justify-between rounded-full py-4 px-6 bg-monday-blue disabled:bg-monday-stroke"
                   >
                     <span className="font-semibold text-lg leading-none text-white">
                       {isPending

@@ -46,11 +46,15 @@ export interface Doctor {
 
 export interface BookingTransaction {
   id: number;
+  booking_code?: string | null;
   started_at: string;
   time_at: string;
   status: "Approved" | "Rejected" | "Waiting" | "Pending";
   expires_at?: string | null;
-  user: User;
+  user: User | null;
+  patient_name?: string | null;
+  patient_phone?: string | null;
+  patient_gender?: string | null;
   doctor: Doctor;
   doctor_id: number;
   sub_total: number;
@@ -72,9 +76,17 @@ export interface ReserveBookingPayload {
   time_at: string;
 }
 
-export interface UploadProofPayload {
-  orderId: number;
+export interface SubmitGuestBookingPayload {
+  bookingCode: string;
+  patient_name: string;
+  patient_phone: string;
+  patient_gender: "Male" | "Female";
   proof: File;
+}
+
+export interface LookupBookingPayload {
+  booking_code: string;
+  patient_phone: string;
 }
 
 export interface ApiErrorResponse {

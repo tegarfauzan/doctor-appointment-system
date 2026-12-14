@@ -12,10 +12,7 @@ const ProtectedRoute = ({ children, roles }: ProtectedRouteProps) => {
 
     if (loading) return;  
     if (!user) {
-      navigate(
-        roles?.includes("manager") ? "/admin/login" : "/customer/login",
-        { replace: true }
-      );
+      navigate("/admin/login", { replace: true });
     } else if (roles && !user.roles?.some((role) => roles.includes(role))) {
        
       navigate("/unauthorized", { replace: true });

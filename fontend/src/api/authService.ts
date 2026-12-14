@@ -34,18 +34,7 @@ export const authService = {
     }
   }, 
 
-  registerCustomer: async (formData: FormData) => {
-    await csrfClient.get("/sanctum/csrf-cookie");
-
-    const response = await apiClient.post("/register", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-    return response.data;
-  },
-
-    logout: async (): Promise<void> => {
+  logout: async (): Promise<void> => {
       try {
         await apiClient.post("/logout"); 
 

@@ -3,18 +3,8 @@ import axios from "axios";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
 
-export const PUBLIC_PATHS = [
-  "/",
-  "/customer/login",
-  "/customer/register",
-  "/admin/login",
-];
-
 export const isPublicPath = (pathname: string): boolean =>
-  PUBLIC_PATHS.includes(pathname) ||
-  pathname.startsWith("/customer/discover") ||
-  pathname.startsWith("/customer/hospital/details") ||
-  pathname.startsWith("/customer/doctor/details");
+  !pathname.startsWith("/admin") || pathname === "/admin/login";
 
 const apiClient = axios.create({
   // baseURL: "http://localhost:8000/api",
@@ -39,11 +29,7 @@ apiClient.interceptors.response.use(
       !isPublicPath(window.location.pathname)
     ) {
       isRedirectingToLogin = true;
-      window.location.replace(
-        window.location.pathname.startsWith("/admin")
-          ? "/admin/login"
-          : "/customer/login"
-      );
+      window.location.replace("/admin/login");
     }
 
     return Promise.reject(error);

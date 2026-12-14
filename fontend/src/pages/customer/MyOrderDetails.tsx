@@ -5,13 +5,14 @@ import { useState } from "react";
 import { ImagePreviewModal } from "../../components/ImagePreviewModal";
 
 function MyOrderDetails() {
-  const { orderId } = useParams();
+  const { bookingCode } = useParams<{ bookingCode: string }>();
   const [searchParams] = useSearchParams();
   const isSubmitted = searchParams.get("submitted") === "1";
 
-  const { data, isPending, isError } = useMyOrderDetails(Number(orderId));
+  const { data, isPending, isError } = useMyOrderDetails(bookingCode ?? "");
 
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
 
   if (isPending) return <p>Loading...</p>;
   if (isError || !data) return <p>Order not found</p>;
@@ -257,10 +258,59 @@ function MyOrderDetails() {
                           className="size-5"
                           alt="icon"
                         />
-                        Order ID
+                        Booking Code
                       </p>
-                      <p className="font-bold leading-none">{data.id}</p>
+                      <div className="flex items-center gap-2">
+                        <p className="font-bold leading-none">
+                          {data.booking_code ?? data.id}
+                        </p>
+                        {data.booking_code && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(
+                                data.booking_code!
+                              );
+                              setCopiedCode(true);
+                              window.setTimeout(() => setCopiedCode(false), 1500);
+                            }}
+                            className="rounded-full bg-monday-blue/10 px-3 py-1 text-xs font-bold text-monday-blue"
+                          >
+                            {copiedCode ? "Copied" : "Copy"}
+                          </button>
+                        )}
+                      </div>
                     </div>
+                    {(data.patient_name || data.user?.name) && (
+                      <div className="flex items-center justify-between">
+                        <p className="flex items-center gap-[6px] font-medium text-monday-gray leading-none">
+                          <img
+                            src="/assets/images/icons/user-thin-grey.svg"
+                            className="size-5"
+                            alt="icon"
+                          />
+                          Patient
+                        </p>
+                        <p className="font-bold leading-none">
+                          {data.patient_name ?? data.user?.name}
+                        </p>
+                      </div>
+                    )}
+                    {(data.patient_phone || data.user?.phone) && (
+                      <div className="flex items-center justify-between">
+                        <p className="flex items-center gap-[6px] font-medium text-monday-gray leading-none">
+                          <img
+                            src="/assets/images/icons/call-calling-grey.svg"
+                            className="size-5"
+                            alt="icon"
+                          />
+                          WhatsApp
+                        </p>
+                        <p className="font-bold leading-none">
+                          {data.patient_phone ?? data.user?.phone}
+                        </p>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between">
                       <p className="flex items-center gap-[6px] font-medium text-monday-gray leading-none">
                         <img
@@ -468,7 +518,7 @@ function MyOrderDetails() {
                 <div className="fixed z-30 bottom-0 w-full max-w-[640px] px-5 py-6 bg-white border-t border-monday-stroke">
                   {isPendingOrder && !isExpiredPending ? (
                     <Link
-                      to={`/customer/checkout/${data.id}`}
+                      to={`/customer/checkout/${data.booking_code}`}
                       className="flex items-center w-full justify-center gap-[6px] rounded-full py-4 px-6 bg-monday-blue"
                     >
                       <span className="font-semibold text-lg leading-none text-white">
@@ -477,17 +527,12 @@ function MyOrderDetails() {
                     </Link>
                   ) : (
                     <Link
-                      to={"/customer/discover"}
+                      to="/"
                       className="flex items-center w-full justify-center gap-[6px] rounded-full py-4 px-6 bg-monday-blue/10 disabled:bg-monday-stroke"
                     >
                       <span className="font-semibold text-lg leading-none text-monday-blue">
-                        Customer Services
+                        Browse Doctors
                       </span>
-                      <img
-                        src="/assets/images/icons/messages-blue.svg"
-                        className="flex size-6 shrink-0"
-                        alt="icon"
-                      />
                     </Link>
                   )}
                 </div>

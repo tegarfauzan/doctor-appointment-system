@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./providers/AuthProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ProtectedRoute from "./routes/ProtectedRoute";
@@ -20,15 +20,12 @@ import SpecialistDetails from "./pages/manager/specialist/SpecialistDetails";
 import DoctorDetails from "./pages/manager/doctor/DoctorDetails";
 import TransactionList from "./pages/manager/transaction/TransactionList";
 import TransactionDetails from "./pages/manager/transaction/TransactionDetails";
-import LoginCustomer from "./pages/customer/LoginCustomer";
-import RegisterCustomer from "./pages/customer/RegisterCustomer";
 import Discover from "./pages/customer/Discover";
 import BrowseHospital from "./pages/customer/BrowseHospital";
 import CustomerHospitalDetails from "./pages/customer/CustomerHospitalDetails";
 import CustomerDoctorDetail from "./pages/customer/CustomerDoctorDetails";
 import CheckoutDoctor from "./pages/customer/CheckoutDoctor";
 import MyOrders from "./pages/customer/MyOrders";
-import CustomerSettings from "./pages/customer/CustomerSettings";
 import MyOrderDetails from "./pages/customer/MyOrderDetails";
 import BrowseSpecialist from "./pages/customer/BrowseSpecialist";
 
@@ -68,27 +65,19 @@ function App() {
               path="/customer/doctor/details/:doctorId"
               element={<CustomerDoctorDetail />}
             />
-            <Route path="/customer/login" element={<LoginCustomer />} />
-            <Route path="/customer/register" element={<RegisterCustomer />} />
+            <Route
+              path="/customer/checkout/:bookingCode?"
+              element={<CheckoutDoctor />}
+            />
+            <Route path="/customer/my-orders" element={<MyOrders />} />
+            <Route
+              path="/customer/my-orders/:bookingCode"
+              element={<MyOrderDetails />}
+            />
+            <Route path="/booking/:bookingCode" element={<MyOrderDetails />} />
 
             <Route path="/admin/login" element={<LoginManager />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
-
-            <Route
-              element={
-                <ProtectedRoute roles={["customer"]}>
-                  <Outlet />
-                </ProtectedRoute>
-              }
-            >
-              <Route path="/customer/checkout/:orderId?" element={<CheckoutDoctor />} />
-              <Route path="/customer/my-orders" element={<MyOrders />} />
-              <Route
-                path="/customer/my-orders/:orderId"
-                element={<MyOrderDetails />}
-              />
-              <Route path="/customer/settings" element={<CustomerSettings />} />
-            </Route>
 
             <Route
               element={

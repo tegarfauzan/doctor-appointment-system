@@ -43,13 +43,9 @@ function CustomerDoctorDetail() {
       },
       {
         onSuccess: (transaction) => {
-          navigate(`/customer/checkout/${transaction.id}`);
+          navigate(`/customer/checkout/${transaction.booking_code}`);
         },
         onError: (error: AxiosError<ApiErrorResponse>) => {
-          if (error.response?.status === 401) {
-            navigate("/customer/login");
-            return;
-          }
           const { message, errors: fieldErrors } = error.response?.data || {};
           setSelectedTime(null);
           setBookingError(
