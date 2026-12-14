@@ -180,26 +180,34 @@ const DoctorDetails = () => {
                         <div className="flex items-center gap-4 w-[320px] shrink-0">
                           <div className="flex size-[92px] rounded-full bg-monday-background overflow-hidden shrink-0">
                             <img
-                              src={transaction.user.photo}
+                              src={
+                                transaction.user?.photo ||
+                                "/assets/images/icons/profile-photo-default.svg"
+                              }
                               className="size-full object-cover"
                               alt="icon"
                             />
                           </div>
                           <div className="flex flex-col gap-[6px] flex-1">
                             <p className="font-semibold text-xl w-[222px] truncate">
-                              {transaction.user.name}
+                              {transaction.patient_name ||
+                                transaction.user?.name ||
+                                "Guest Patient"}
                             </p>
                             <p className="flex items-center gap-1 font-medium text-monday-gray text-lg leading-none">
                               <img
-                                src={`${
-                                  transaction.user.gender == "Male"
+                                src={
+                                  (transaction.patient_gender ||
+                                    transaction.user?.gender) === "Male"
                                     ? "/assets/images/icons/man-black-fill.svg"
-                                    : "/assets/images/icons/woman-black-fill.svg "
-                                }`}
+                                    : "/assets/images/icons/woman-black-fill.svg"
+                                }
                                 className="size-6"
                                 alt="icon"
                               />
-                              {transaction.user.gender}
+                              {transaction.patient_gender ||
+                                transaction.user?.gender ||
+                                "-"}
                             </p>
                           </div>
                         </div>

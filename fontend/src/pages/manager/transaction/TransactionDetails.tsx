@@ -111,26 +111,34 @@ const TransactionDetails = () => {
               <div className="flex items-center gap-4 w-full">
                 <div className="flex size-[92px] rounded-full bg-monday-background overflow-hidden shrink-0">
                   <img
-                    src={transaction.user.photo}
+                    src={
+                      transaction.user?.photo ||
+                      "/assets/images/icons/profile-photo-default.svg"
+                    }
                     className="size-full object-cover"
                     alt="icon"
                   />
                 </div>
                 <div className="flex flex-col gap-[6px] flex-1">
                   <p className="font-semibold text-xl line-clamp-1">
-                    {transaction.user.name}
+                    {transaction.patient_name ||
+                      transaction.user?.name ||
+                      "Guest Patient"}
                   </p>
                   <p className="flex items-center gap-1 font-medium text-monday-gray text-lg leading-none">
                     <img
-                      src={`${
-                        transaction.user.gender == "Male"
+                      src={
+                        (transaction.patient_gender ||
+                          transaction.user?.gender) === "Male"
                           ? "/assets/images/icons/man-grey.svg"
                           : "/assets/images/icons/woman-grey.svg"
-                      }`}
+                      }
                       className="size-6"
                       alt="icon"
                     />
-                    {transaction.user.gender}
+                    {transaction.patient_gender ||
+                      transaction.user?.gender ||
+                      "-"}
                   </p>
                 </div>
               </div>
@@ -270,6 +278,36 @@ const TransactionDetails = () => {
                       </div>
                     </div>
                     <div className="flex flex-col rounded-2xl border border-monday-stroke p-5 gap-5">
+                      {transaction.booking_code && (
+                        <div className="flex items-center justify-between">
+                          <p className="flex items-center gap-[6px] font-medium text-monday-gray text-lg leading-none">
+                            <img
+                              src="/assets/images/icons/note-text-grey.svg"
+                              className="size-6"
+                              alt="icon"
+                            />
+                            Booking Code
+                          </p>
+                          <p className="font-semibold text-xl leading-none">
+                            {transaction.booking_code}
+                          </p>
+                        </div>
+                      )}
+                      {(transaction.patient_phone || transaction.user?.phone) && (
+                        <div className="flex items-center justify-between">
+                          <p className="flex items-center gap-[6px] font-medium text-monday-gray text-lg leading-none">
+                            <img
+                              src="/assets/images/icons/call-calling-grey.svg"
+                              className="size-6"
+                              alt="icon"
+                            />
+                            WhatsApp
+                          </p>
+                          <p className="font-semibold text-xl leading-none">
+                            {transaction.patient_phone || transaction.user?.phone}
+                          </p>
+                        </div>
+                      )}
                       <div className="flex items-center justify-between">
                         <p className="flex items-center gap-[6px] font-medium text-monday-gray text-lg leading-none">
                           <img
