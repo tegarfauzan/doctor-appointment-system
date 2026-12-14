@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingTransactionController;
 use App\Http\Controllers\DoctorController;
+use App\Http\Controllers\GuestBookingController;
 use App\Http\Controllers\HospitalController;
 use App\Http\Controllers\HospitalSpecialistController;
 use App\Http\Controllers\MyOrderController;
@@ -34,6 +35,14 @@ Route::get('doctors', [DoctorController::class, 'index']);
 Route::get('doctors/{doctor}', [DoctorController::class, 'show']);
 Route::get('/doctors-filter', [DoctorController::class, 'filterBySpecialistAndHospital']);
 Route::get('/doctors/{doctorId}/available-slots', [DoctorController::class, 'availableSlots']);
+
+// guest booking tanpa login menggunakan booking_code acak
+Route::post('bookings', [GuestBookingController::class, 'store'])->middleware('throttle:20,1');
+Route::post('bookings/lookup', [GuestBookingController::class, 'lookup'])->middleware('throttle:15,1');
+Route::post('bookings/by-codes', [GuestBookingController::class, 'byCodes'])->middleware('throttle:60,1');
+Route::get('bookings/{bookingCode}', [GuestBookingController::class, 'show'])->middleware('throttle:60,1');
+Route::post('bookings/{bookingCode}/proof', [GuestBookingController::class, 'submitProof'])->middleware('throttle:20,1');
+Route::get('bookings/{bookingCode}/proof', [GuestBookingController::class, 'showProof'])->middleware('throttle:60,1');
 
 // Install Laravel Sanctum
 // Install Spatie Permission

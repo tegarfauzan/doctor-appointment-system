@@ -6,6 +6,7 @@ use App\Models\BookingTransaction;
 use App\Models\Doctor;
 use App\Repositories\BookingTransactionRepository;
 use App\Repositories\DoctorRepository;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -50,17 +51,60 @@ class BookingTransactionService
         return $this->bookingTransactionRepository->getForProof($id, $userId);
     }
 
+    public function getByCode(string $bookingCode): BookingTransaction
+    {
+        return $this->bookingTransactionRepository->getByCode(strtoupper(trim($bookingCode)));
+    }
+
+    public function getByCodes(array $codes)
+    {
+        $normalized = array_values(array_unique(array_filter(array_map(
+            fn ($code) => strtoupper(trim((string) $code)),
+            array_slice($codes, 0, 20)
+        ))));
+
+        if (empty($normalized)) {
+            return collect();
+        }
+
+        return $this->bookingTransactionRepository->getByCodes($normalized);
+    }
+
+    public function getForProofByCode(string $bookingCode): BookingTransaction
+    {
+        return $this->bookingTransactionRepository->getForProofByCode(strtoupper(trim($bookingCode)));
+    }
+
+    public function lookupByCodeAndPhone(string $bookingCode, string $phone): BookingTransaction
+    {
+        $transaction = $this->getByCode($bookingCode);
+        if ($transaction->patient_phone === null && $transaction->user_id !== null) {
+            $transaction->loadMissing('user');
+        }
+
+        $storedPhone = BookingTransaction::normalizePhone(
+            $transaction->patient_phone ?? $transaction->user?->phone ?? ''
+        );
+        $inputPhone = BookingTransaction::normalizePhone($phone);
+
+        if ($storedPhone === '' || $inputPhone === '' || !hash_equals($storedPhone, $inputPhone)) {
+            throw (new ModelNotFoundException())->setModel(BookingTransaction::class);
+        }
+
+        return $transaction;
+    }
+
     // disini sulit karena ada banyak logic yang harus dilakukan, mulai dari validasi, pengecekan jadwal, perhitungan harga, dan upload bukti pembayaran
     public function create(array $data)
     {
         return DB::transaction(function () use ($data) {
             Doctor::whereKey($data['doctor_id'])->lockForUpdate()->firstOrFail();
 
-            // pastikan user_id diisi dengan user yang sedang login
+            // pastikan user_id diisi dengan user yang sedang login (atau null untuk guest booking)
             $userId = auth()->id();
             $hasProof = isset($data['proof']) && $data['proof'] instanceof UploadedFile;
 
-            if (!$hasProof) {
+            if ($userId !== null && !$hasProof) {
                 $existing = $this->bookingTransactionRepository->findActivePendingForUserSlot(
                     $userId,
                     (int) $data['doctor_id'],
@@ -84,6 +128,7 @@ class BookingTransactionService
             $tax = (int) round($price * 0.11);
             $grand = $price + $tax;
 
+            $data['booking_code'] = BookingTransaction::generateBookingCode();
             $data['user_id'] = $userId;
             $data['sub_total'] = $price;
             $data['tax_total'] = $tax;
@@ -101,6 +146,41 @@ class BookingTransactionService
 
             return $this->bookingTransactionRepository->create($data);
         });
+    }
+
+    public function submitGuestPaymentProof(string $bookingCode, array $patientData, UploadedFile $proof): BookingTransaction
+    {
+        $code = strtoupper(trim($bookingCode));
+        $lookup = BookingTransaction::where('booking_code', $code)->firstOrFail();
+
+        DB::transaction(function () use ($code, $lookup, $patientData, $proof) {
+            Doctor::whereKey($lookup->doctor_id)->lockForUpdate()->firstOrFail();
+            $transaction = $this->bookingTransactionRepository->findByCodeForUpdate($code);
+
+            if ($transaction->status !== 'Pending') {
+                throw ValidationException::withMessages([
+                    'proof' => ['Transaksi ini tidak lagi menunggu bukti pembayaran.']
+                ]);
+            }
+
+            if ($transaction->isExpiredPending()) {
+                throw ValidationException::withMessages([
+                    'time_at' => ['Waktu reservasi 15 menit telah habis. Silakan pilih jadwal kembali.']
+                ]);
+            }
+
+            $proofPath = $this->uploadProof($proof);
+            $transaction->update([
+                'patient_name' => $patientData['patient_name'],
+                'patient_phone' => $patientData['patient_phone'],
+                'patient_gender' => $patientData['patient_gender'],
+                'proof' => $proofPath,
+                'status' => 'Waiting',
+                'expires_at' => null,
+            ]);
+        });
+
+        return $this->bookingTransactionRepository->getByCode($code);
     }
 
     public function uploadPaymentProof(int $id, int $userId, UploadedFile $proof): BookingTransaction

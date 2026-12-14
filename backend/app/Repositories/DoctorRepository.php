@@ -16,12 +16,18 @@ class DoctorRepository
         $relations = ['specialist', 'hospital'];
 
         if ($withRecentTransactions) {
-            $relations['bookingTransactions'] = fn ($query) => $query->with('user')->latest()->limit(20);
+            $relations['bookingTransactions'] = fn ($query) => $query
+                ->where('status', '!=', 'Pending')
+                ->with('user')
+                ->latest()
+                ->limit(20);
         }
 
         return Doctor::select($fields)
             ->with($relations)
-            ->when($withRecentTransactions, fn ($query) => $query->withCount('bookingTransactions'))
+            ->when($withRecentTransactions, fn ($query) => $query->withCount([
+                'bookingTransactions' => fn ($q) => $q->where('status', '!=', 'Pending'),
+            ]))
             ->findOrFail($id);
     }
 

@@ -84,4 +84,33 @@ class BookingTransactionRepository
             ->firstOrFail();
     }
 
+    public function getByCode(string $bookingCode): BookingTransaction
+    {
+        return BookingTransaction::where('booking_code', $bookingCode)
+            ->with(['doctor', 'doctor.hospital', 'doctor.specialist'])
+            ->firstOrFail();
+    }
+
+    public function getByCodes(array $codes)
+    {
+        return BookingTransaction::whereIn('booking_code', $codes)
+            ->with(['doctor', 'doctor.hospital', 'doctor.specialist'])
+            ->latest()
+            ->get();
+    }
+
+    public function getForProofByCode(string $bookingCode): BookingTransaction
+    {
+        return BookingTransaction::select(['id', 'booking_code', 'proof'])
+            ->where('booking_code', $bookingCode)
+            ->firstOrFail();
+    }
+
+    public function findByCodeForUpdate(string $bookingCode): BookingTransaction
+    {
+        return BookingTransaction::where('booking_code', $bookingCode)
+            ->lockForUpdate()
+            ->firstOrFail();
+    }
+
 }

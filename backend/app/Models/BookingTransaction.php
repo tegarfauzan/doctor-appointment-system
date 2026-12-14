@@ -12,7 +12,11 @@ class BookingTransaction extends Model
     public const RESERVATION_MINUTES = 15;
 
     protected $fillable = [
+        'booking_code',
         'user_id',
+        'patient_name',
+        'patient_phone',
+        'patient_gender',
         'doctor_id',
         'status',
         'expires_at',
@@ -58,10 +62,40 @@ class BookingTransaction extends Model
         return $this->belongsTo(Doctor::class);
     }
 
+    public static function generateBookingCode(): string
+    {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $maxIndex = strlen($alphabet) - 1;
+
+        do {
+            $suffix = '';
+            for ($i = 0; $i < 8; $i++) {
+                $suffix .= $alphabet[random_int(0, $maxIndex)];
+            }
+            $code = 'BK-' . $suffix;
+        } while (self::withTrashed()->where('booking_code', $code)->exists());
+
+        return $code;
+    }
+
+    public static function normalizePhone(string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+        if (str_starts_with($digits, '62')) {
+            return '0' . substr($digits, 2);
+        }
+
+        return $digits;
+    }
+
     public function getProofAttribute($value)
     {
         if (!$value) {
             return null; // No image available
+        }
+
+        if ($this->user_id === null && $this->booking_code) {
+            return url('/api/bookings/' . $this->booking_code . '/proof');
         }
 
         return $this->id ? url('/api/transactions/' . $this->id . '/proof') : null;
