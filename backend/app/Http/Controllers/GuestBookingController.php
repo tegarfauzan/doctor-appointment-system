@@ -7,6 +7,7 @@ use App\Http\Resources\TransactionResource;
 use App\Services\BookingTransactionService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 
 class GuestBookingController extends Controller
@@ -20,7 +21,10 @@ class GuestBookingController extends Controller
 
     public function store(BookingTransactionRequest $request)
     {
-        $transaction = $this->bookingTransactionService->create($request->validated(), null);
+        $transaction = $this->bookingTransactionService->create(
+            Arr::only($request->validated(), ['doctor_id', 'started_at', 'time_at']),
+            null
+        );
         $booking = $this->bookingTransactionService->getByCode($transaction->booking_code);
 
         return response()->json(new TransactionResource($booking), 201);

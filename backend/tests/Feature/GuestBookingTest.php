@@ -260,4 +260,27 @@ class GuestBookingTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->get("/api/bookings/{$bookingCode}/proof")->assertOk();
     }
+
+    public function test_guest_reserve_ignores_proof_and_always_starts_as_expiring_pending(): void
+    {
+        Storage::fake('local');
+        $doctor = $this->createDoctor();
+        $date = now()->addDay()->toDateString();
+
+        $response = $this->postJson('/api/bookings', [
+            'doctor_id' => $doctor->id,
+            'started_at' => $date,
+            'time_at' => '10:30',
+            'proof' => UploadedFile::fake()->image('bypass.png'),
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('status', 'Pending')
+            ->assertJsonPath('proof', null);
+
+        $transaction = BookingTransaction::where('booking_code', $response->json('booking_code'))->firstOrFail();
+        $this->assertNotNull($transaction->expires_at);
+        $this->assertNull($transaction->getRawOriginal('proof'));
+        $this->assertEmpty(Storage::disk('local')->allFiles('proofs'));
+    }
 }
