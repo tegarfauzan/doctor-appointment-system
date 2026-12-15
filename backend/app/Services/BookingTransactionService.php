@@ -149,42 +149,46 @@ class BookingTransactionService
     public function submitGuestPaymentProof(string $bookingCode, array $patientData, UploadedFile $proof): BookingTransaction
     {
         $code = strtoupper(trim($bookingCode));
-        $lookup = BookingTransaction::where('booking_code', $code)->firstOrFail();
+        $lookup = BookingTransaction::where('booking_code', $code)->firstOrFail(['id', 'doctor_id']);
 
-        DB::transaction(function () use ($code, $lookup, $patientData, $proof) {
-            Doctor::whereKey($lookup->doctor_id)->lockForUpdate()->firstOrFail();
-            $transaction = $this->bookingTransactionRepository->findByCodeForUpdate($code);
-
-            if ($transaction->status !== 'Pending') {
-                throw ValidationException::withMessages([
-                    'proof' => ['Transaksi ini tidak lagi menunggu bukti pembayaran.']
-                ]);
-            }
-
-            if ($transaction->isExpiredPending()) {
-                throw ValidationException::withMessages([
-                    'time_at' => ['Waktu reservasi 15 menit telah habis. Silakan pilih jadwal kembali.']
-                ]);
-            }
-
-            $proofPath = $this->uploadProof($proof);
-            $transaction->update([
+        $this->transitionPendingToWaiting(
+            $lookup->doctor_id,
+            fn () => $this->bookingTransactionRepository->findByCodeForUpdate($code),
+            $proof,
+            [
                 'patient_name' => $patientData['patient_name'],
                 'patient_phone' => $patientData['patient_phone'],
                 'patient_gender' => $patientData['patient_gender'],
-                'proof' => $proofPath,
-                'status' => 'Waiting',
-                'expires_at' => null,
-            ]);
-        });
+            ]
+        );
 
         return $this->bookingTransactionRepository->getByCode($code);
     }
 
     public function uploadPaymentProof(int $id, int $userId, UploadedFile $proof): BookingTransaction
     {
-        $transactionId = DB::transaction(function () use ($id, $userId, $proof) {
-            $transaction = $this->bookingTransactionRepository->findForUserForUpdate($id, $userId);
+        $lookup = BookingTransaction::where('id', $id)
+            ->where('user_id', $userId)
+            ->firstOrFail(['id', 'doctor_id']);
+
+        $transaction = $this->transitionPendingToWaiting(
+            $lookup->doctor_id,
+            fn () => $this->bookingTransactionRepository->findForUserForUpdate($id, $userId),
+            $proof
+        );
+
+        return $this->bookingTransactionRepository->getById($transaction->id, $userId);
+    }
+
+    private function transitionPendingToWaiting(
+        int $doctorId,
+        callable $lockTransaction,
+        UploadedFile $proof,
+        array $extraFields = []
+    ): BookingTransaction {
+        return DB::transaction(function () use ($doctorId, $lockTransaction, $proof, $extraFields) {
+            Doctor::whereKey($doctorId)->lockForUpdate()->firstOrFail();
+            $transaction = $lockTransaction();
 
             if ($transaction->status !== 'Pending') {
                 throw ValidationException::withMessages([
@@ -199,16 +203,14 @@ class BookingTransactionService
             }
 
             $proofPath = $this->uploadProof($proof);
-            $transaction->update([
+            $transaction->update(array_merge($extraFields, [
                 'proof' => $proofPath,
                 'status' => 'Waiting',
                 'expires_at' => null,
-            ]);
+            ]));
 
-            return $transaction->id;
+            return $transaction;
         });
-
-        return $this->bookingTransactionRepository->getById($transactionId, $userId);
     }
 
     private function uploadProof(UploadedFile $file)
