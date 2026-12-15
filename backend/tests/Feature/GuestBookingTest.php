@@ -283,4 +283,66 @@ class GuestBookingTest extends TestCase
         $this->assertNull($transaction->getRawOriginal('proof'));
         $this->assertEmpty(Storage::disk('local')->allFiles('proofs'));
     }
+
+    public function test_guest_replacing_pending_slot_releases_previous_slot_and_preserves_it_on_conflict(): void
+    {
+        Storage::fake('local');
+        $doctor = $this->createDoctor();
+        $date = now()->addDay()->toDateString();
+
+        $code1 = $this->postJson('/api/bookings', [
+            'doctor_id' => $doctor->id,
+            'started_at' => $date,
+            'time_at' => '10:30',
+        ])->assertCreated()->json('booking_code');
+
+        // Re-submitting same slot with replace_booking_code returns existing reservation.
+        $this->postJson('/api/bookings', [
+            'doctor_id' => $doctor->id,
+            'started_at' => $date,
+            'time_at' => '10:30',
+            'replace_booking_code' => $code1,
+        ])->assertCreated()->assertJsonPath('booking_code', $code1);
+
+        // Switching to 11:30 releases 10:30 and locks 11:30.
+        $code2 = $this->postJson('/api/bookings', [
+            'doctor_id' => $doctor->id,
+            'started_at' => $date,
+            'time_at' => '11:30',
+            'replace_booking_code' => $code1,
+        ])->assertCreated()->json('booking_code');
+
+        $this->assertNotSame($code1, $code2);
+        $slots = $this->getJson("/api/doctors/{$doctor->id}/available-slots")
+            ->assertOk()
+            ->json("data.{$date}");
+        $this->assertContains('10:30', $slots);
+        $this->assertNotContains('11:30', $slots);
+
+        $this->postJson("/api/bookings/{$code1}/proof", [
+            'patient_name' => 'Old Slot',
+            'patient_phone' => '081234567890',
+            'patient_gender' => 'Male',
+            'proof' => UploadedFile::fake()->image('old.png'),
+        ])->assertStatus(422)->assertJsonValidationErrors(['time_at']);
+
+        // Conflict when switching to an already-taken slot preserves code2's hold on 11:30.
+        $this->postJson('/api/bookings', [
+            'doctor_id' => $doctor->id,
+            'started_at' => $date,
+            'time_at' => '13:30',
+        ])->assertCreated();
+
+        $this->postJson('/api/bookings', [
+            'doctor_id' => $doctor->id,
+            'started_at' => $date,
+            'time_at' => '13:30',
+            'replace_booking_code' => $code2,
+        ])->assertStatus(422)->assertJsonValidationErrors(['time_at']);
+
+        $slotsAfterConflict = $this->getJson("/api/doctors/{$doctor->id}/available-slots")
+            ->assertOk()
+            ->json("data.{$date}");
+        $this->assertNotContains('11:30', $slotsAfterConflict);
+    }
 }

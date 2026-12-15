@@ -10,6 +10,7 @@ import { AxiosError } from "axios";
 import apiClient from "../api/axiosConfig";
 
 const SAVED_BOOKING_CODES_KEY = "guest_booking_codes";
+const PENDING_BY_DOCTOR_KEY = "guest_pending_by_doctor";
 
 export const getSavedBookingCodes = (): string[] => {
   try {
@@ -39,6 +40,63 @@ export const saveBookingCode = (code: string) => {
   }
 };
 
+export const removeSavedBookingCode = (code: string) => {
+  const normalized = code.trim().toUpperCase();
+  if (!normalized) return;
+
+  try {
+    const next = getSavedBookingCodes().filter(
+      (existing) => existing !== normalized
+    );
+    localStorage.setItem(SAVED_BOOKING_CODES_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage failures.
+  }
+};
+
+const readPendingByDoctorMap = (): Record<string, string> => {
+  try {
+    const raw = localStorage.getItem(PENDING_BY_DOCTOR_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, string>)
+      : {};
+  } catch {
+    return {};
+  }
+};
+
+export const getPendingBookingCodeForDoctor = (
+  doctorId: number
+): string | null => {
+  const map = readPendingByDoctorMap();
+  return map[String(doctorId)] ?? null;
+};
+
+export const setPendingBookingCodeForDoctor = (
+  doctorId: number,
+  code: string
+) => {
+  try {
+    const map = readPendingByDoctorMap();
+    map[String(doctorId)] = code.trim().toUpperCase();
+    localStorage.setItem(PENDING_BY_DOCTOR_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage failures.
+  }
+};
+
+export const clearPendingBookingCodeForDoctor = (doctorId: number) => {
+  try {
+    const map = readPendingByDoctorMap();
+    delete map[String(doctorId)];
+    localStorage.setItem(PENDING_BY_DOCTOR_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage failures.
+  }
+};
+
 export const useReserveBooking = () => {
   const queryClient = useQueryClient();
 
@@ -52,8 +110,18 @@ export const useReserveBooking = () => {
       return response.data;
     },
     onSuccess: (transaction, payload) => {
+      if (
+        payload.replace_booking_code &&
+        payload.replace_booking_code !== transaction.booking_code
+      ) {
+        removeSavedBookingCode(payload.replace_booking_code);
+      }
       if (transaction.booking_code) {
         saveBookingCode(transaction.booking_code);
+        setPendingBookingCodeForDoctor(
+          payload.doctor_id,
+          transaction.booking_code
+        );
         queryClient.setQueryData(
           ["my-order", transaction.booking_code],
           transaction
@@ -99,6 +167,7 @@ export const useSubmitGuestBooking = () => {
       return response.data;
     },
     onSuccess: (transaction, { bookingCode }) => {
+      clearPendingBookingCodeForDoctor(transaction.doctor_id);
       if (transaction.booking_code) {
         saveBookingCode(transaction.booking_code);
       }

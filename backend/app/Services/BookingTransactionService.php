@@ -6,6 +6,7 @@ use App\Models\BookingTransaction;
 use App\Models\Doctor;
 use App\Repositories\BookingTransactionRepository;
 use App\Repositories\DoctorRepository;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -101,6 +102,10 @@ class BookingTransactionService
             Doctor::whereKey($data['doctor_id'])->lockForUpdate()->firstOrFail();
 
             $hasProof = isset($data['proof']) && $data['proof'] instanceof UploadedFile;
+            $replaceCode = isset($data['replace_booking_code'])
+                ? strtoupper(trim((string) $data['replace_booking_code']))
+                : null;
+            unset($data['replace_booking_code']);
 
             if ($userId !== null && !$hasProof) {
                 $existing = $this->bookingTransactionRepository->findActivePendingForUserSlot(
@@ -114,10 +119,29 @@ class BookingTransactionService
                 }
             }
 
+            $previousPending = null;
+            if ($userId === null && !$hasProof && $replaceCode) {
+                $previousPending = $this->bookingTransactionRepository->findActiveGuestPendingByCodeForDoctor(
+                    $replaceCode,
+                    (int) $data['doctor_id']
+                );
+                if (
+                    $previousPending &&
+                    $previousPending->started_at->toDateString() === Carbon::parse($data['started_at'])->toDateString() &&
+                    $previousPending->time_at->format('H:i') === $data['time_at']
+                ) {
+                    return $previousPending;
+                }
+            }
+
             if ($this->bookingTransactionRepository->isTimeSlotTakenForDoctor((int) $data['doctor_id'], $data['started_at'], $data['time_at'])) {
                 throw ValidationException::withMessages([
                     'time_at' => ['Waktu yang dipilih untuk dokter ini sudah terisi.']
                 ]);
+            }
+
+            if ($previousPending) {
+                $previousPending->update(['expires_at' => now()]);
             }
 
             $doctor = $this->doctorRepository->getById($data['doctor_id'], ['*']);

@@ -4,7 +4,10 @@ import { addDays, format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { useDoctorAvailability, useFetchDoctor } from "../../hooks/useDoctors";
-import { useReserveBooking } from "../../hooks/useBookings";
+import {
+  getPendingBookingCodeForDoctor,
+  useReserveBooking,
+} from "../../hooks/useBookings";
 import { ApiErrorResponse } from "../../types/types";
 
 function CustomerDoctorDetail() {
@@ -40,6 +43,7 @@ function CustomerDoctorDetail() {
         doctor_id: doctor.id,
         started_at: selectedDate,
         time_at: selectedTime,
+        replace_booking_code: getPendingBookingCodeForDoctor(doctor.id) ?? undefined,
       },
       {
         onSuccess: (transaction) => {

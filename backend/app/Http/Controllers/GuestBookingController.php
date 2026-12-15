@@ -22,7 +22,7 @@ class GuestBookingController extends Controller
     public function store(BookingTransactionRequest $request)
     {
         $transaction = $this->bookingTransactionService->create(
-            Arr::only($request->validated(), ['doctor_id', 'started_at', 'time_at']),
+            Arr::only($request->validated(), ['doctor_id', 'started_at', 'time_at', 'replace_booking_code']),
             null
         );
         $booking = $this->bookingTransactionService->getByCode($transaction->booking_code);

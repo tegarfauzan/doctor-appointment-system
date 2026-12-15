@@ -74,6 +74,7 @@ export interface ReserveBookingPayload {
   doctor_id: number;
   started_at: string;
   time_at: string;
+  replace_booking_code?: string;
 }
 
 export interface SubmitGuestBookingPayload {

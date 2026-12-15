@@ -47,6 +47,7 @@ class BookingTransactionRequest extends FormRequest
             ],
 
             'proof' => 'nullable|image|max:2048',
+            'replace_booking_code' => 'nullable|string|max:20',
             'patient_name' => 'nullable|string|max:255',
             'patient_phone' => 'nullable|string|max:25',
             'patient_gender' => 'nullable|in:Male,Female',

@@ -113,4 +113,15 @@ class BookingTransactionRepository
             ->firstOrFail();
     }
 
+    public function findActiveGuestPendingByCodeForDoctor(string $bookingCode, int $doctorId): ?BookingTransaction
+    {
+        return BookingTransaction::where('booking_code', $bookingCode)
+            ->whereNull('user_id')
+            ->where('doctor_id', $doctorId)
+            ->where('status', 'Pending')
+            ->where('expires_at', '>', now())
+            ->lockForUpdate()
+            ->first();
+    }
+
 }
