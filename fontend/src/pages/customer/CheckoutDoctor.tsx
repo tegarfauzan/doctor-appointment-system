@@ -392,25 +392,25 @@ function CheckoutDoctor() {
                       Gender
                     </p>
                     <div className="grid grid-cols-2 gap-3">
-                      <label className="group flex items-center justify-center h-12 rounded-2xl border border-monday-border px-4 cursor-pointer has-[:checked]:border-monday-blue has-[:checked]:bg-monday-blue/10">
+                      <label className="group relative flex items-center justify-center h-12 rounded-2xl border border-monday-border px-4 cursor-pointer has-[:checked]:border-monday-blue has-[:checked]:bg-monday-blue/10">
                         <input
                           type="radio"
                           value="Male"
                           disabled={order.status !== "Pending" || isExpired}
                           {...register("patient_gender")}
-                          className="hidden"
+                          className="absolute opacity-0"
                         />
                         <span className="font-semibold text-monday-gray group-has-[:checked]:text-monday-blue">
                           Male
                         </span>
                       </label>
-                      <label className="group flex items-center justify-center h-12 rounded-2xl border border-monday-border px-4 cursor-pointer has-[:checked]:border-monday-blue has-[:checked]:bg-monday-blue/10">
+                      <label className="group relative flex items-center justify-center h-12 rounded-2xl border border-monday-border px-4 cursor-pointer has-[:checked]:border-monday-blue has-[:checked]:bg-monday-blue/10">
                         <input
                           type="radio"
                           value="Female"
                           disabled={order.status !== "Pending" || isExpired}
                           {...register("patient_gender")}
-                          className="hidden"
+                          className="absolute opacity-0"
                         />
                         <span className="font-semibold text-monday-gray group-has-[:checked]:text-monday-blue">
                           Female
