@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BookingTransactionRequest;
 use App\Http\Resources\TransactionResource;
+use App\Models\BookingTransaction;
 use App\Services\BookingTransactionService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
@@ -44,7 +45,7 @@ class GuestBookingController extends Controller
     {
         $validated = $request->validate([
             'patient_name' => 'required|string|max:255',
-            'patient_phone' => 'required|string|max:25',
+            'patient_phone' => $this->patientPhoneRules(),
             'patient_gender' => 'required|in:Male,Female',
             'proof' => 'required|image|max:2048',
         ]);
@@ -93,7 +94,7 @@ class GuestBookingController extends Controller
     {
         $validated = $request->validate([
             'booking_code' => 'required|string|max:20',
-            'patient_phone' => 'required|string|max:25',
+            'patient_phone' => $this->patientPhoneRules(),
         ]);
 
         try {
@@ -120,5 +121,19 @@ class GuestBookingController extends Controller
         $bookings = $this->bookingTransactionService->getByCodes($validated['codes']);
 
         return response()->json(TransactionResource::collection($bookings));
+    }
+
+    private function patientPhoneRules(): array
+    {
+        return [
+            'required',
+            'string',
+            'max:25',
+            function (string $attribute, mixed $value, \Closure $fail): void {
+                if (strlen(BookingTransaction::normalizePhone((string) $value)) < 8) {
+                    $fail('Nomor WhatsApp minimal harus memuat 8 digit angka.');
+                }
+            },
+        ];
     }
 }

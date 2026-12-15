@@ -345,4 +345,47 @@ class GuestBookingTest extends TestCase
             ->json("data.{$date}");
         $this->assertNotContains('11:30', $slotsAfterConflict);
     }
+
+    public function test_guest_booking_blocks_concurrent_pending_slot_rejects_non_digit_phone_and_double_submit(): void
+    {
+        Storage::fake('local');
+        $doctor = $this->createDoctor();
+        $date = Carbon::now()->addDay()->toDateString();
+
+        $bookingCode = $this->postJson('/api/bookings', [
+            'doctor_id' => $doctor->id,
+            'started_at' => $date,
+            'time_at' => '10:30',
+        ])->assertCreated()->json('booking_code');
+
+        // Second guest cannot reserve the same active Pending slot.
+        $this->postJson('/api/bookings', [
+            'doctor_id' => $doctor->id,
+            'started_at' => $date,
+            'time_at' => '10:30',
+        ])->assertStatus(422)->assertJsonValidationErrors(['time_at']);
+
+        // Non-digit phone values that normalize to empty are rejected.
+        $this->postJson("/api/bookings/{$bookingCode}/proof", [
+            'patient_name' => 'Pasien Uji',
+            'patient_phone' => '--------',
+            'patient_gender' => 'Male',
+            'proof' => UploadedFile::fake()->image('proof.png'),
+        ])->assertStatus(422)->assertJsonValidationErrors(['patient_phone']);
+
+        $this->postJson("/api/bookings/{$bookingCode}/proof", [
+            'patient_name' => 'Pasien Uji',
+            'patient_phone' => '081234567890',
+            'patient_gender' => 'Male',
+            'proof' => UploadedFile::fake()->image('proof.png'),
+        ])->assertOk()->assertJsonPath('status', 'Waiting');
+
+        // Re-submitting proof after status moved to Waiting is rejected.
+        $this->postJson("/api/bookings/{$bookingCode}/proof", [
+            'patient_name' => 'Pasien Uji',
+            'patient_phone' => '081234567890',
+            'patient_gender' => 'Male',
+            'proof' => UploadedFile::fake()->image('proof2.png'),
+        ])->assertStatus(422)->assertJsonValidationErrors(['proof']);
+    }
 }

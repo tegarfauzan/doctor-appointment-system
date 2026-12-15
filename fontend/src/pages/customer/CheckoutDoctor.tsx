@@ -21,7 +21,10 @@ const checkoutSchema = z.object({
     .string()
     .trim()
     .min(8, { message: "WhatsApp number is required" })
-    .max(25),
+    .max(25)
+    .refine((val) => val.replace(/\D/g, "").length >= 8, {
+      message: "WhatsApp number must contain at least 8 digits",
+    }),
   patient_gender: z.enum(["Male", "Female"], {
     message: "Please choose gender",
   }),
