@@ -1,0 +1,487 @@
+/* ==========================================================================
+   Azul Brant Brand Color Style Guide
+   60% #001B4B (Navy) | 30% #FFFFFF + #7086CC | 10% #F5B300 (Gold)
+   Non-breaking layer: scoped to .brand-* / .bg-brand-* / .text-brand-*
+   ========================================================================== */
+
+:root {
+  /* 60% Dominant Navy */
+  --brand-navy: #001B4B;
+  --brand-navy-deep: #001336;
+  --brand-navy-surface: #0A2863;
+  --brand-navy-hover: #12367D;
+  --brand-glass-surface: rgb(22 46 88 / 0.6);
+  --brand-glass-border: rgb(255 255 255 / 0.1);
+
+  /* 30% White, Periwinkle & Cool Neutrals */
+  --brand-white: #FFFFFF;
+  --brand-periwinkle: #7086CC;
+  --brand-periwinkle-light: #B8C4E6;
+  --brand-periwinkle-soft-dark: rgb(112 134 204 / 0.2);
+  --brand-surface-soft: #F4F6FB;
+  --brand-surface-tint: #E6EBF7;
+  --brand-ink-muted-light: #4A5B7C;
+  --brand-border-subtle-dark: rgb(112 134 204 / 0.28);
+  --brand-border-subtle-light: #D9E0F0;
+  --brand-border-control-dark: #7086CC;
+  --brand-border-control-light: #7086CC;
+
+  /* 10% Gold Accent */
+  --brand-gold: #F5B300;
+  --brand-gold-hover: #D99E00;
+  --brand-gold-active: #C28D00;
+  --brand-gold-ink-light: #855F00;
+  --brand-gold-soft-light: #FFF6D6;
+  --brand-gold-soft-dark: rgb(245 179 0 / 0.16);
+
+  /* Semantic Status Tokens */
+  --brand-success-light: #15803D;
+  --brand-success-soft-light: #EAF7EE;
+  --brand-success-dark: #34D399;
+  --brand-success-soft-dark: rgb(52 211 153 / 0.14);
+
+  --brand-danger-light: #B91C1C;
+  --brand-danger-hover: #991B1B;
+  --brand-danger-soft-light: #FDECEC;
+  --brand-danger-dark: #FF8F8F;
+  --brand-danger-soft-dark: rgb(255 143 143 / 0.14);
+
+  --brand-warning-light: var(--brand-gold-ink-light);
+  --brand-warning-soft-light: var(--brand-gold-soft-light);
+  --brand-warning-dark: var(--brand-gold);
+  --brand-warning-soft-dark: var(--brand-gold-soft-dark);
+
+  /* Gradient & Navy-Tinted Elevation */
+  --brand-gradient-navy: linear-gradient(135deg, #001336 0%, #001B4B 55%, #0A2863 100%);
+  --brand-shadow-sm: 0 2px 8px rgb(0 19 54 / 0.12);
+  --brand-shadow-md: 0 10px 28px rgb(0 19 54 / 0.22);
+
+  /* Light-safe Default Contextual Tokens */
+  --brand-bg: var(--brand-white);
+  --brand-fg: var(--brand-navy);
+  --brand-fg-muted: var(--brand-ink-muted-light);
+  --brand-border: var(--brand-border-subtle-light);
+  --brand-border-control: var(--brand-border-control-light);
+  --brand-focus-ring: var(--brand-navy);
+  --brand-status-gold-fg: var(--brand-gold-ink-light);
+  --brand-status-gold-bg: var(--brand-gold-soft-light);
+  --brand-status-periwinkle-fg: var(--brand-navy);
+  --brand-status-periwinkle-bg: var(--brand-surface-tint);
+  --brand-status-success-fg: var(--brand-success-light);
+  --brand-status-success-bg: var(--brand-success-soft-light);
+  --brand-status-danger-fg: var(--brand-danger-light);
+  --brand-status-danger-bg: var(--brand-danger-soft-light);
+}
+
+/* --------------------------------------------------------------------------
+   Surface Context Scopes (Hybrid Navy Canvas + Light Cards)
+   -------------------------------------------------------------------------- */
+
+.brand-theme,
+.brand-surface-navy,
+.brand-surface-navy-card,
+.brand-card-navy,
+.brand-card-glass {
+  color: var(--brand-white);
+  color-scheme: dark;
+  accent-color: var(--brand-gold);
+  scrollbar-color: var(--brand-periwinkle) var(--brand-navy-deep);
+  --brand-fg: var(--brand-white);
+  --brand-fg-muted: var(--brand-periwinkle-light);
+  --brand-border: var(--brand-border-subtle-dark);
+  --brand-border-control: var(--brand-border-control-dark);
+  --brand-focus-ring: var(--brand-gold);
+  --brand-status-gold-fg: var(--brand-gold);
+  --brand-status-gold-bg: var(--brand-gold-soft-dark);
+  --brand-status-periwinkle-fg: var(--brand-periwinkle-light);
+  --brand-status-periwinkle-bg: var(--brand-periwinkle-soft-dark);
+  --brand-status-success-fg: var(--brand-success-dark);
+  --brand-status-success-bg: var(--brand-success-soft-dark);
+  --brand-status-danger-fg: var(--brand-danger-dark);
+  --brand-status-danger-bg: var(--brand-danger-soft-dark);
+}
+
+.brand-theme,
+.brand-surface-navy {
+  background-color: var(--brand-navy);
+  --brand-bg: var(--brand-navy);
+}
+
+.brand-surface-navy-card,
+.brand-card-navy {
+  background-color: var(--brand-navy-surface);
+  --brand-bg: var(--brand-navy-surface);
+}
+
+.brand-surface-light,
+.brand-surface-soft,
+.brand-card {
+  color: var(--brand-navy);
+  color-scheme: light;
+  accent-color: var(--brand-navy);
+  scrollbar-color: var(--brand-periwinkle) var(--brand-surface-soft);
+  --brand-fg: var(--brand-navy);
+  --brand-fg-muted: var(--brand-ink-muted-light);
+  --brand-border: var(--brand-border-subtle-light);
+  --brand-border-control: var(--brand-border-control-light);
+  --brand-focus-ring: var(--brand-navy);
+  --brand-status-gold-fg: var(--brand-gold-ink-light);
+  --brand-status-gold-bg: var(--brand-gold-soft-light);
+  --brand-status-periwinkle-fg: var(--brand-navy);
+  --brand-status-periwinkle-bg: var(--brand-surface-tint);
+  --brand-status-success-fg: var(--brand-success-light);
+  --brand-status-success-bg: var(--brand-success-soft-light);
+  --brand-status-danger-fg: var(--brand-danger-light);
+  --brand-status-danger-bg: var(--brand-danger-soft-light);
+}
+
+.brand-surface-light,
+.brand-card {
+  background-color: var(--brand-white);
+  --brand-bg: var(--brand-white);
+}
+
+.brand-surface-soft {
+  background-color: var(--brand-surface-soft);
+  --brand-bg: var(--brand-surface-soft);
+}
+
+.brand-theme ::selection,
+.brand-surface-navy ::selection,
+.brand-surface-navy-card ::selection,
+.brand-surface-light ::selection,
+.brand-surface-soft ::selection,
+.brand-card-glass ::selection {
+  background-color: var(--brand-gold);
+  color: var(--brand-navy);
+}
+
+.brand-surface-navy input::placeholder,
+.brand-surface-navy-card input::placeholder,
+.brand-surface-light input::placeholder,
+.brand-surface-soft input::placeholder,
+.brand-card input::placeholder,
+.brand-card-navy input::placeholder,
+.brand-card-glass input::placeholder {
+  color: var(--brand-fg-muted);
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Color & Surface Utility Classes
+   -------------------------------------------------------------------------- */
+
+.bg-brand-navy {
+  background-color: var(--brand-navy);
+}
+
+.bg-brand-navy-deep {
+  background-color: var(--brand-navy-deep);
+}
+
+.bg-brand-navy-surface {
+  background-color: var(--brand-navy-surface);
+}
+
+.bg-brand-navy-hover {
+  background-color: var(--brand-navy-hover);
+}
+
+.bg-brand-white {
+  background-color: var(--brand-white);
+}
+
+.bg-brand-soft {
+  background-color: var(--brand-surface-soft);
+}
+
+.bg-brand-tint {
+  background-color: var(--brand-surface-tint);
+}
+
+.bg-brand-periwinkle {
+  background-color: var(--brand-periwinkle);
+}
+
+.bg-brand-gold {
+  background-color: var(--brand-gold);
+}
+
+.bg-brand-gold-soft {
+  background-color: var(--brand-status-gold-bg);
+}
+
+.bg-brand-transparent {
+  background-color: transparent;
+}
+
+.brand-gradient-navy {
+  background-image: var(--brand-gradient-navy);
+}
+
+.text-brand-navy {
+  color: var(--brand-navy);
+}
+
+.text-brand-white {
+  color: var(--brand-white);
+}
+
+.text-brand-periwinkle {
+  color: var(--brand-periwinkle);
+}
+
+.text-brand-periwinkle-light {
+  color: var(--brand-periwinkle-light);
+}
+
+.text-brand-muted {
+  color: var(--brand-fg-muted);
+}
+
+.text-brand-gold {
+  color: var(--brand-gold);
+}
+
+.text-brand-gold-ink {
+  color: var(--brand-status-gold-fg);
+}
+
+.text-brand-success {
+  color: var(--brand-status-success-fg);
+}
+
+.text-brand-danger {
+  color: var(--brand-status-danger-fg);
+}
+
+.border-brand-subtle {
+  border-color: var(--brand-border);
+}
+
+.border-brand-control {
+  border-color: var(--brand-border-control);
+}
+
+.border-brand-navy {
+  border-color: var(--brand-navy);
+}
+
+.border-brand-periwinkle {
+  border-color: var(--brand-periwinkle);
+}
+
+.border-brand-gold {
+  border-color: var(--brand-gold);
+}
+
+.ring-brand-gold {
+  --tw-ring-color: var(--brand-gold);
+}
+
+.ring-brand-periwinkle {
+  --tw-ring-color: var(--brand-periwinkle);
+}
+
+.ring-brand-navy {
+  --tw-ring-color: var(--brand-navy);
+}
+
+/* --------------------------------------------------------------------------
+   Component Primitives
+   -------------------------------------------------------------------------- */
+
+.brand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  border-radius: 1rem;
+  border: 1.5px solid transparent;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.brand-btn:focus-visible,
+.brand-input:focus-visible {
+  outline: 2px solid var(--brand-focus-ring);
+  outline-offset: 2px;
+}
+
+.brand-focus-gold:focus-visible,
+.brand-focus-gold:focus-within {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 2px;
+}
+
+.brand-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.brand-btn-primary {
+  background-color: var(--brand-gold);
+  color: var(--brand-navy);
+}
+
+.brand-btn-primary:hover:not(:disabled) {
+  background-color: var(--brand-gold-hover);
+}
+
+.brand-btn-primary:active:not(:disabled) {
+  background-color: var(--brand-gold-active);
+}
+
+.brand-btn-navy {
+  background-color: var(--brand-navy);
+  color: var(--brand-white);
+}
+
+.brand-btn-navy:hover:not(:disabled) {
+  background-color: var(--brand-navy-hover);
+}
+
+.brand-btn-navy:active:not(:disabled) {
+  background-color: var(--brand-navy-deep);
+}
+
+.brand-btn-outline {
+  background-color: transparent;
+  border-color: var(--brand-border-control);
+  color: var(--brand-fg);
+}
+
+.brand-btn-outline:hover:not(:disabled) {
+  background-color: rgb(112 134 204 / 0.16);
+}
+
+.brand-btn-ghost {
+  background-color: transparent;
+  color: var(--brand-fg);
+}
+
+.brand-btn-ghost:hover:not(:disabled) {
+  background-color: rgb(112 134 204 / 0.14);
+}
+
+.brand-btn-danger {
+  background-color: var(--brand-danger-light);
+  color: var(--brand-white);
+}
+
+.brand-btn-danger:hover:not(:disabled) {
+  background-color: var(--brand-danger-hover);
+}
+
+.brand-card {
+  border: 1px solid var(--brand-border-subtle-light);
+  border-radius: 1.25rem;
+  box-shadow: var(--brand-shadow-md);
+}
+
+.brand-card-navy {
+  border: 1px solid var(--brand-border-subtle-dark);
+  border-radius: 1.25rem;
+  box-shadow: var(--brand-shadow-sm);
+}
+
+.brand-card-glass {
+  background-color: var(--brand-glass-surface);
+  --brand-bg: var(--brand-navy-surface);
+  border: 1px solid var(--brand-glass-border);
+  border-radius: 1.25rem;
+}
+
+.brand-icon-on-dark {
+  filter: brightness(1.55);
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.brand-badge-gold {
+  background-color: var(--brand-status-gold-bg);
+  color: var(--brand-status-gold-fg);
+}
+
+.brand-badge-periwinkle {
+  background-color: var(--brand-status-periwinkle-bg);
+  color: var(--brand-status-periwinkle-fg);
+}
+
+.brand-badge-success {
+  background-color: var(--brand-status-success-bg);
+  color: var(--brand-status-success-fg);
+}
+
+.brand-badge-danger {
+  background-color: var(--brand-status-danger-bg);
+  color: var(--brand-status-danger-fg);
+}
+
+.brand-input {
+  width: 100%;
+  border-radius: 1rem;
+  border: 1.5px solid var(--brand-border-control);
+  background-color: var(--brand-bg);
+  color: var(--brand-fg);
+  padding: 0.75rem 1rem;
+  transition: border-color 200ms ease;
+}
+
+.brand-input::placeholder {
+  color: var(--brand-fg-muted);
+  opacity: 1;
+}
+
+.brand-input:focus-visible {
+  border-color: var(--brand-focus-ring);
+}
+
+/* Match validity only after user interaction to avoid marking empty fields invalid on load */
+.brand-input:user-invalid {
+  border-color: var(--brand-status-danger-fg);
+}
+
+/* --------------------------------------------------------------------------
+   Forced Colors Mode (Windows High Contrast)
+   -------------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .brand-btn {
+    border: 1px solid ButtonText;
+  }
+
+  .brand-card,
+  .brand-card-navy,
+  .brand-card-glass,
+  .brand-badge {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .brand-input {
+    border: 1px solid ButtonText;
+  }
+
+  .brand-btn:focus-visible,
+  .brand-input:focus-visible,
+  .brand-focus-gold:focus-visible,
+  .brand-focus-gold:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
