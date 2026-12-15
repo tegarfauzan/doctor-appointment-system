@@ -6,14 +6,12 @@ use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\GuestBookingController;
 use App\Http\Controllers\HospitalController;
 use App\Http\Controllers\HospitalSpecialistController;
-use App\Http\Controllers\MyOrderController;
 use App\Http\Controllers\SpecialistController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // ini untuk postman, buat testing login pake token
 Route::post('token-login', [AuthController::class, 'tokenLogin']);
-Route::post('register', [AuthController::class, 'register']);
 
 // ini untuk testing login pake session, buat frontend react, karena react itu bisa handle session juga, jadi kita bisa pake login biasa tanpa token
 Route::post('login', [AuthController::class, 'login']);
@@ -63,14 +61,4 @@ Route::middleware(['auth:sanctum', 'role:manager'])->group(function () {
 
 Route::middleware(['auth:sanctum', 'role:customer|manager'])->group(function () {
     Route::get('transactions/{id}/proof', [BookingTransactionController::class, 'showProof'])->whereNumber('id');
-});
-
-Route::middleware(['auth:sanctum', 'role:customer'])->group(function () {
-    
-    // order transaksi buat customer
-    Route::get('my-orders', [MyOrderController::class, 'index']);
-    Route::post('my-orders', [MyOrderController::class, 'store']);
-    Route::post('my-orders/{id}/proof', [MyOrderController::class, 'uploadProof'])->whereNumber('id');
-    Route::get('my-orders/{id}', [MyOrderController::class, 'show']);
-    
 });

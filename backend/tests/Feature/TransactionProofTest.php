@@ -74,26 +74,54 @@ class TransactionProofTest extends TestCase
         $doctorRoleUser = $this->createUserWithRole('doctor');
         $doctor = $this->createDoctor();
 
-        Sanctum::actingAs($owner);
-
-        $orderResponse = $this->postJson('/api/my-orders', [
+        // Guest upload stores proof privately on local disk and serves via booking proof URL.
+        $guestCode = $this->postJson('/api/bookings', [
             'doctor_id' => $doctor->id,
             'started_at' => now()->addDay()->toDateString(),
             'time_at' => '10:30',
-            'proof' => UploadedFile::fake()->image('proof.png'),
-        ]);
+        ])->assertCreated()->json('booking_code');
 
-        $orderResponse->assertCreated();
-        $transactionId = $orderResponse->json('id');
-        $transaction = BookingTransaction::findOrFail($transactionId);
-        $rawProofPath = $transaction->getRawOriginal('proof');
+        $guestSubmit = $this->postJson("/api/bookings/{$guestCode}/proof", [
+            'patient_name' => 'Pasien Privasi',
+            'patient_phone' => '081234567890',
+            'patient_gender' => 'Male',
+            'proof' => UploadedFile::fake()->image('guest-proof.png'),
+        ]);
+        $guestSubmit->assertOk();
+        $guestTransaction = BookingTransaction::where('booking_code', $guestCode)->firstOrFail();
+        $guestRawPath = $guestTransaction->getRawOriginal('proof');
+
+        Storage::disk('local')->assertExists($guestRawPath);
+        Storage::disk('public')->assertMissing($guestRawPath);
+        $this->assertSame(
+            url("/api/bookings/{$guestCode}/proof"),
+            $guestSubmit->json('proof')
+        );
+
+        // Legacy user-owned transaction still serves proof via /api/transactions/{id}/proof with IDOR guard.
+        $rawProofPath = UploadedFile::fake()->image('proof.png')->store('proofs', 'local');
+        $transaction = BookingTransaction::create([
+            'booking_code' => BookingTransaction::generateBookingCode(),
+            'user_id' => $owner->id,
+            'doctor_id' => $doctor->id,
+            'status' => 'Waiting',
+            'started_at' => now()->addDay()->toDateString(),
+            'time_at' => '11:30',
+            'sub_total' => 100000,
+            'tax_total' => 11000,
+            'grand_total' => 111000,
+            'proof' => $rawProofPath,
+        ]);
+        $transactionId = $transaction->id;
 
         Storage::disk('local')->assertExists($rawProofPath);
         Storage::disk('public')->assertMissing($rawProofPath);
         $this->assertSame(
             url("/api/transactions/{$transactionId}/proof"),
-            $orderResponse->json('proof')
+            $transaction->proof
         );
+
+        Sanctum::actingAs($owner);
 
         // Owner can download/view own proof without loading relation tables.
         DB::flushQueryLog();

@@ -3,28 +3,10 @@
 namespace App\Repositories;
 
 use App\Http\Resources\UserResource;
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 
 class AuthRepository
 {
-
-    public function register(array $data)
-    {
-        $user = User::create([
-            'name'     => $data['name'],
-            'email'    => $data['email'],
-            'phone'    => $data['phone'],
-            'photo'    => $data['photo'],
-            'gender'   => $data['gender'],
-            'password' => Hash::make($data['password']), // bintanglaut // 2123!@iewiq9812312#!@diqoweiq
-        ]);
-
-        $user->assignRole('customer');
-
-        return $user->load('roles'); // eager load relasi roles, Relasi roles ini berasal dari trait HasRoles yang kita pakai di model User
-    }
 
     public function login(array $data)
     {

@@ -7,10 +7,7 @@ use App\Models\Doctor;
 use App\Models\Hospital;
 use App\Models\Specialist;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -63,15 +60,12 @@ class BookingReservationTest extends TestCase
         ]);
     }
 
-    public function test_pending_reservation_locks_slot_for_other_customers_and_reuses_same_user_lock(): void
+    public function test_pending_reservation_sets_15_minute_expiry(): void
     {
-        $customerA = $this->createUserWithRole('customer');
-        $customerB = $this->createUserWithRole('customer');
         $doctor = $this->createDoctor();
         $date = now()->addDay()->toDateString();
 
-        Sanctum::actingAs($customerA);
-        $reserveResponse = $this->postJson('/api/my-orders', [
+        $reserveResponse = $this->postJson('/api/bookings', [
             'doctor_id' => $doctor->id,
             'started_at' => $date,
             'time_at' => '10:30',
@@ -81,134 +75,18 @@ class BookingReservationTest extends TestCase
             ->assertJsonPath('status', 'Pending')
             ->assertJsonPath('proof', null);
 
-        $orderId = $reserveResponse->json('id');
-        $order = BookingTransaction::findOrFail($orderId);
+        $order = BookingTransaction::findOrFail($reserveResponse->json('id'));
         $this->assertNotNull($order->expires_at);
         $this->assertTrue($order->expires_at->gt(now()->addMinutes(14)));
         $this->assertTrue($order->expires_at->lte(now()->addMinutes(16)));
-
-        // Same user re-posting the same slot reuses their active Pending lock.
-        $retryResponse = $this->postJson('/api/my-orders', [
-            'doctor_id' => $doctor->id,
-            'started_at' => $date,
-            'time_at' => '10:30',
-        ]);
-        $retryResponse->assertCreated()->assertJsonPath('id', $orderId);
-
-        // Slot disappears from available-slots and blocks another customer.
-        Sanctum::actingAs($customerB);
-        $slots = $this->getJson("/api/doctors/{$doctor->id}/available-slots")
-            ->assertOk()
-            ->json("data.{$date}");
-        $this->assertNotContains('10:30', $slots);
-
-        $this->postJson('/api/my-orders', [
-            'doctor_id' => $doctor->id,
-            'started_at' => $date,
-            'time_at' => '10:30',
-        ])->assertStatus(422)->assertJsonValidationErrors(['time_at']);
-    }
-
-    public function test_uploading_proof_before_expiry_transitions_pending_to_waiting(): void
-    {
-        Storage::fake('local');
-        $customer = $this->createUserWithRole('customer');
-        $doctor = $this->createDoctor();
-        $date = now()->addDay()->toDateString();
-
-        Sanctum::actingAs($customer);
-        $orderId = $this->postJson('/api/my-orders', [
-            'doctor_id' => $doctor->id,
-            'started_at' => $date,
-            'time_at' => '11:30',
-        ])->assertCreated()->json('id');
-
-        $uploadResponse = $this->postJson("/api/my-orders/{$orderId}/proof", [
-            'proof' => UploadedFile::fake()->image('transfer.png'),
-        ]);
-
-        $uploadResponse->assertOk()
-            ->assertJsonPath('status', 'Waiting')
-            ->assertJsonPath('expires_at', null)
-            ->assertJsonPath('proof', url("/api/transactions/{$orderId}/proof"));
-
-        $transaction = BookingTransaction::findOrFail($orderId);
-        Storage::disk('local')->assertExists($transaction->getRawOriginal('proof'));
-
-        $slots = $this->getJson("/api/doctors/{$doctor->id}/available-slots")
-            ->assertOk()
-            ->json("data.{$date}");
-        $this->assertNotContains('11:30', $slots);
-    }
-
-    public function test_expired_pending_reservation_rejects_proof_and_releases_slot(): void
-    {
-        Storage::fake('local');
-        $customerA = $this->createUserWithRole('customer');
-        $customerB = $this->createUserWithRole('customer');
-        $doctor = $this->createDoctor();
-
-        try {
-            Carbon::setTestNow(Carbon::create(2026, 12, 7, 10, 0, 0));
-            $date = now()->addDay()->toDateString();
-
-            Sanctum::actingAs($customerA);
-            $orderId = $this->postJson('/api/my-orders', [
-                'doctor_id' => $doctor->id,
-                'started_at' => $date,
-                'time_at' => '13:30',
-            ])->assertCreated()->json('id');
-
-            Carbon::setTestNow(Carbon::create(2026, 12, 7, 10, 16, 0));
-
-            $this->postJson("/api/my-orders/{$orderId}/proof", [
-                'proof' => UploadedFile::fake()->image('late.png'),
-            ])->assertStatus(422)->assertJsonValidationErrors(['time_at']);
-
-            Sanctum::actingAs($customerB);
-            $slots = $this->getJson("/api/doctors/{$doctor->id}/available-slots")
-                ->assertOk()
-                ->json("data.{$date}");
-            $this->assertContains('13:30', $slots);
-
-            $this->postJson('/api/my-orders', [
-                'doctor_id' => $doctor->id,
-                'started_at' => $date,
-                'time_at' => '13:30',
-            ])->assertCreated()->assertJsonPath('status', 'Pending');
-        } finally {
-            Carbon::setTestNow();
-        }
-    }
-
-    public function test_other_customer_cannot_upload_proof_for_someone_elses_pending_order(): void
-    {
-        Storage::fake('local');
-        $owner = $this->createUserWithRole('customer');
-        $other = $this->createUserWithRole('customer');
-        $doctor = $this->createDoctor();
-
-        Sanctum::actingAs($owner);
-        $orderId = $this->postJson('/api/my-orders', [
-            'doctor_id' => $doctor->id,
-            'started_at' => now()->addDay()->toDateString(),
-            'time_at' => '14:30',
-        ])->assertCreated()->json('id');
-
-        Sanctum::actingAs($other);
-        $this->postJson("/api/my-orders/{$orderId}/proof", [
-            'proof' => UploadedFile::fake()->image('hijack.png'),
-        ])->assertNotFound();
     }
 
     public function test_manager_index_excludes_pending_and_cannot_approve_or_reject_pending(): void
     {
-        $customer = $this->createUserWithRole('customer');
         $manager = $this->createUserWithRole('manager');
         $doctor = $this->createDoctor();
 
-        Sanctum::actingAs($customer);
-        $pendingId = $this->postJson('/api/my-orders', [
+        $pendingId = $this->postJson('/api/bookings', [
             'doctor_id' => $doctor->id,
             'started_at' => now()->addDay()->toDateString(),
             'time_at' => '15:30',
@@ -222,16 +100,23 @@ class BookingReservationTest extends TestCase
         $this->patchJson("/api/transactions/{$pendingId}/status", [
             'status' => 'Approved',
         ])->assertStatus(422)->assertJsonValidationErrors(['status']);
+
+        $this->patchJson("/api/transactions/{$pendingId}/status", [
+            'status' => 'Rejected',
+        ])->assertStatus(422)->assertJsonValidationErrors(['status']);
     }
 
     public function test_rejected_booking_does_not_block_slot(): void
     {
-        $customer = $this->createUserWithRole('customer');
         $doctor = $this->createDoctor();
         $date = now()->addDay()->toDateString();
 
         BookingTransaction::create([
-            'user_id' => $customer->id,
+            'booking_code' => BookingTransaction::generateBookingCode(),
+            'user_id' => null,
+            'patient_name' => 'Pasien Ditolak',
+            'patient_phone' => '081234567890',
+            'patient_gender' => 'Male',
             'doctor_id' => $doctor->id,
             'status' => 'Rejected',
             'started_at' => $date,
@@ -242,16 +127,30 @@ class BookingReservationTest extends TestCase
             'proof' => 'proofs/rejected.png',
         ]);
 
-        Sanctum::actingAs($customer);
         $slots = $this->getJson("/api/doctors/{$doctor->id}/available-slots")
             ->assertOk()
             ->json("data.{$date}");
         $this->assertContains('16:30', $slots);
 
-        $this->postJson('/api/my-orders', [
+        $this->postJson('/api/bookings', [
             'doctor_id' => $doctor->id,
             'started_at' => $date,
             'time_at' => '16:30',
         ])->assertCreated()->assertJsonPath('status', 'Pending');
+    }
+
+    public function test_removed_register_and_my_orders_endpoints_return_404(): void
+    {
+        $this->postJson('/api/register', [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+        ])->assertNotFound();
+
+        Sanctum::actingAs($this->createUserWithRole('customer'));
+
+        $this->getJson('/api/my-orders')->assertNotFound();
+        $this->postJson('/api/my-orders', [])->assertNotFound();
+        $this->postJson('/api/my-orders/1/proof', [])->assertNotFound();
+        $this->getJson('/api/my-orders/1')->assertNotFound();
     }
 }
