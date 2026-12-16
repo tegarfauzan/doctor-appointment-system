@@ -44,8 +44,8 @@ function DiscoverPage() {
             src="/assets/images/logos/logo-new.svg"
             width={50}
             height={50}
-            style={{ width: 75, height: 75 }}
-            className="rounded-xl border border-brand-subtle shrink-0"
+            style={{ width: 85, height: 85 }}
+            className="rounded-full shrink-0"
             alt="logo"
           />
           <Link
