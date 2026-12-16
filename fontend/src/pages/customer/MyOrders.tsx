@@ -6,6 +6,13 @@ import { useLookupBooking, useMyOrders } from "../../hooks/useBookings";
 import { ApiErrorResponse } from "../../types/types";
 import CustomerMenuBar from "../../components/CustomerMenuBar";
 
+const STATUS_BADGE: Record<string, { label: string; className: string }> = {
+  Pending: { label: "Pending", className: "brand-badge-periwinkle" },
+  Approved: { label: "Approved", className: "brand-badge-success" },
+  Waiting: { label: "Waiting", className: "brand-badge-gold" },
+  Rejected: { label: "Rejected", className: "brand-badge-danger" },
+};
+
 function MyOrders() {
   const navigate = useNavigate();
   const { data: orders, isLoading, isError } = useMyOrders();
@@ -144,13 +151,10 @@ function MyOrders() {
                 const code = order.booking_code ?? String(order.id);
                 const statusBadge = isExpiredPending
                   ? { label: "Expired", className: "brand-badge-danger" }
-                  : order.status === "Pending"
-                    ? { label: "Pending", className: "brand-badge-periwinkle" }
-                    : order.status === "Approved"
-                      ? { label: "Approved", className: "brand-badge-success" }
-                      : order.status === "Waiting"
-                        ? { label: "Waiting", className: "brand-badge-gold" }
-                        : { label: "Rejected", className: "brand-badge-danger" };
+                  : STATUS_BADGE[order.status] ?? {
+                      label: order.status,
+                      className: "brand-badge-periwinkle",
+                    };
 
                 return (
                   <div
