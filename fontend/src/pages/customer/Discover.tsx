@@ -57,7 +57,7 @@ function DiscoverPage() {
         </div>
         <main className="flex flex-col flex-1">
           <div className="flex px-5 mt-3">
-            <div className="brand-card-glass brand-focus-within-gold flex items-center gap-3 w-full h-12 px-4">
+            <div className="brand-card-glass border-brand-control brand-focus-within-gold flex items-center gap-3 w-full h-12 px-4">
               <svg
                 width="24"
                 height="24"
