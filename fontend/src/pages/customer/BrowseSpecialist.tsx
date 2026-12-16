@@ -1,6 +1,6 @@
 import { useFetchSpecialists } from "../../hooks/useSpecialists";
-import { Link } from "react-router-dom";
 import SpecialistCard from "../../components/SpecialistCard";
+import CustomerTopNav from "../../components/CustomerTopNav";
 
 function BrowseSpecialist() {
   const { data: specialists, isPending, isError } = useFetchSpecialists();
@@ -11,47 +11,11 @@ function BrowseSpecialist() {
         id="Content-Container"
         className="brand-surface-navy flex flex-col min-h-screen w-full max-w-[640px] mx-auto"
       >
-        <div id="Top-Nav" className="flex relative w-full h-[128px]">
-          <div className="fixed z-30 top-0 w-full max-w-[640px] px-5 pt-8">
-            <div className="brand-card-navy flex items-center justify-between h-[76px] p-4 gap-5">
-              <Link
-                to="/"
-                aria-label="Back to Discover"
-                className="brand-focus-gold size-11 flex items-center justify-center rounded-full border border-brand-control bg-brand-navy text-brand-white shrink-0 transition-300"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="size-5 shrink-0"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M9.57 5.93L3.5 12L9.57 18.07"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeMiterlimit="10"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M20.5 12H3.67"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeMiterlimit="10"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </Link>
-              <h1 className="font-bold text-lg leading-none text-center text-brand-white">
-                Browse Specialist
-              </h1>
-              <span className="size-11 shrink-0" aria-hidden="true" />
-            </div>
-          </div>
-        </div>
+        <CustomerTopNav
+          title="Browse Specialist"
+          backTo="/"
+          backLabel="Back to Discover"
+        />
         <main className="flex flex-col flex-1">
           <div
             id="Choose-Specialist"
