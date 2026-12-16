@@ -76,32 +76,30 @@ function MyOrders() {
                 </p>
               </div>
               <form onSubmit={handleLookup} className="flex flex-col gap-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    aria-label="Kode Booking"
-                    value={lookupCode}
-                    onChange={(e) => {
-                      setLookupCode(e.target.value);
-                      setLookupError(null);
-                    }}
-                    placeholder="Kode (BK-...)"
-                    required
-                    className="brand-input h-12 font-semibold text-sm"
-                  />
-                  <input
-                    type="tel"
-                    aria-label="Nomor WhatsApp"
-                    value={lookupPhone}
-                    onChange={(e) => {
-                      setLookupPhone(e.target.value);
-                      setLookupError(null);
-                    }}
-                    placeholder="No. WhatsApp"
-                    required
-                    className="brand-input h-12 font-semibold text-sm"
-                  />
-                </div>
+                <input
+                  type="text"
+                  aria-label="Kode Booking"
+                  value={lookupCode}
+                  onChange={(e) => {
+                    setLookupCode(e.target.value);
+                    setLookupError(null);
+                  }}
+                  placeholder="Kode (BK-...)"
+                  required
+                  className="brand-input h-12 font-semibold text-sm"
+                />
+                <input
+                  type="tel"
+                  aria-label="Nomor WhatsApp"
+                  value={lookupPhone}
+                  onChange={(e) => {
+                    setLookupPhone(e.target.value);
+                    setLookupError(null);
+                  }}
+                  placeholder="No. WhatsApp"
+                  required
+                  className="brand-input h-12 font-semibold text-sm"
+                />
                 {lookupError && (
                   <p role="alert" className="text-sm font-semibold text-brand-danger">
                     {lookupError}
