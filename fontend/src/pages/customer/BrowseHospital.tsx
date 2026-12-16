@@ -66,21 +66,19 @@ function BrowseHospital() {
                 id="Browse-Hospitals"
                 className="flex flex-col w-full flex-1 p-5 gap-4 mt-2 mb-5"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex flex-col gap-1">
-                    <h2 className="font-bold text-lg text-brand-white">
-                      Browse Hospitals
-                    </h2>
-                    <div className="flex items-center gap-1 text-nowrap">
-                      <img
-                        src="/assets/images/icons/hospital-grey.svg"
-                        className="flex size-5 shrink-0 brand-icon-on-dark"
-                        alt=""
-                      />
-                      <p className="font-semibold text-brand-muted leading-none">
-                        {specialist.hospitals?.length ?? 0} Total Hospitals
-                      </p>
-                    </div>
+                <div className="flex flex-col gap-1">
+                  <h2 className="font-bold text-lg text-brand-white">
+                    Browse Hospitals
+                  </h2>
+                  <div className="flex items-center gap-1 text-nowrap">
+                    <img
+                      src="/assets/images/icons/hospital-grey.svg"
+                      className="flex size-5 shrink-0 brand-icon-on-dark"
+                      alt=""
+                    />
+                    <p className="font-semibold text-brand-muted leading-none">
+                      {specialist.hospitals?.length ?? 0} Total Hospitals
+                    </p>
                   </div>
                 </div>
                 {specialist.hospitals && specialist.hospitals.length > 0 ? (
@@ -89,7 +87,7 @@ function BrowseHospital() {
                       <Link
                         key={hospital.id}
                         to={`/customer/hospital/details/${hospital.id}/${specialist.id}`}
-                        className="card brand-focus-gold rounded-2xl"
+                        className="brand-focus-gold rounded-2xl"
                       >
                         <div className="brand-card-glass flex items-center p-4 gap-4">
                           <div className="flex w-[100px] h-[120px] rounded-xl bg-brand-navy-surface border border-white/10 overflow-hidden shrink-0">

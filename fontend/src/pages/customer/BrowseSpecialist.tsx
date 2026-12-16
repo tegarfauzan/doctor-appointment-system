@@ -21,26 +21,24 @@ function BrowseSpecialist() {
             id="Choose-Specialist"
             className="flex flex-col w-full flex-1 p-5 gap-4"
           >
-            <div className="flex items-center justify-between">
-              <div className="flex flex-col gap-1">
-                <h2 className="font-bold text-lg text-brand-white">Choose a Specialist</h2>
-                <div className="flex items-center gap-1 text-nowrap">
-                  <img
-                    src="/assets/images/icons/stetoscop-grey.svg"
-                    className="flex size-5 shrink-0 brand-icon-on-dark"
-                    alt=""
-                  />
-                  <p
-                    role={isError ? "alert" : undefined}
-                    className={`font-semibold leading-none ${isError ? "text-brand-danger" : "text-brand-muted"}`}
-                  >
-                    {isPending
-                      ? "Loading specialists..."
-                      : isError
-                        ? "Failed to load specialists"
-                        : `${specialists?.length ?? 0} Total Specialists`}
-                  </p>
-                </div>
+            <div className="flex flex-col gap-1">
+              <h2 className="font-bold text-lg text-brand-white">Choose a Specialist</h2>
+              <div className="flex items-center gap-1 text-nowrap">
+                <img
+                  src="/assets/images/icons/stetoscop-grey.svg"
+                  className="flex size-5 shrink-0 brand-icon-on-dark"
+                  alt=""
+                />
+                <p
+                  role={isError ? "alert" : undefined}
+                  className={`font-semibold leading-none ${isError ? "text-brand-danger" : "text-brand-muted"}`}
+                >
+                  {isPending
+                    ? "Loading specialists..."
+                    : isError
+                      ? "Failed to load specialists"
+                      : `${specialists?.length ?? 0} Total Specialists`}
+                </p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
