@@ -10,7 +10,7 @@ function CustomerTopNav({ title, backTo, backLabel }: CustomerTopNavProps) {
   return (
     <header id="Top-Nav" className="flex relative w-full h-[128px]">
       <div className="fixed z-30 top-0 w-full max-w-[640px] bg-brand-navy p-5 pt-8">
-        <div className="brand-card-navy flex items-center justify-between h-[76px] p-4 gap-5">
+        <div className="brand-card-navy flex items-center justify-between h-[76px] p-4 gap-3">
           <Link
             to={backTo}
             aria-label={backLabel}
@@ -42,7 +42,7 @@ function CustomerTopNav({ title, backTo, backLabel }: CustomerTopNavProps) {
               />
             </svg>
           </Link>
-          <h1 className="font-bold text-lg leading-none text-center text-brand-white">
+          <h1 className="font-bold text-lg leading-tight text-center text-brand-white">
             {title}
           </h1>
           <span className="size-11 shrink-0" aria-hidden="true" />
