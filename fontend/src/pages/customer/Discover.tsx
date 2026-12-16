@@ -4,6 +4,33 @@ import { useFetchDoctors } from "../../hooks/useDoctors";
 import { Link } from "react-router-dom"; 
 import { SwiperSlide, Swiper } from "swiper/react";
 
+const FEATURED_PRODUCTS = [
+  {
+    id: 1,
+    name: "Tolak Angin Flu 1 Box",
+    pharmacy: "Bimore Pharmacy",
+    image: "/assets/images/thumbnails/product-1.png",
+  },
+  {
+    id: 2,
+    name: "Tolak Angin Batuk 1 Box",
+    pharmacy: "Bimore Pharmacy",
+    image: "/assets/images/thumbnails/product-2.png",
+  },
+  {
+    id: 3,
+    name: "Tolak Angin Flu 1 Box",
+    pharmacy: "Bimore Pharmacy",
+    image: "/assets/images/thumbnails/product-1.png",
+  },
+  {
+    id: 4,
+    name: "Tolak Angin Batuk 1 Box",
+    pharmacy: "Bimore Pharmacy",
+    image: "/assets/images/thumbnails/product-2.png",
+  },
+];
+
 function DiscoverPage() {
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -316,122 +343,37 @@ function DiscoverPage() {
                 slidesOffsetAfter={20}
                 slidesOffsetBefore={20}
               >
-                <SwiperSlide className="swiper-slide !w-fit">
-                  <a href="#" className="card flex brand-focus-gold rounded-2xl">
-                    <div className="brand-card-glass flex flex-col overflow-hidden w-[220px] shrink-0">
-                      <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
-                        <img
-                          src="/assets/images/thumbnails/product-1.png"
-                          className="size-full object-cover"
-                          alt="photo"
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2 py-5 px-4">
-                        <p className="font-semibold text-brand-white w-[188px] overflow-hidden truncate">
-                          Tolak Angin Flu 1 Box
-                        </p>
-                        <div className="flex items-center gap-1 text-nowrap">
+                {FEATURED_PRODUCTS.map((product) => (
+                  <SwiperSlide key={product.id} className="swiper-slide !w-fit">
+                    <a href="#" className="card flex brand-focus-gold rounded-2xl">
+                      <div className="brand-card-glass flex flex-col overflow-hidden w-[220px] shrink-0">
+                        <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
                           <img
-                            src="/assets/images/icons/shop-grey.svg"
-                            className="flex size-5 shrink-0 brand-icon-on-dark"
-                            alt="icon"
+                            src={product.image}
+                            className="size-full object-cover"
+                            alt="photo"
+                            loading="lazy"
                           />
-                          <p className="font-semibold text-brand-muted leading-none">
-                            Bimore Pharmacy
+                        </div>
+                        <div className="flex flex-col gap-2 py-5 px-4">
+                          <p className="font-semibold text-brand-white w-[188px] overflow-hidden truncate">
+                            {product.name}
                           </p>
+                          <div className="flex items-center gap-1 text-nowrap">
+                            <img
+                              src="/assets/images/icons/shop-grey.svg"
+                              className="flex size-5 shrink-0 brand-icon-on-dark"
+                              alt="icon"
+                            />
+                            <p className="font-semibold text-brand-muted leading-none">
+                              {product.pharmacy}
+                            </p>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </a>
-                </SwiperSlide>
-                <SwiperSlide className="swiper-slide !w-fit">
-                  <a href="#" className="card flex brand-focus-gold rounded-2xl">
-                    <div className="brand-card-glass flex flex-col overflow-hidden w-[220px] shrink-0">
-                      <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
-                        <img
-                          src="/assets/images/thumbnails/product-2.png"
-                          className="size-full object-cover"
-                          alt="photo"
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2 py-5 px-4">
-                        <p className="font-semibold text-brand-white w-[188px] overflow-hidden truncate">
-                          Tolak Angin Batuk 1 Box
-                        </p>
-                        <div className="flex items-center gap-1 text-nowrap">
-                          <img
-                            src="/assets/images/icons/shop-grey.svg"
-                            className="flex size-5 shrink-0 brand-icon-on-dark"
-                            alt="icon"
-                          />
-                          <p className="font-semibold text-brand-muted leading-none">
-                            Bimore Pharmacy
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </a>
-                </SwiperSlide>
-                <SwiperSlide className="swiper-slide !w-fit">
-                  <a href="#" className="card flex brand-focus-gold rounded-2xl">
-                    <div className="brand-card-glass flex flex-col overflow-hidden w-[220px] shrink-0">
-                      <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
-                        <img
-                          src="/assets/images/thumbnails/product-1.png"
-                          className="size-full object-cover"
-                          alt="photo"
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2 py-5 px-4">
-                        <p className="font-semibold text-brand-white w-[188px] overflow-hidden truncate">
-                          Tolak Angin Flu 1 Box
-                        </p>
-                        <div className="flex items-center gap-1 text-nowrap">
-                          <img
-                            src="/assets/images/icons/shop-grey.svg"
-                            className="flex size-5 shrink-0 brand-icon-on-dark"
-                            alt="icon"
-                          />
-                          <p className="font-semibold text-brand-muted leading-none">
-                            Bimore Pharmacy
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </a>
-                </SwiperSlide>
-                <SwiperSlide className="swiper-slide !w-fit">
-                  <a href="#" className="card flex brand-focus-gold rounded-2xl">
-                    <div className="brand-card-glass flex flex-col overflow-hidden w-[220px] shrink-0">
-                      <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
-                        <img
-                          src="/assets/images/thumbnails/product-2.png"
-                          className="size-full object-cover"
-                          alt="photo"
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2 py-5 px-4">
-                        <p className="font-bold text-brand-white w-[188px] truncate">
-                          Tolak Angin Batuk 1 Box
-                        </p>
-                        <div className="flex items-center gap-1 text-nowrap">
-                          <img
-                            src="/assets/images/icons/shop-grey.svg"
-                            className="flex size-5 shrink-0 brand-icon-on-dark"
-                            alt="icon"
-                          />
-                          <p className="font-semibold text-brand-muted leading-none">
-                            Bimore Pharmacy
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </a>
-                </SwiperSlide>
+                    </a>
+                  </SwiperSlide>
+                ))}
               </Swiper>
             </div>
           </div>
