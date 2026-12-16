@@ -2,7 +2,7 @@ import { useFetchSpecialists } from "../../hooks/useSpecialists";
 import { Link } from "react-router-dom";
 
 function BrowseSpecialist() {
-  const { data: specialists } = useFetchSpecialists();
+  const { data: specialists, isPending, isError } = useFetchSpecialists();
 
   return (
     <div id="Mobile-Body" className="min-w-0 flex flex-col flex-1 bg-brand-navy-deep">
@@ -65,8 +65,15 @@ function BrowseSpecialist() {
                     className="flex size-5 shrink-0 brand-icon-on-dark"
                     alt=""
                   />
-                  <p className="font-semibold text-brand-muted leading-none">
-                    {specialists?.length ?? 0} Total Specialists
+                  <p
+                    role={isError ? "alert" : undefined}
+                    className={`font-semibold leading-none ${isError ? "text-brand-danger" : "text-brand-muted"}`}
+                  >
+                    {isPending
+                      ? "Loading specialists..."
+                      : isError
+                        ? "Failed to load specialists"
+                        : `${specialists?.length ?? 0} Total Specialists`}
                   </p>
                 </div>
               </div>
