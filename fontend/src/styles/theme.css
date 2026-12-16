@@ -168,126 +168,6 @@
 }
 
 /* --------------------------------------------------------------------------
-   Color & Surface Utility Classes
-   -------------------------------------------------------------------------- */
-
-.bg-brand-navy {
-  background-color: var(--brand-navy);
-}
-
-.bg-brand-navy-deep {
-  background-color: var(--brand-navy-deep);
-}
-
-.bg-brand-navy-surface {
-  background-color: var(--brand-navy-surface);
-}
-
-.bg-brand-navy-hover {
-  background-color: var(--brand-navy-hover);
-}
-
-.bg-brand-white {
-  background-color: var(--brand-white);
-}
-
-.bg-brand-soft {
-  background-color: var(--brand-surface-soft);
-}
-
-.bg-brand-tint {
-  background-color: var(--brand-surface-tint);
-}
-
-.bg-brand-periwinkle {
-  background-color: var(--brand-periwinkle);
-}
-
-.bg-brand-gold {
-  background-color: var(--brand-gold);
-}
-
-.bg-brand-gold-soft {
-  background-color: var(--brand-status-gold-bg);
-}
-
-.bg-brand-transparent {
-  background-color: transparent;
-}
-
-.brand-gradient-navy {
-  background-image: var(--brand-gradient-navy);
-}
-
-.text-brand-navy {
-  color: var(--brand-navy);
-}
-
-.text-brand-white {
-  color: var(--brand-white);
-}
-
-.text-brand-periwinkle {
-  color: var(--brand-periwinkle);
-}
-
-.text-brand-periwinkle-light {
-  color: var(--brand-periwinkle-light);
-}
-
-.text-brand-muted {
-  color: var(--brand-fg-muted);
-}
-
-.text-brand-gold {
-  color: var(--brand-gold);
-}
-
-.text-brand-gold-ink {
-  color: var(--brand-status-gold-fg);
-}
-
-.text-brand-success {
-  color: var(--brand-status-success-fg);
-}
-
-.text-brand-danger {
-  color: var(--brand-status-danger-fg);
-}
-
-.border-brand-subtle {
-  border-color: var(--brand-border);
-}
-
-.border-brand-control {
-  border-color: var(--brand-border-control);
-}
-
-.border-brand-navy {
-  border-color: var(--brand-navy);
-}
-
-.border-brand-periwinkle {
-  border-color: var(--brand-periwinkle);
-}
-
-.border-brand-gold {
-  border-color: var(--brand-gold);
-}
-
-.ring-brand-gold {
-  --tw-ring-color: var(--brand-gold);
-}
-
-.ring-brand-periwinkle {
-  --tw-ring-color: var(--brand-periwinkle);
-}
-
-.ring-brand-navy {
-  --tw-ring-color: var(--brand-navy);
-}
-
-/* --------------------------------------------------------------------------
    Component Primitives
    -------------------------------------------------------------------------- */
 
@@ -454,6 +334,126 @@
 /* Match validity only after user interaction to avoid marking empty fields invalid on load */
 .brand-input:user-invalid {
   border-color: var(--brand-status-danger-fg);
+}
+
+/* --------------------------------------------------------------------------
+   Color & Surface Utility Classes
+   -------------------------------------------------------------------------- */
+
+.bg-brand-navy {
+  background-color: var(--brand-navy);
+}
+
+.bg-brand-navy-deep {
+  background-color: var(--brand-navy-deep);
+}
+
+.bg-brand-navy-surface {
+  background-color: var(--brand-navy-surface);
+}
+
+.bg-brand-navy-hover {
+  background-color: var(--brand-navy-hover);
+}
+
+.bg-brand-white {
+  background-color: var(--brand-white);
+}
+
+.bg-brand-soft {
+  background-color: var(--brand-surface-soft);
+}
+
+.bg-brand-tint {
+  background-color: var(--brand-surface-tint);
+}
+
+.bg-brand-periwinkle {
+  background-color: var(--brand-periwinkle);
+}
+
+.bg-brand-gold {
+  background-color: var(--brand-gold);
+}
+
+.bg-brand-gold-soft {
+  background-color: var(--brand-status-gold-bg);
+}
+
+.bg-brand-transparent {
+  background-color: transparent;
+}
+
+.brand-gradient-navy {
+  background-image: var(--brand-gradient-navy);
+}
+
+.text-brand-navy {
+  color: var(--brand-navy);
+}
+
+.text-brand-white {
+  color: var(--brand-white);
+}
+
+.text-brand-periwinkle {
+  color: var(--brand-periwinkle);
+}
+
+.text-brand-periwinkle-light {
+  color: var(--brand-periwinkle-light);
+}
+
+.text-brand-muted {
+  color: var(--brand-fg-muted);
+}
+
+.text-brand-gold {
+  color: var(--brand-gold);
+}
+
+.text-brand-gold-ink {
+  color: var(--brand-status-gold-fg);
+}
+
+.text-brand-success {
+  color: var(--brand-status-success-fg);
+}
+
+.text-brand-danger {
+  color: var(--brand-status-danger-fg);
+}
+
+.border-brand-subtle {
+  border-color: var(--brand-border);
+}
+
+.border-brand-control {
+  border-color: var(--brand-border-control);
+}
+
+.border-brand-navy {
+  border-color: var(--brand-navy);
+}
+
+.border-brand-periwinkle {
+  border-color: var(--brand-periwinkle);
+}
+
+.border-brand-gold {
+  border-color: var(--brand-gold);
+}
+
+.ring-brand-gold {
+  --tw-ring-color: var(--brand-gold);
+}
+
+.ring-brand-periwinkle {
+  --tw-ring-color: var(--brand-periwinkle);
+}
+
+.ring-brand-navy {
+  --tw-ring-color: var(--brand-navy);
 }
 
 /* --------------------------------------------------------------------------
