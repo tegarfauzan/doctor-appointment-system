@@ -46,11 +46,6 @@
   --brand-danger-dark: #FF8F8F;
   --brand-danger-soft-dark: rgb(255 143 143 / 0.14);
 
-  --brand-warning-light: var(--brand-gold-ink-light);
-  --brand-warning-soft-light: var(--brand-gold-soft-light);
-  --brand-warning-dark: var(--brand-gold);
-  --brand-warning-soft-dark: var(--brand-gold-soft-dark);
-
   /* Gradient & Navy-Tinted Elevation */
   --brand-gradient-navy: linear-gradient(135deg, #001336 0%, #001B4B 55%, #0A2863 100%);
   --brand-shadow-sm: 0 2px 8px rgb(0 19 54 / 0.12);
@@ -77,7 +72,6 @@
    Surface Context Scopes (Hybrid Navy Canvas + Light Cards)
    -------------------------------------------------------------------------- */
 
-.brand-theme,
 .brand-surface-navy,
 .brand-surface-navy-card,
 .brand-card-navy,
@@ -101,7 +95,6 @@
   --brand-status-danger-bg: var(--brand-danger-soft-dark);
 }
 
-.brand-theme,
 .brand-surface-navy {
   background-color: var(--brand-navy);
   --brand-bg: var(--brand-navy);
@@ -146,7 +139,6 @@
   --brand-bg: var(--brand-surface-soft);
 }
 
-.brand-theme ::selection,
 .brand-surface-navy ::selection,
 .brand-surface-navy-card ::selection,
 .brand-surface-light ::selection,

@@ -36,14 +36,14 @@ Fondasi style guide CSS untuk rebranding **Azul Brant** di `fontend/` melalui [`
 - **Border:** `--brand-border-subtle-dark` (`rgb(112 134 204 / 0.28)`), `--brand-border-subtle-light` (`#D9E0F0`), `--brand-border-control-dark` / `--brand-border-control-light` (`#7086CC`).
 - **Success:** Terang `--brand-success-light` (`#15803D`) di `--brand-success-soft-light` (`#EAF7EE`); Gelap `--brand-success-dark` (`#34D399`) di `--brand-success-soft-dark` (`rgb(52 211 153 / 0.14)`).
 - **Danger / Error:** Terang `--brand-danger-light` (`#B91C1C`) di `--brand-danger-soft-light` (`#FDECEC`); Gelap `--brand-danger-dark` (`#FF8F8F`) di `--brand-danger-soft-dark` (`rgb(255 143 143 / 0.14)`).
-- **Warning / Pending:** Alias ke keluarga gold (`--brand-warning-light` -> `--brand-gold-ink-light`, `--brand-warning-dark` -> `--brand-gold`).
+- **Warning / Pending:** Memakai keluarga gold (`--brand-gold-ink-light` di `--brand-gold-soft-light` untuk terang; `--brand-gold` di `--brand-gold-soft-dark` untuk gelap).
 - **Gradient & Shadow:** `--brand-gradient-navy`, `--brand-shadow-sm`, `--brand-shadow-md`.
 
 ### Surface Context Scopes
 
 | Class Scope | Latar & `color-scheme` | Efek ke Anak Komponen |
 | :--- | :--- | :--- |
-| `.brand-theme` / `.brand-surface-navy` | `#001B4B` (`dark`) | Mengatur `--brand-fg`, `--brand-fg-muted`, `--brand-focus-ring: #F5B300`, dan `--brand-status-*` versi gelap |
+| `.brand-surface-navy` | `#001B4B` (`dark`) | Mengatur `--brand-fg`, `--brand-fg-muted`, `--brand-focus-ring: #F5B300`, dan `--brand-status-*` versi gelap |
 | `.brand-surface-navy-card` | `#0A2863` (`dark`) | Sama dengan scope gelap di atas pada elevasi card `#0A2863` |
 | `.brand-surface-light` | `#FFFFFF` (`light`) | Mengatur `--brand-fg: #001B4B`, `--brand-fg-muted: #4A5B7C`, `--brand-focus-ring: #001B4B`, dan `--brand-status-*` versi terang |
 | `.brand-surface-soft` | `#F4F6FB` (`light`) | Sama dengan scope terang di atas latar `#F4F6FB` |
