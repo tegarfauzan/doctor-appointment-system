@@ -12,6 +12,7 @@ export const ImagePreviewModal = ({
   src,
 }: ImagePreviewModalProps) => {
   const onCloseRef = useRef(onClose);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -24,6 +25,9 @@ export const ImagePreviewModal = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onCloseRef.current();
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        closeBtnRef.current?.focus();
       }
     };
 
@@ -62,6 +66,7 @@ export const ImagePreviewModal = ({
           </div>
         </div>
         <button
+          ref={closeBtnRef}
           type="button"
           autoFocus
           onClick={onClose}
