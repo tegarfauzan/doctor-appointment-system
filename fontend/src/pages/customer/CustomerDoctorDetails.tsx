@@ -148,15 +148,24 @@ function CustomerDoctorDetail() {
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
 
+  const activeDate =
+    selectedDate && availability?.[selectedDate]?.length ? selectedDate : null;
+  const activeTime =
+    activeDate &&
+    selectedTime &&
+    availability?.[activeDate]?.includes(selectedTime)
+      ? selectedTime
+      : null;
+
   const handleContinue = () => {
-    if (!selectedDate || !selectedTime || !doctor) return;
+    if (!activeDate || !activeTime || !doctor) return;
     setBookingError(null);
 
     reserveBooking(
       {
         doctor_id: doctor.id,
-        started_at: selectedDate,
-        time_at: selectedTime,
+        started_at: activeDate,
+        time_at: activeTime,
         replace_booking_code: getPendingBookingCodeForDoctor(doctor.id) ?? undefined,
       },
       {
@@ -318,7 +327,7 @@ function CustomerDoctorDetail() {
                         <div className="grid grid-cols-3 gap-3">
                           {bookingDays.map((date) => {
                             const formattedDate = format(date, "yyyy-MM-dd");
-                            const isSelected = selectedDate === formattedDate;
+                            const isSelected = activeDate === formattedDate;
                             const isSoldOut = !availability[formattedDate]?.length;
 
                             return (
@@ -369,7 +378,7 @@ function CustomerDoctorDetail() {
                           })}
                         </div>
                       </div>
-                      {selectedDate && (
+                      {activeDate && (
                         <div className="flex flex-col gap-4">
                           <h2 className="font-bold text-brand-white">
                             Choose Time
@@ -377,9 +386,9 @@ function CustomerDoctorDetail() {
                           <div className="grid grid-cols-3 gap-3">
                             {availableTimes.map((time) => {
                               const isAvailable = Boolean(
-                                availability[selectedDate]?.includes(time)
+                                availability[activeDate]?.includes(time)
                               );
-                              const isSelected = selectedTime === time;
+                              const isSelected = activeTime === time;
 
                               return (
                                 <label
@@ -518,13 +527,13 @@ function CustomerDoctorDetail() {
                   <button
                     type="button"
                     onClick={handleContinue}
-                    disabled={!selectedDate || !selectedTime || isReserving}
+                    disabled={!activeDate || !activeTime || isReserving}
                     className="brand-btn brand-btn-primary w-full h-[56px] text-lg"
                   >
                     <span>
                       {isReserving
                         ? "Locking Slot..."
-                        : !selectedDate || !selectedTime
+                        : !activeDate || !activeTime
                           ? "Choose Date & Time"
                           : "Continue Payment"}
                     </span>
