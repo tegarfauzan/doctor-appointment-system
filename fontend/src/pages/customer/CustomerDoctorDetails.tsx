@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { addDays, format } from "date-fns";
+import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { useDoctorAvailability, useFetchDoctor } from "../../hooks/useDoctors";
@@ -134,7 +134,6 @@ function CustomerDoctorDetail() {
       ? "Back to Hospital"
       : "Back to Discover";
 
-  const bookingDays = [1, 2, 3].map((offset) => addDays(new Date(), offset));
   const availableTimes = [
     "10:30",
     "11:30",
@@ -325,8 +324,8 @@ function CustomerDoctorDetail() {
                           Choose Date
                         </h2>
                         <div className="grid grid-cols-3 gap-3">
-                          {bookingDays.map((date) => {
-                            const formattedDate = format(date, "yyyy-MM-dd");
+                          {Object.keys(availability).map((formattedDate) => {
+                            const date = new Date(`${formattedDate}T00:00:00`);
                             const isSelected = activeDate === formattedDate;
                             const isSoldOut = !availability[formattedDate]?.length;
 
