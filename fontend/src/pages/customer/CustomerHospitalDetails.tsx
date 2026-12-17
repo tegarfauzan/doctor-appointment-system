@@ -10,8 +10,14 @@ function CustomerHospitalDetails() {
     specialistId: string;
   }>();
 
-  const parsedHospitalId = Number(hospitalId);
-  const parsedSpecialistId = Number(specialistId);
+  const rawHospitalId = Number(hospitalId);
+  const rawSpecialistId = Number(specialistId);
+  const parsedHospitalId =
+    Number.isInteger(rawHospitalId) && rawHospitalId > 0 ? rawHospitalId : 0;
+  const parsedSpecialistId =
+    Number.isInteger(rawSpecialistId) && rawSpecialistId > 0
+      ? rawSpecialistId
+      : 0;
   const backTo =
     parsedSpecialistId > 0
       ? `/customer/discover/${parsedSpecialistId}/hospitals`
