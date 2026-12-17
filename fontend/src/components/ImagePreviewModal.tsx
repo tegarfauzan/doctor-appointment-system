@@ -22,6 +22,7 @@ export const ImagePreviewModal = ({
     if (!isOpen) return;
 
     const prevFocused = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onCloseRef.current();
@@ -68,7 +69,6 @@ export const ImagePreviewModal = ({
         <button
           ref={closeBtnRef}
           type="button"
-          autoFocus
           onClick={onClose}
           className="brand-btn brand-btn-navy brand-focus-gold border-brand-control"
         >
