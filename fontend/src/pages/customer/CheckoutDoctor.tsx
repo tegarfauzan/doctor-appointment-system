@@ -592,7 +592,11 @@ function CheckoutDoctor() {
                               if (file) {
                                 clearErrors("root");
                                 setValue("proof", file, { shouldValidate: true });
-                                setPreviewImage(URL.createObjectURL(file));
+                                setPreviewImage(
+                                  file.type.startsWith("image/")
+                                    ? URL.createObjectURL(file)
+                                    : null
+                                );
                               }
                             }}
                             className={
