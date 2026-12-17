@@ -4,12 +4,27 @@ interface CustomerTopNavProps {
   title: string;
   backTo: string;
   backLabel: string;
+  overlay?: boolean;
 }
 
-function CustomerTopNav({ title, backTo, backLabel }: CustomerTopNavProps) {
+function CustomerTopNav({
+  title,
+  backTo,
+  backLabel,
+  overlay = false,
+}: CustomerTopNavProps) {
   return (
-    <header id="Top-Nav" className="flex relative w-full h-[128px]">
-      <div className="fixed z-30 top-0 w-full max-w-[640px] bg-brand-navy p-5 pt-8">
+    <header
+      id="Top-Nav"
+      className={overlay ? "flex relative w-full" : "flex relative w-full h-[128px]"}
+    >
+      <div
+        className={
+          overlay
+            ? "fixed z-30 top-0 w-full max-w-[640px] px-5 pt-8"
+            : "fixed z-30 top-0 w-full max-w-[640px] bg-brand-navy p-5 pt-8"
+        }
+      >
         <div className="brand-card-navy flex items-center justify-between h-[76px] p-4 gap-5">
           <Link
             to={backTo}
