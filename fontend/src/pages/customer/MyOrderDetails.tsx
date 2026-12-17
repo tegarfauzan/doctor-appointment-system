@@ -321,7 +321,10 @@ function MyOrderDetails() {
                             {statusBadge.label}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between gap-3">
+                        <div
+                          className="flex items-center justify-between gap-3"
+                          style={{ flexWrap: "wrap" }}
+                        >
                           <p className="flex items-center gap-[6px] font-medium text-brand-muted leading-none shrink-0">
                             <img
                               src="/assets/images/icons/note-text-grey.svg"
@@ -331,7 +334,7 @@ function MyOrderDetails() {
                             Booking Code
                           </p>
                           <div className="flex items-center gap-2">
-                            <p className="font-bold leading-none text-brand-white text-right">
+                            <p className="font-bold leading-none text-brand-white text-right text-nowrap">
                               {data.booking_code ?? data.id}
                             </p>
                             {data.booking_code && (
