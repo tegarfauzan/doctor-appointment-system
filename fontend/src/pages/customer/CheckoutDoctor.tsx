@@ -560,7 +560,11 @@ function CheckoutDoctor() {
                             </p>
                           </div>
                         ))}
-                        <div className="brand-focus-within-gold relative flex w-full h-[218px] rounded-[20px] shrink-0 overflow-hidden bg-brand-navy-surface">
+                        <div
+                          className={`${
+                            previewImage ? "" : "brand-focus-within-gold "
+                          }relative flex w-full h-[218px] rounded-[20px] shrink-0 overflow-hidden bg-brand-navy-surface`}
+                        >
                           {!previewImage && (
                             <div
                               id="Add-Photo"
