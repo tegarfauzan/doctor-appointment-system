@@ -32,6 +32,20 @@ const BANK_DETAILS = [
   },
 ];
 
+function renderDetailRow(item: { label: string; value: string; icon: string }) {
+  return (
+    <div key={item.label} className="flex items-center justify-between gap-3">
+      <p className="flex items-center gap-[6px] font-medium text-brand-muted leading-none shrink-0">
+        <img src={item.icon} className="size-5 brand-icon-on-dark" alt="" />
+        {item.label}
+      </p>
+      <p className="font-bold leading-none text-brand-white text-right">
+        {item.value}
+      </p>
+    </div>
+  );
+}
+
 const checkoutSchema = z.object({
   patient_name: z
     .string()
@@ -501,24 +515,7 @@ function CheckoutDoctor() {
                               icon: "/assets/images/icons/receipt-2-grey.svg",
                               value: `Rp ${order.tax_total.toLocaleString("id-ID")}`,
                             },
-                          ].map((item) => (
-                            <div
-                              key={item.label}
-                              className="flex items-center justify-between gap-3"
-                            >
-                              <p className="flex items-center gap-[6px] font-medium text-brand-muted leading-none shrink-0">
-                                <img
-                                  src={item.icon}
-                                  className="size-5 brand-icon-on-dark"
-                                  alt=""
-                                />
-                                {item.label}
-                              </p>
-                              <p className="font-bold leading-none text-brand-white text-right">
-                                {item.value}
-                              </p>
-                            </div>
-                          ))}
+                          ].map(renderDetailRow)}
                           <hr className="border-brand-subtle" />
                           <div className="flex items-center justify-between gap-3">
                             <p className="flex items-center gap-[6px] font-medium text-brand-muted leading-none shrink-0">
@@ -542,24 +539,7 @@ function CheckoutDoctor() {
                         Proof of Payment
                       </h2>
                       <div className="brand-card-glass flex flex-col py-5 px-4 gap-4">
-                        {BANK_DETAILS.map((item) => (
-                          <div
-                            key={item.label}
-                            className="flex items-center justify-between gap-3"
-                          >
-                            <p className="flex items-center gap-[6px] font-medium text-brand-muted leading-none shrink-0">
-                              <img
-                                src={item.icon}
-                                className="size-5 brand-icon-on-dark"
-                                alt=""
-                              />
-                              {item.label}
-                            </p>
-                            <p className="font-bold leading-none text-brand-white text-right">
-                              {item.value}
-                            </p>
-                          </div>
-                        ))}
+                        {BANK_DETAILS.map(renderDetailRow)}
                         <div
                           className={`${
                             previewImage ? "" : "brand-focus-within-gold "
