@@ -10,7 +10,7 @@ function SpecialistCard({ specialist, lazy = false }: SpecialistCardProps) {
   return (
     <Link
       to={`/customer/discover/${specialist.id}/hospitals`}
-      className="card brand-focus-gold rounded-2xl"
+      className="brand-focus-gold rounded-2xl"
     >
       <div className="brand-card-glass flex flex-col py-5 px-4 gap-6">
         <div className="flex size-[52px] rounded-xl bg-white/10 border border-white/10 overflow-hidden shrink-0 p-[5px]">
