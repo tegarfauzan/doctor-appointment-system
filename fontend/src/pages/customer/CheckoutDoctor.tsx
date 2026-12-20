@@ -13,38 +13,9 @@ import { useEffect, useRef, useState } from "react";
 import CustomerTopNav from "../../components/CustomerTopNav";
 import RatingBadge from "../../components/RatingBadge";
 import DoctorMetaStats from "../../components/DoctorMetaStats";
-
-const BANK_DETAILS = [
-  {
-    label: "Bank Name",
-    value: "BWA BANK",
-    icon: "/assets/images/icons/calendar-2-grey.svg",
-  },
-  {
-    label: "Bank Account",
-    value: "Bimore Care",
-    icon: "/assets/images/icons/clock-grey.svg",
-  },
-  {
-    label: "Bank Number",
-    value: "555 300 2003",
-    icon: "/assets/images/icons/ticket-expired-grey.svg",
-  },
-];
-
-function renderDetailRow(item: { label: string; value: string; icon: string }) {
-  return (
-    <div key={item.label} className="flex items-center justify-between gap-3">
-      <p className="flex items-center gap-[6px] font-medium text-brand-muted leading-none shrink-0">
-        <img src={item.icon} className="size-5 brand-icon-on-dark" alt="" />
-        {item.label}
-      </p>
-      <p className="font-bold leading-none text-brand-white text-right">
-        {item.value}
-      </p>
-    </div>
-  );
-}
+import BookingDetailRow from "../../components/BookingDetailRow";
+import BookingSteps from "../../components/BookingSteps";
+import { BANK_DETAILS, isExpiredPendingOrder } from "../../utils/booking";
 
 const checkoutSchema = z.object({
   patient_name: z
@@ -90,6 +61,8 @@ function CheckoutDoctor() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [copiedBank, setCopiedBank] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
 
   const {
     register,
@@ -116,6 +89,31 @@ function CheckoutDoctor() {
     };
   }, [previewImage]);
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyBankNumber = (value: string) => {
+    if (!navigator.clipboard?.writeText) return;
+    navigator.clipboard
+      .writeText(value)
+      .then(() => {
+        setCopiedBank(true);
+        if (copyTimerRef.current !== null) {
+          window.clearTimeout(copyTimerRef.current);
+        }
+        copyTimerRef.current = window.setTimeout(() => {
+          setCopiedBank(false);
+          copyTimerRef.current = null;
+        }, 1500);
+      })
+      .catch(() => {});
+  };
+
   const expiresAtMs = order?.expires_at
     ? new Date(order.expires_at).getTime()
     : null;
@@ -123,7 +121,7 @@ function CheckoutDoctor() {
     order?.status === "Pending" && expiresAtMs !== null
       ? Math.max(0, Math.ceil((expiresAtMs - nowMs) / 1000))
       : 0;
-  const isExpired = order?.status === "Pending" && remainingSeconds <= 0;
+  const isExpired = order ? isExpiredPendingOrder(order, nowMs) : false;
 
   useEffect(() => {
     if (order?.status !== "Pending" || !expiresAtMs || Date.now() >= expiresAtMs) {
@@ -198,7 +196,7 @@ function CheckoutDoctor() {
           } else if (!fieldErrors) {
             setError("root", {
               type: "server",
-              message: "Gagal mengirim bukti pembayaran. Silakan coba lagi.",
+              message: "Failed to submit payment proof. Please try again.",
             });
           }
         },
@@ -253,6 +251,9 @@ function CheckoutDoctor() {
             </div>
           ) : (
             <>
+              <div className="px-5 mb-5">
+                <BookingSteps currentStep={2} />
+              </div>
               <div className="brand-card-glass flex flex-col p-4 gap-4 mx-5">
                 <div className="flex items-center gap-[10px]">
                   <div className="flex size-16 rounded-full bg-brand-navy-surface border border-white/10 overflow-hidden shrink-0">
@@ -285,11 +286,11 @@ function CheckoutDoctor() {
 
               {order.status === "Pending" && !isExpired && (
                 <div className="brand-badge-gold rounded-2xl border border-brand-gold p-4 mx-5 mt-5 text-sm font-semibold">
-                  Jadwal dikunci untuk Anda (Kode:{" "}
+                  Slot locked for you (Code:{" "}
                   <span className="font-bold text-brand-white">
                     {order.booking_code}
                   </span>
-                  ). Selesaikan transfer dan unggah bukti dalam{" "}
+                  ). Complete your bank transfer and upload proof within{" "}
                   <span className="font-bold text-brand-white">
                     {minutes}:{seconds}
                   </span>
@@ -303,25 +304,25 @@ function CheckoutDoctor() {
                   className="brand-badge-danger rounded-2xl border border-brand-subtle p-4 mx-5 mt-5 flex flex-col gap-2 text-sm font-semibold"
                 >
                   <p>
-                    Waktu reservasi 15 menit telah habis dan jadwal dilepas kembali.
+                    Your 15-minute reservation has expired and the slot has been released.
                   </p>
                   <Link
                     to={`/customer/doctor/details/${doctor.id}`}
                     className="brand-focus-gold rounded-[4px] font-bold text-brand-gold w-fit"
                   >
-                    Pilih Jadwal Ulang
+                    Choose Another Schedule
                   </Link>
                 </div>
               )}
 
               {order.status !== "Pending" && (
                 <div className="brand-badge-periwinkle rounded-2xl border border-brand-subtle p-4 mx-5 mt-5 flex flex-col gap-2 text-sm font-semibold">
-                  <p>Transaksi ini sudah berstatus {order.status}.</p>
+                  <p>This booking is already {order.status}.</p>
                   <Link
                     to={`/booking/${order.booking_code}`}
                     className="brand-focus-gold rounded-[4px] font-bold text-brand-gold w-fit"
                   >
-                    Lihat Detail Pesanan
+                    View Order Details
                   </Link>
                 </div>
               )}
@@ -351,7 +352,7 @@ function CheckoutDoctor() {
                             id="patient_name"
                             type="text"
                             autoComplete="name"
-                            placeholder="Masukkan nama lengkap pasien"
+                            placeholder="Enter patient's full name"
                             disabled={isFormDisabled}
                             aria-invalid={Boolean(errors.patient_name)}
                             {...register("patient_name")}
@@ -515,7 +516,15 @@ function CheckoutDoctor() {
                               icon: "/assets/images/icons/receipt-2-grey.svg",
                               value: `Rp ${order.tax_total.toLocaleString("id-ID")}`,
                             },
-                          ].map(renderDetailRow)}
+                          ].map((item) => (
+                            <BookingDetailRow
+                              key={item.label}
+                              label={item.label}
+                              value={item.value}
+                              icon={item.icon}
+                              valueClassName="font-bold leading-none text-brand-white text-right"
+                            />
+                          ))}
                           <hr className="border-brand-subtle" />
                           <div className="flex items-center justify-between gap-3">
                             <p className="flex items-center gap-[6px] font-medium text-brand-muted leading-none shrink-0">
@@ -539,7 +548,30 @@ function CheckoutDoctor() {
                         Proof of Payment
                       </h2>
                       <div className="brand-card-glass flex flex-col py-5 px-4 gap-4">
-                        {BANK_DETAILS.map(renderDetailRow)}
+                        {BANK_DETAILS.map((item) => (
+                          <BookingDetailRow
+                            key={item.label}
+                            label={item.label}
+                            value={item.value}
+                            icon={item.icon}
+                            wrap={Boolean(item.copyValue)}
+                            valueClassName="font-bold leading-none text-brand-white text-right text-nowrap"
+                            action={
+                              item.copyValue ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleCopyBankNumber(item.copyValue!)
+                                  }
+                                  aria-label={`Copy bank number ${item.value}`}
+                                  className="brand-focus-gold rounded-full border border-brand-control bg-brand-navy-surface px-3 py-1 text-xs font-bold text-brand-gold transition-300 shrink-0 cursor-pointer"
+                                >
+                                  {copiedBank ? "Copied" : "Copy"}
+                                </button>
+                              ) : undefined
+                            }
+                          />
+                        ))}
                         <div
                           className={`${
                             previewImage ? "" : "brand-focus-within-gold "
@@ -632,7 +664,7 @@ function CheckoutDoctor() {
                           to={`/customer/doctor/details/${doctor.id}`}
                           className="brand-focus-gold rounded-[4px] font-bold text-brand-gold w-fit"
                         >
-                          Pilih Jadwal Ulang
+                          Choose Another Schedule
                         </Link>
                       </div>
                     )}

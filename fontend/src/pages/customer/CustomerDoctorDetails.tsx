@@ -12,6 +12,7 @@ import { ApiErrorResponse } from "../../types/types";
 import CustomerTopNav from "../../components/CustomerTopNav";
 import RatingBadge from "../../components/RatingBadge";
 import DoctorMetaStats from "../../components/DoctorMetaStats";
+import BookingSteps from "../../components/BookingSteps";
 
 const WHY_CHOOSE_ITEMS = [
   {
@@ -91,8 +92,15 @@ function CustomerDoctorDetail() {
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
 
+  const firstAvailableDate = availability
+    ? Object.keys(availability).find(
+        (date) => (availability[date]?.length ?? 0) > 0
+      ) ?? null
+    : null;
   const activeDate =
-    selectedDate && availability?.[selectedDate]?.length ? selectedDate : null;
+    selectedDate && availability?.[selectedDate]?.length
+      ? selectedDate
+      : firstAvailableDate;
   const activeTime =
     activeDate &&
     selectedTime &&
@@ -122,7 +130,7 @@ function CustomerDoctorDetail() {
             fieldErrors?.time_at?.[0] ||
               fieldErrors?.started_at?.[0] ||
               message ||
-              "Gagal mengunci jadwal. Silakan coba lagi."
+              "Failed to lock schedule. Please try again."
           );
           queryClient.invalidateQueries({
             queryKey: ["doctor-availability", doctor.id],
@@ -143,6 +151,7 @@ function CustomerDoctorDetail() {
           backTo={backTo}
           backLabel={backLabel}
           overlay={hasDoctor}
+          useHistoryBack
         />
         <main className="flex flex-col flex-1">
           {isLoading ? (
@@ -198,6 +207,7 @@ function CustomerDoctorDetail() {
                 </div>
               </div>
               <div className="flex flex-col w-full py-6 px-5 gap-6">
+                <BookingSteps currentStep={1} />
                 <div id="Choose-Date" className="flex flex-col gap-6">
                   {isLoadingAvailability ? (
                     <p className="text-sm font-medium text-brand-muted">
@@ -367,6 +377,38 @@ function CustomerDoctorDetail() {
                     </>
                   )}
                 </div>
+                <Link
+                  to={`/customer/hospital/details/${doctor.hospital.id}/${doctor.specialist.id}`}
+                  className="brand-focus-gold rounded-[20px]"
+                >
+                  <div className="brand-card-glass flex items-center p-4 gap-3">
+                    <div className="flex size-16 rounded-2xl bg-brand-navy-surface border border-white/10 overflow-hidden shrink-0">
+                      <img
+                        src={doctor.hospital.photo}
+                        className="size-full object-cover"
+                        alt={doctor.hospital.name}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-[6px] min-w-0 flex-1 overflow-hidden">
+                      <p className="font-bold text-brand-white truncate">
+                        {doctor.hospital.name}
+                      </p>
+                      <div className="flex items-center gap-1 text-nowrap min-w-0">
+                        <img
+                          src="/assets/images/icons/location-grey.svg"
+                          className="flex size-5 shrink-0 brand-icon-on-dark"
+                          alt=""
+                        />
+                        <p className="font-semibold text-sm text-brand-muted truncate">
+                          {doctor.hospital.city} ({doctor.hospital.post_code})
+                        </p>
+                      </div>
+                    </div>
+                    <span className="font-bold text-xs text-brand-gold text-nowrap shrink-0">
+                      View Hospital
+                    </span>
+                  </div>
+                </Link>
                 <div className="brand-card-glass flex flex-col p-5 gap-2">
                   <h2 className="font-bold text-lg leading-none text-brand-white">
                     About Doctor
