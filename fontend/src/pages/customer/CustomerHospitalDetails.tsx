@@ -1,6 +1,6 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useFetchHospital } from "../../hooks/useHospitals";
-import { useDoctorsByHospitalSpecialist } from "../../hooks/useDoctors";
 import CustomerTopNav from "../../components/CustomerTopNav";
 import RatingBadge from "../../components/RatingBadge";
 import DoctorMetaStats from "../../components/DoctorMetaStats";
@@ -8,7 +8,7 @@ import DoctorMetaStats from "../../components/DoctorMetaStats";
 function CustomerHospitalDetails() {
   const { hospitalId, specialistId } = useParams<{
     hospitalId: string;
-    specialistId: string;
+    specialistId?: string;
   }>();
 
   const rawHospitalId = Number(hospitalId);
@@ -24,7 +24,7 @@ function CustomerHospitalDetails() {
       ? `/customer/discover/${parsedSpecialistId}/hospitals`
       : "/";
   const backLabel =
-    parsedSpecialistId > 0 ? "Back to Hospitals" : "Back to Discover";
+    parsedSpecialistId > 0 ? "Back to Specialist" : "Back to Discover";
 
   const {
     data: hospital,
@@ -32,11 +32,25 @@ function CustomerHospitalDetails() {
     isError,
   } = useFetchHospital(parsedHospitalId);
 
-  const {
-    data: doctors,
-    isLoading: isLoadingDoctors,
-    isError: isErrorDoctors,
-  } = useDoctorsByHospitalSpecialist(parsedHospitalId, parsedSpecialistId);
+  const selectionKey = `${parsedHospitalId}:${parsedSpecialistId}`;
+  const [userSelection, setUserSelection] = useState<{
+    key: string;
+    specialistId: number | null;
+  } | null>(null);
+
+  const hospitalDoctors = hospital?.doctors ?? [];
+  const hospitalSpecialists = hospital?.specialists ?? [];
+  const activeSpecialistId =
+    userSelection?.key === selectionKey
+      ? userSelection.specialistId
+      : parsedSpecialistId > 0
+        ? parsedSpecialistId
+        : null;
+  const filteredDoctors = activeSpecialistId
+    ? hospitalDoctors.filter(
+        (doctor) => doctor.specialist_id === activeSpecialistId
+      )
+    : hospitalDoctors;
 
   const hasHospital = !isLoading && !isError && Boolean(hospital);
   const phoneDigits = hospital?.phone?.replace(/\D/g, "") ?? "";
@@ -55,13 +69,14 @@ function CustomerHospitalDetails() {
           backTo={backTo}
           backLabel={backLabel}
           overlay={hasHospital}
+          useHistoryBack
         />
         <main className="flex flex-col flex-1">
           {isLoading ? (
             <p className="py-6 px-5 text-center font-medium text-brand-muted">
               Loading hospital details...
             </p>
-          ) : isError || !hospital ? (
+          ) : !parsedHospitalId || isError || !hospital ? (
             <div className="flex flex-col items-center justify-center flex-1 p-5 gap-4 text-center">
               <p role="alert" className="font-semibold text-brand-danger">
                 Hospital not found or failed to load.
@@ -132,24 +147,65 @@ function CustomerHospitalDetails() {
                       alt=""
                     />
                     <p className="font-semibold text-brand-muted leading-none">
-                      {doctors?.length ?? 0} Doctors
+                      {filteredDoctors.length} Doctors
                     </p>
                   </div>
                 </div>
-                {isLoadingDoctors ? (
-                  <p className="py-4 text-center font-medium text-brand-muted">
-                    Loading doctors...
-                  </p>
-                ) : isErrorDoctors ? (
-                  <p
-                    role="alert"
-                    className="py-4 text-center font-medium text-brand-danger"
+
+                {hospitalSpecialists.length > 0 && (
+                  <div
+                    className="flex items-center gap-2"
+                    style={{ flexWrap: "wrap" }}
                   >
-                    Failed to load doctors.
-                  </p>
-                ) : doctors && doctors.length > 0 ? (
+                    <button
+                      type="button"
+                      aria-pressed={activeSpecialistId === null}
+                      onClick={() =>
+                        setUserSelection({
+                          key: selectionKey,
+                          specialistId: null,
+                        })
+                      }
+                      className={`brand-focus-gold rounded-full border py-2 px-3 text-xs font-bold leading-none text-nowrap cursor-pointer transition-300 ${
+                        activeSpecialistId === null
+                          ? "border-brand-gold bg-brand-gold-soft text-brand-gold"
+                          : "border-brand-control bg-brand-navy-surface text-brand-white"
+                      }`}
+                    >
+                      All Specialists ({hospitalDoctors.length})
+                    </button>
+                    {hospitalSpecialists.map((spec) => {
+                      const count = hospitalDoctors.filter(
+                        (doctor) => doctor.specialist_id === spec.id
+                      ).length;
+                      const isSelected = activeSpecialistId === spec.id;
+                      return (
+                        <button
+                          key={spec.id}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() =>
+                            setUserSelection({
+                              key: selectionKey,
+                              specialistId: spec.id,
+                            })
+                          }
+                          className={`brand-focus-gold rounded-full border py-2 px-3 text-xs font-bold leading-none text-nowrap cursor-pointer transition-300 ${
+                            isSelected
+                              ? "border-brand-gold bg-brand-gold-soft text-brand-gold"
+                              : "border-brand-control bg-brand-navy-surface text-brand-white"
+                          }`}
+                        >
+                          {spec.name} ({count})
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {filteredDoctors.length > 0 ? (
                   <div className="flex flex-col gap-4">
-                    {doctors.map((doctor, index) => (
+                    {filteredDoctors.map((doctor, index) => (
                       <Link
                         to={`/customer/doctor/details/${doctor.id}`}
                         key={doctor.id}
@@ -161,7 +217,7 @@ function CustomerHospitalDetails() {
                               <img
                                 src={doctor.photo}
                                 className="size-full object-cover"
-                                alt=""
+                                alt={doctor.name}
                                 loading={index >= 2 ? "lazy" : undefined}
                               />
                             </div>
@@ -176,7 +232,7 @@ function CustomerHospitalDetails() {
                                   alt=""
                                 />
                                 <p className="font-semibold text-brand-muted truncate">
-                                  {doctor.specialist.name}
+                                  {doctor.specialist?.name ?? "Specialist"}
                                 </p>
                               </div>
                             </div>
@@ -192,10 +248,26 @@ function CustomerHospitalDetails() {
                     ))}
                   </div>
                 ) : (
-                  <div className="brand-card-glass flex flex-col items-center justify-center p-5 text-center">
+                  <div className="brand-card-glass flex flex-col items-center justify-center p-5 gap-4 text-center">
                     <p className="font-semibold text-brand-muted">
-                      No doctors available for this specialist.
+                      {activeSpecialistId !== null && hospitalDoctors.length > 0
+                        ? "No doctors available for this specialist."
+                        : "No doctors available at this hospital yet."}
                     </p>
+                    {activeSpecialistId !== null && hospitalDoctors.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setUserSelection({
+                            key: selectionKey,
+                            specialistId: null,
+                          })
+                        }
+                        className="brand-btn brand-btn-outline text-sm"
+                      >
+                        Show All Specialists
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

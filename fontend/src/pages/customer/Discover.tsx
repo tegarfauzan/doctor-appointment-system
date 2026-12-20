@@ -1,49 +1,27 @@
 import { useState } from "react";
 import { useFetchSpecialists } from "../../hooks/useSpecialists";
 import { useFetchDoctors } from "../../hooks/useDoctors";
-import { Link } from "react-router-dom"; 
+import { useFetchHospitals } from "../../hooks/useHospitals";
+import { useMyOrders } from "../../hooks/useBookings";
+import { isExpiredPendingOrder } from "../../utils/booking";
+import { Link } from "react-router-dom";
 import { SwiperSlide, Swiper } from "swiper/react";
 import SpecialistCard from "../../components/SpecialistCard";
 import CustomerMenuBar from "../../components/CustomerMenuBar";
 import RatingBadge from "../../components/RatingBadge";
 
-const FEATURED_PRODUCTS = [
-  {
-    id: 1,
-    name: "Tolak Angin Flu 1 Box",
-    pharmacy: "Bimore Pharmacy",
-    image: "/assets/images/thumbnails/product-1.png",
-  },
-  {
-    id: 2,
-    name: "Tolak Angin Batuk 1 Box",
-    pharmacy: "Bimore Pharmacy",
-    image: "/assets/images/thumbnails/product-2.png",
-  },
-  {
-    id: 3,
-    name: "Tolak Angin Flu 1 Box",
-    pharmacy: "Bimore Pharmacy",
-    image: "/assets/images/thumbnails/product-1.png",
-  },
-  {
-    id: 4,
-    name: "Tolak Angin Batuk 1 Box",
-    pharmacy: "Bimore Pharmacy",
-    image: "/assets/images/thumbnails/product-2.png",
-  },
-];
-
 function DiscoverPage() {
   const [searchQuery, setSearchQuery] = useState("");
 
-  const {
-    data: specialists, 
-  } = useFetchSpecialists();
+  const { data: specialists, isLoading: isLoadingSpecialists } =
+    useFetchSpecialists();
+  const { data: doctors, isLoading: isLoadingDoctors } = useFetchDoctors();
+  const { data: hospitals, isLoading: isLoadingHospitals } = useFetchHospitals();
+  const { data: orders } = useMyOrders();
 
-  const {
-    data: doctors, 
-  } = useFetchDoctors();
+  const activePendingOrder = orders?.find(
+    (order) => order.status === "Pending" && !isExpiredPendingOrder(order)
+  );
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredSpecialists = specialists?.filter(
@@ -59,6 +37,21 @@ function DiscoverPage() {
       doctor.hospital.name.toLowerCase().includes(normalizedQuery) ||
       doctor.hospital.city.toLowerCase().includes(normalizedQuery)
   );
+  const filteredHospitals = hospitals?.filter(
+    (hospital) =>
+      !normalizedQuery ||
+      hospital.name.toLowerCase().includes(normalizedQuery) ||
+      hospital.city.toLowerCase().includes(normalizedQuery)
+  );
+
+  const isCatalogLoading =
+    isLoadingSpecialists || isLoadingDoctors || isLoadingHospitals;
+  const hasAnySearchMatch =
+    Boolean(filteredSpecialists?.length) ||
+    Boolean(filteredDoctors?.length) ||
+    Boolean(filteredHospitals?.length);
+  const showEmptySearchState =
+    Boolean(normalizedQuery) && !isCatalogLoading && !hasAnySearchMatch;
 
   return (
     <div id="Mobile-Body" className="min-w-0 flex flex-col flex-1 bg-brand-navy-deep">
@@ -68,22 +61,24 @@ function DiscoverPage() {
       >
         <div
           id="Top-Nav"
-          className="flex items-center justify-between h-[112px] w-full p-5 pt-8 bg-brand-navy"
+          className="flex items-center gap-3 h-[112px] w-full p-5 pt-8 bg-brand-navy"
         >
           <img
             src="/assets/images/logos/logo-new.svg"
-            width={50}
-            height={50}
-            style={{ width: 85, height: 85 }}
+            width={85}
+            height={85}
+            style={{ width: 64, height: 64 }}
             className="rounded-full shrink-0"
-            alt="logo"
+            alt="Bimore Care logo"
           />
-          <Link
-            to="/customer/my-orders"
-            className="brand-focus-gold rounded-full border border-brand-control bg-brand-navy-surface py-3 px-4 font-semibold text-sm leading-none text-brand-white shrink-0 transition-300"
-          >
-            My Orders
-          </Link>
+          <div className="flex flex-col gap-1 min-w-0">
+            <p className="font-bold text-xl leading-none text-brand-white truncate">
+              Bimore Care
+            </p>
+            <p className="font-semibold text-sm leading-none text-brand-muted truncate">
+              Doctor Appointment
+            </p>
+          </div>
         </div>
         <main className="flex flex-col flex-1">
           <div className="flex px-5 mt-3">
@@ -122,217 +117,273 @@ function DiscoverPage() {
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="text-xs font-bold text-brand-muted shrink-0"
+                  className="brand-focus-gold rounded-[4px] text-xs font-bold text-brand-muted shrink-0 cursor-pointer"
                 >
                   Clear
                 </button>
               )}
             </div>
           </div>
-          <div className="flex py-6 px-5">
-            <div className="brand-card-glass brand-gradient-navy flex flex-col w-full p-6 gap-4">
-              <span className="brand-badge brand-badge-gold w-fit">
-                Trusted Medical Care
-              </span>
-              <div className="flex flex-col gap-2">
-                <h1 className="font-bold text-2xl leading-tight text-brand-white">
-                  Book Specialist Doctors in Minutes
-                </h1>
-                <p className="text-sm font-medium text-brand-muted leading-[1.6em]">
-                  Choose a specialist, reserve your slot for 15 minutes, and track your visit easily.
+
+          {activePendingOrder?.booking_code && (
+            <div
+              className="brand-badge-gold rounded-2xl border border-brand-gold p-4 mx-5 mt-3 flex items-center justify-between gap-3"
+              style={{ flexWrap: "wrap" }}
+            >
+              <div className="flex flex-col gap-1 min-w-0">
+                <p className="text-xs font-bold leading-none text-brand-gold">
+                  Unpaid Reservation · {activePendingOrder.booking_code}
                 </p>
+                {activePendingOrder.doctor?.name && (
+                  <p className="text-sm font-semibold leading-tight text-brand-white truncate">
+                    {activePendingOrder.doctor.name}
+                  </p>
+                )}
               </div>
               <Link
-                to="/customer/discover/specialists"
-                className="brand-btn brand-btn-primary w-fit text-sm font-bold"
+                to={`/customer/checkout/${activePendingOrder.booking_code}`}
+                className="brand-btn brand-btn-primary text-xs font-bold text-nowrap"
               >
-                Explore Specialists
+                Resume Payment
               </Link>
             </div>
-          </div>
-          <div
-            id="Browse-Specialist"
-            className="flex flex-col w-full p-5 gap-4"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex flex-col gap-1">
-                <h2 className="font-bold text-lg text-brand-white">Browse Specialist</h2>
-                <p className="font-semibold text-sm text-brand-muted leading-none">
-                  Find Our Expert Doctors
-                </p>
-              </div>
-              <Link
-                to="/customer/discover/specialists"
-                className="brand-focus-gold rounded-full border border-brand-control bg-brand-navy-surface py-3 px-4 font-bold text-xs leading-none text-brand-white"
-              >
-                VIEW ALL
-              </Link>
-            </div>
-            {filteredSpecialists && filteredSpecialists.length > 0 ? (
-              <div className="grid grid-cols-2 gap-4">
-                {filteredSpecialists.map((specialist, index) => (
-                  <SpecialistCard
-                    key={specialist.id}
-                    specialist={specialist}
-                    lazy={index >= 4}
-                  />
-                ))}
-              </div>
-            ) : normalizedQuery ? (
-              <p className="text-sm font-medium text-brand-muted">
-                No specialists found.
-              </p>
-            ) : null}
-          </div>
-          <div
-            id="Our-Doctor"
-            className="flex flex-col w-full py-5 gap-4 mt-3"
-          >
-            <div className="flex items-center justify-between px-5">
-              <div className="flex flex-col gap-1">
-                <h2 className="font-bold text-lg text-brand-white">Our Great Doctors</h2>
-                <p className="font-semibold text-sm text-brand-muted leading-none">
-                  Make Appointment
-                </p>
-              </div>
-              <a
-                href="#"
-                className="brand-focus-gold rounded-full border border-brand-control bg-brand-navy-surface py-3 px-4 font-bold text-xs leading-none text-brand-white"
-              >
-                VIEW ALL
-              </a>
-            </div>
-            {filteredDoctors && filteredDoctors.length > 0 ? (
-              <div className="swiper w-full">
-                <Swiper
-                  className="swiper-wrapper w-full"
-                  direction="horizontal"
-                  spaceBetween={20}
-                  slidesPerView="auto"
-                  slidesOffsetAfter={20}
-                  slidesOffsetBefore={20}
+          )}
+
+          {!normalizedQuery && (
+            <div className="flex py-6 px-5">
+              <div className="brand-card-glass brand-gradient-navy flex flex-col w-full p-6 gap-4">
+                <span className="brand-badge brand-badge-gold w-fit">
+                  Trusted Medical Care
+                </span>
+                <div className="flex flex-col gap-2">
+                  <h1 className="font-bold text-2xl leading-tight text-brand-white">
+                    Book Specialist Doctors in Minutes
+                  </h1>
+                  <p className="text-sm font-medium text-brand-muted leading-[1.6em]">
+                    Choose a specialist or hospital, reserve your slot for 15 minutes, and track your visit easily.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .getElementById("Browse-Specialist")
+                      ?.scrollIntoView({ behavior: "smooth" })
+                  }
+                  className="brand-btn brand-btn-primary w-fit text-sm font-bold"
                 >
-                  {filteredDoctors.map((doctor) => (
-                    <SwiperSlide key={doctor.id} className="swiper-slide !w-fit">
-                      <Link
-                        to={`/customer/doctor/details/${doctor.id}`}
-                        className="card flex brand-focus-gold rounded-2xl"
-                      >
-                        <div className="brand-card-glass flex flex-col overflow-hidden w-[300px] shrink-0">
-                          <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
-                            <img
-                              src={doctor.photo}
-                              className="size-full object-cover"
-                              alt="photo"
-                              loading="lazy"
-                            />
-                            <img
-                              src="/assets/images/icons/available.svg"
-                              className="w-[100px] absolute top-4 left-4"
-                              alt="status"
-                            />
-                          </div>
-                          <div className="flex items-center justify-between py-3 px-4 bg-white/10 border-t border-white/10">
-                            <p className="font-bold leading-none text-brand-white overflow-hidden truncate">
-                              {doctor.hospital.name}
-                            </p>
-                            <img
-                              src="/assets/images/icons/hospital-white-fill.svg"
-                              className="flex size-5 shrink-0"
-                              alt="icon"
-                            />
-                          </div>
-                          <div className="flex items-center justify-between py-5 px-4">
-                            <div className="flex flex-col gap-[6px]">
-                              <p className="font-semibold text-lg text-brand-white w-[190px] overflow-hidden truncate">
-                                {doctor.name}
-                              </p>
-                              <div className="flex items-center gap-1 text-nowrap">
-                                <img
-                                  src="/assets/images/icons/stetoscop-grey.svg"
-                                  className="flex size-5 shrink-0 brand-icon-on-dark"
-                                  alt="icon"
-                                />
-                                <p className="font-semibold text-brand-muted leading-none">
-                                  {doctor.specialist.name}
-                                </p>
-                              </div>
-                            </div>
-                            <RatingBadge />
-                          </div>
-                        </div>
-                      </Link>
-                    </SwiperSlide>
-                  ))}
-                </Swiper>
+                  Choose a Specialist
+                </button>
               </div>
-            ) : normalizedQuery ? (
-              <p className="px-5 text-sm font-medium text-brand-muted">
-                No doctors found.
+            </div>
+          )}
+
+          {showEmptySearchState ? (
+            <div className="brand-card-glass flex flex-col items-center text-center mx-5 mt-5 p-5 gap-4">
+              <p className="text-sm font-semibold text-brand-muted">
+                No matching specialists, doctors, or hospitals found.
               </p>
-            ) : null}
-          </div>
-          <div
-            id="Meds-Vits"
-            className="flex flex-col w-full py-5 gap-4 mt-3 mb-5"
-          >
-            <div className="flex items-center justify-between px-5">
-              <div className="flex flex-col gap-1">
-                <h2 className="font-bold text-lg text-brand-white">Medicine &amp; Vitamins</h2>
-                <p className="font-semibold text-sm text-brand-muted leading-none">
-                  Stay Healty Everyday
-                </p>
-              </div>
-              <a
-                href="#"
-                className="brand-focus-gold rounded-full border border-brand-control bg-brand-navy-surface py-3 px-4 font-bold text-xs leading-none text-brand-white"
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="brand-btn brand-btn-primary text-sm"
               >
-                VIEW ALL
-              </a>
+                Clear Search
+              </button>
             </div>
-            <div className="swiper w-full">
-              <Swiper
-                className="swiper-wrapper w-full"
-                direction="horizontal"
-                spaceBetween={20}
-                slidesPerView="auto"
-                slidesOffsetAfter={20}
-                slidesOffsetBefore={20}
-              >
-                {FEATURED_PRODUCTS.map((product) => (
-                  <SwiperSlide key={product.id} className="swiper-slide !w-fit">
-                    <a href="#" className="card flex brand-focus-gold rounded-2xl">
-                      <div className="brand-card-glass flex flex-col overflow-hidden w-[220px] shrink-0">
-                        <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
-                          <img
-                            src={product.image}
-                            className="size-full object-cover"
-                            alt="photo"
-                            loading="lazy"
-                          />
-                        </div>
-                        <div className="flex flex-col gap-2 py-5 px-4">
-                          <p className="font-semibold text-brand-white w-[188px] overflow-hidden truncate">
-                            {product.name}
-                          </p>
-                          <div className="flex items-center gap-1 text-nowrap">
-                            <img
-                              src="/assets/images/icons/shop-grey.svg"
-                              className="flex size-5 shrink-0 brand-icon-on-dark"
-                              alt="icon"
-                            />
-                            <p className="font-semibold text-brand-muted leading-none">
-                              {product.pharmacy}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </a>
-                  </SwiperSlide>
-                ))}
-              </Swiper>
-            </div>
-          </div>
+          ) : (
+            <>
+              {(!normalizedQuery ||
+                Boolean(filteredSpecialists && filteredSpecialists.length > 0)) && (
+                <div
+                  id="Browse-Specialist"
+                  className="flex flex-col w-full p-5 gap-4"
+                >
+                  <div className="flex flex-col gap-1">
+                    <h2 className="font-bold text-lg text-brand-white">
+                      Browse Specialist
+                    </h2>
+                    <p className="font-semibold text-sm text-brand-muted leading-none">
+                      Find Our Expert Doctors
+                    </p>
+                  </div>
+                  {filteredSpecialists && filteredSpecialists.length > 0 && (
+                    <div className="grid grid-cols-2 gap-4">
+                      {filteredSpecialists.map((specialist, index) => (
+                        <SpecialistCard
+                          key={specialist.id}
+                          specialist={specialist}
+                          lazy={index >= 4}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {(!normalizedQuery ||
+                Boolean(filteredDoctors && filteredDoctors.length > 0)) && (
+                <div
+                  id="Our-Doctor"
+                  className="flex flex-col w-full py-5 gap-4 mt-3"
+                >
+                  <div className="flex flex-col gap-1 px-5">
+                    <h2 className="font-bold text-lg text-brand-white">
+                      Our Great Doctors
+                    </h2>
+                    <p className="font-semibold text-sm text-brand-muted leading-none">
+                      Make Appointment
+                    </p>
+                  </div>
+                  {filteredDoctors && filteredDoctors.length > 0 && (
+                    <div className="swiper w-full">
+                      <Swiper
+                        className="swiper-wrapper w-full"
+                        direction="horizontal"
+                        spaceBetween={20}
+                        slidesPerView="auto"
+                        slidesOffsetAfter={20}
+                        slidesOffsetBefore={20}
+                      >
+                        {filteredDoctors.map((doctor) => (
+                          <SwiperSlide
+                            key={doctor.id}
+                            className="swiper-slide !w-fit"
+                          >
+                            <Link
+                              to={`/customer/doctor/details/${doctor.id}`}
+                              className="flex brand-focus-gold rounded-2xl"
+                            >
+                              <div className="brand-card-glass flex flex-col overflow-hidden w-[300px] shrink-0">
+                                <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
+                                  <img
+                                    src={doctor.photo}
+                                    className="size-full object-cover"
+                                    alt={doctor.name}
+                                    loading="lazy"
+                                  />
+                                  <img
+                                    src="/assets/images/icons/available.svg"
+                                    className="w-[100px] absolute top-4 left-4"
+                                    alt="Available"
+                                  />
+                                </div>
+                                <div className="flex items-center justify-between py-3 px-4 bg-white/10 border-t border-white/10">
+                                  <p className="font-bold leading-none text-brand-white overflow-hidden truncate">
+                                    {doctor.hospital.name}
+                                  </p>
+                                  <img
+                                    src="/assets/images/icons/hospital-white-fill.svg"
+                                    className="flex size-5 shrink-0"
+                                    alt=""
+                                  />
+                                </div>
+                                <div className="flex items-center justify-between py-5 px-4">
+                                  <div className="flex flex-col gap-[6px]">
+                                    <p className="font-semibold text-lg text-brand-white w-[190px] overflow-hidden truncate">
+                                      {doctor.name}
+                                    </p>
+                                    <div className="flex items-center gap-1 text-nowrap">
+                                      <img
+                                        src="/assets/images/icons/stetoscop-grey.svg"
+                                        className="flex size-5 shrink-0 brand-icon-on-dark"
+                                        alt=""
+                                      />
+                                      <p className="font-semibold text-brand-muted leading-none">
+                                        {doctor.specialist.name}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <RatingBadge />
+                                </div>
+                              </div>
+                            </Link>
+                          </SwiperSlide>
+                        ))}
+                      </Swiper>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {(!normalizedQuery ||
+                Boolean(filteredHospitals && filteredHospitals.length > 0)) && (
+                <div
+                  id="Partner-Hospitals"
+                  className="flex flex-col w-full py-5 gap-4 mt-3 mb-5"
+                >
+                  <div className="flex flex-col gap-1 px-5">
+                    <h2 className="font-bold text-lg text-brand-white">
+                      Partner Hospitals
+                    </h2>
+                    <p className="font-semibold text-sm text-brand-muted leading-none">
+                      Browse by Location
+                    </p>
+                  </div>
+                  {filteredHospitals && filteredHospitals.length > 0 && (
+                    <div className="swiper w-full">
+                      <Swiper
+                        className="swiper-wrapper w-full"
+                        direction="horizontal"
+                        spaceBetween={20}
+                        slidesPerView="auto"
+                        slidesOffsetAfter={20}
+                        slidesOffsetBefore={20}
+                      >
+                        {filteredHospitals.map((hospital) => (
+                          <SwiperSlide
+                            key={hospital.id}
+                            className="swiper-slide !w-fit"
+                          >
+                            <Link
+                              to={`/customer/hospital/details/${hospital.id}`}
+                              className="flex brand-focus-gold rounded-2xl"
+                            >
+                              <div className="brand-card-glass flex flex-col overflow-hidden w-[220px] shrink-0">
+                                <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
+                                  <img
+                                    src={hospital.photo}
+                                    className="size-full object-cover"
+                                    alt={hospital.name}
+                                    loading="lazy"
+                                  />
+                                </div>
+                                <div className="flex flex-col gap-2 py-5 px-4">
+                                  <p className="font-semibold text-brand-white w-[188px] overflow-hidden truncate">
+                                    {hospital.name}
+                                  </p>
+                                  <div className="flex items-center gap-1 text-nowrap min-w-0">
+                                    <img
+                                      src="/assets/images/icons/location-grey.svg"
+                                      className="flex size-5 shrink-0 brand-icon-on-dark"
+                                      alt=""
+                                    />
+                                    <p className="font-semibold text-brand-muted truncate">
+                                      {hospital.city}
+                                    </p>
+                                  </div>
+                                  <div className="flex items-center gap-1 text-nowrap min-w-0">
+                                    <img
+                                      src="/assets/images/icons/profile-2user-grey.svg"
+                                      className="flex size-5 shrink-0 brand-icon-on-dark"
+                                      alt=""
+                                    />
+                                    <p className="font-semibold text-sm text-brand-muted leading-none truncate">
+                                      {hospital.doctors_count} Doctors
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            </Link>
+                          </SwiperSlide>
+                        ))}
+                      </Swiper>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          )}
         </main>
         <CustomerMenuBar active="home" />
       </div>

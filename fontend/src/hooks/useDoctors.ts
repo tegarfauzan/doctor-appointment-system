@@ -123,24 +123,3 @@ export const useDeleteDoctor = () => {
     },
   });
 };
-
-export const useDoctorsByHospitalSpecialist = (
-  hospitalId: number,
-  specialistId: number
-) => {
-  return useQuery<Doctor[], AxiosError>({
-    queryKey: ["doctors", { hospitalId, specialistId }],
-
-    queryFn: async () => {
-      const response = await apiClient.get("/doctors-filter", {
-        params: {
-          hospital_id: hospitalId,
-          specialist_id: specialistId,
-        },
-      });
-
-      return response.data.data;
-    },
-    enabled: !!hospitalId && !!specialistId,
-  });
-};

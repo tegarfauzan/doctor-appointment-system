@@ -27,7 +27,6 @@ import CustomerDoctorDetail from "./pages/customer/CustomerDoctorDetails";
 import CheckoutDoctor from "./pages/customer/CheckoutDoctor";
 import MyOrders from "./pages/customer/MyOrders";
 import MyOrderDetails from "./pages/customer/MyOrderDetails";
-import BrowseSpecialist from "./pages/customer/BrowseSpecialist";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -51,14 +50,14 @@ function App() {
             />
             <Route
               path="/customer/discover/specialists"
-              element={<BrowseSpecialist />}
+              element={<Navigate to="/" replace />}
             />
             <Route
               path="/customer/discover/:specialistId/hospitals"
               element={<BrowseHospital />}
             />
             <Route
-              path="/customer/hospital/details/:hospitalId/:specialistId"
+              path="/customer/hospital/details/:hospitalId/:specialistId?"
               element={<CustomerHospitalDetails />}
             />
             <Route
