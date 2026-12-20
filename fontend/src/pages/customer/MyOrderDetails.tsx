@@ -5,45 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { ImagePreviewModal } from "../../components/ImagePreviewModal";
 import CustomerTopNav from "../../components/CustomerTopNav";
 import RatingBadge from "../../components/RatingBadge";
-
-const STATUS_BADGE: Record<string, { label: string; className: string }> = {
-  Pending: { label: "Pending", className: "brand-badge-periwinkle" },
-  Approved: { label: "Approved", className: "brand-badge-success" },
-  Waiting: { label: "Waiting", className: "brand-badge-gold" },
-  Rejected: { label: "Rejected", className: "brand-badge-danger" },
-};
-
-const BANK_DETAILS = [
-  {
-    label: "Bank Name",
-    value: "BWA BANK",
-    icon: "/assets/images/icons/calendar-2-grey.svg",
-  },
-  {
-    label: "Bank Account",
-    value: "Bimore Care",
-    icon: "/assets/images/icons/clock-grey.svg",
-  },
-  {
-    label: "Bank Number",
-    value: "555 300 2003",
-    icon: "/assets/images/icons/ticket-expired-grey.svg",
-  },
-];
-
-function renderDetailRow(item: { label: string; value: string; icon: string }) {
-  return (
-    <div key={item.label} className="flex items-center justify-between gap-3">
-      <p className="flex items-center gap-[6px] font-medium text-brand-muted leading-none shrink-0">
-        <img src={item.icon} className="size-5 brand-icon-on-dark" alt="" />
-        {item.label}
-      </p>
-      <p className="font-bold leading-tight text-brand-white text-right">
-        {item.value}
-      </p>
-    </div>
-  );
-}
+import BookingDetailRow from "../../components/BookingDetailRow";
+import BookingSteps from "../../components/BookingSteps";
+import {
+  BANK_DETAILS,
+  getOrderStatusBadge,
+  isExpiredPendingOrder,
+} from "../../utils/booking";
 
 function MyOrderDetails() {
   const { bookingCode } = useParams<{ bookingCode: string }>();
@@ -86,17 +54,8 @@ function MyOrderDetails() {
   const isApproved = data?.status === "Approved";
   const isWaiting = data?.status === "Waiting";
   const isPendingOrder = data?.status === "Pending";
-  const isExpiredPending =
-    isPendingOrder &&
-    (!data?.expires_at || new Date(data.expires_at).getTime() <= Date.now());
-  const statusBadge = data
-    ? isExpiredPending
-      ? { label: "Expired", className: "brand-badge-danger" }
-      : STATUS_BADGE[data.status] ?? {
-          label: data.status,
-          className: "brand-badge-periwinkle",
-        }
-    : null;
+  const isExpiredPending = data ? isExpiredPendingOrder(data) : false;
+  const statusBadge = data ? getOrderStatusBadge(data) : null;
   const patientName = data?.patient_name || data?.user?.name || null;
   const patientPhone = data?.patient_phone || data?.user?.phone || null;
 
@@ -217,6 +176,9 @@ function MyOrderDetails() {
             ) : (
               <>
                 <div className="flex flex-col flex-1 px-5 gap-6">
+                  {(isSubmitted || isWaiting || isApproved) && (
+                    <BookingSteps currentStep={3} />
+                  )}
                   {statusBanner && (
                     <div id="status" className="w-full">
                       <div
@@ -321,37 +283,35 @@ function MyOrderDetails() {
                             {statusBadge.label}
                           </span>
                         </div>
-                        <div
-                          className="flex items-center justify-between gap-3"
-                          style={{ flexWrap: "wrap" }}
-                        >
-                          <p className="flex items-center gap-[6px] font-medium text-brand-muted leading-none shrink-0">
-                            <img
-                              src="/assets/images/icons/note-text-grey.svg"
-                              className="size-5 brand-icon-on-dark"
-                              alt=""
-                            />
-                            Booking Code
-                          </p>
-                          <div className="flex items-center gap-2">
-                            <p className="font-bold leading-none text-brand-white text-right text-nowrap">
-                              {data.booking_code ?? data.id}
-                            </p>
-                            {data.booking_code && (
+                        <BookingDetailRow
+                          label="Booking Code"
+                          value={String(data.booking_code ?? data.id)}
+                          icon="/assets/images/icons/note-text-grey.svg"
+                          wrap
+                          valueClassName="font-bold leading-none text-brand-white text-right text-nowrap"
+                          action={
+                            data.booking_code ? (
                               <button
                                 type="button"
                                 onClick={() =>
                                   handleCopyCode(data.booking_code!)
                                 }
                                 aria-label={`Copy booking code ${data.booking_code}`}
-                                className="brand-focus-gold rounded-full border border-brand-control bg-brand-navy-surface px-3 py-1 text-xs font-bold text-brand-gold transition-300 shrink-0"
+                                className="brand-focus-gold rounded-full border border-brand-control bg-brand-navy-surface px-3 py-1 text-xs font-bold text-brand-gold transition-300 shrink-0 cursor-pointer"
                               >
                                 {copiedCode ? "Copied" : "Copy"}
                               </button>
-                            )}
-                          </div>
-                        </div>
-                        {reviewRows.map(renderDetailRow)}
+                            ) : undefined
+                          }
+                        />
+                        {reviewRows.map((item) => (
+                          <BookingDetailRow
+                            key={item.label}
+                            label={item.label}
+                            value={item.value}
+                            icon={item.icon}
+                          />
+                        ))}
                         <hr className="border-brand-subtle" />
                         <div className="flex items-center justify-between gap-3">
                           <p className="flex items-center gap-[6px] font-medium text-brand-muted leading-none shrink-0">
@@ -425,7 +385,14 @@ function MyOrderDetails() {
                     </h2>
                     <div className="brand-card-glass flex flex-col py-5 px-4 gap-5">
                       <div className="flex flex-col gap-4">
-                        {BANK_DETAILS.map(renderDetailRow)}
+                        {BANK_DETAILS.map((item) => (
+                          <BookingDetailRow
+                            key={item.label}
+                            label={item.label}
+                            value={item.value}
+                            icon={item.icon}
+                          />
+                        ))}
                       </div>
                       {data.proof ? (
                         <div className="relative flex w-full h-[218px] rounded-[20px] shrink-0 overflow-hidden border border-white/10 bg-brand-navy-surface">
@@ -482,7 +449,7 @@ function MyOrderDetails() {
                         </div>
                       ) : (
                         <p className="text-sm font-medium text-brand-muted">
-                          Belum ada bukti pembayaran.
+                          No payment proof uploaded yet.
                         </p>
                       )}
                     </div>
