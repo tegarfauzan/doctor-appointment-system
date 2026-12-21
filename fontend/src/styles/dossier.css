@@ -58,12 +58,6 @@
   flex-direction: column;
 }
 
-@media (max-width: 767px) {
-  .dossier-main {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom));
-  }
-}
-
 .dossier-skip-link {
   position: fixed;
   top: -100%;
@@ -91,6 +85,18 @@
 
 .dossier-band {
   padding-block: clamp(1.75rem, 3.2vw, 2.65rem);
+}
+
+.dossier-band,
+.dossier-main {
+  scroll-margin-top: 60px;
+}
+
+@media (min-width: 768px) {
+  .dossier-band,
+  .dossier-main {
+    scroll-margin-top: 68px;
+  }
 }
 
 .dossier-band-navy,
@@ -612,6 +618,9 @@
   font-family: var(--dossier-font-sans);
   font-size: 0.9375rem;
   font-weight: 500;
+}
+
+.dossier-search input:focus-visible {
   outline: none;
 }
 
@@ -703,42 +712,6 @@
   box-shadow: var(--brand-shadow-sm);
 }
 
-/* Reusable 3-step horizontal booking rail for upcoming pages (4, 5, 7) */
-.dossier-steps-rail {
-  list-style: none;
-  margin: 0;
-  padding: 0.85rem 1rem;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  border: 1px solid var(--dossier-rule-dark);
-  border-radius: var(--dossier-radius-sm);
-}
-
-.dossier-steps-rail-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding-top: 0.55rem;
-  border-top: 2px solid var(--dossier-rule-dark);
-  font-family: var(--dossier-font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--dossier-muted);
-}
-
-.dossier-steps-rail-item[data-state="active"] {
-  border-top-color: var(--brand-gold);
-  color: var(--brand-gold);
-}
-
-.dossier-steps-rail-item[data-state="done"] {
-  border-top-color: var(--brand-success-dark);
-  color: var(--brand-success-dark);
-}
-
 /* --------------------------------------------------------------------------
    Section 01 — Specialties Hairline Index Grid (Dark Azul Brant)
    -------------------------------------------------------------------------- */
@@ -746,11 +719,7 @@
 .dossier-dept-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1px;
-  background-color: var(--dossier-rule-dark);
-  border: 1px solid var(--dossier-rule-dark);
-  border-radius: var(--dossier-radius-sm);
-  overflow: hidden;
+  gap: 0.75rem;
 }
 
 @media (min-width: 420px) {
@@ -772,15 +741,18 @@
   gap: 0.85rem;
   padding: 1rem 1.1rem;
   background-color: var(--brand-navy-surface);
+  border: 1px solid var(--dossier-rule-dark);
+  border-radius: var(--dossier-radius-sm);
   color: var(--brand-white);
   text-decoration: none;
   min-width: 0;
-  transition: background-color 180ms ease, box-shadow 180ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .dossier-dept-cell:hover,
 .dossier-dept-cell:focus-visible {
   background-color: var(--brand-navy-hover);
+  border-color: var(--brand-periwinkle);
   box-shadow: inset 3px 0 0 var(--brand-gold);
 }
 
@@ -918,25 +890,29 @@
   opacity: 0.85;
 }
 
-.dossier-doc-grid {
+.dossier-doc-grid,
+.dossier-hosp-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
 }
 
 @media (min-width: 640px) {
-  .dossier-doc-grid {
+  .dossier-doc-grid,
+  .dossier-hosp-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1024px) {
-  .dossier-doc-grid {
+  .dossier-doc-grid,
+  .dossier-hosp-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-.dossier-doc-card {
+.dossier-doc-card,
+.dossier-hosp-card {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -952,14 +928,15 @@
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.dossier-doc-card:hover {
+.dossier-doc-card:hover,
+.dossier-hosp-card:hover {
   border-color: var(--brand-periwinkle);
   border-top-color: var(--brand-gold);
   box-shadow: var(--brand-shadow-md);
 }
 
-.dossier-doc-media {
-  position: relative;
+.dossier-doc-media,
+.dossier-hosp-media {
   width: 100%;
   aspect-ratio: 16 / 10;
   background-color: var(--brand-navy-deep);
@@ -967,12 +944,20 @@
   border-bottom: 1px solid var(--dossier-rule-dark);
 }
 
-.dossier-doc-media img {
+.dossier-doc-media {
+  position: relative;
+}
+
+.dossier-doc-media img,
+.dossier-hosp-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
   display: block;
+}
+
+.dossier-doc-media img {
+  object-position: top center;
 }
 
 .dossier-doc-stamp {
@@ -984,7 +969,8 @@
   color: var(--brand-gold);
 }
 
-.dossier-doc-body {
+.dossier-doc-body,
+.dossier-hosp-body {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -993,7 +979,12 @@
   min-width: 0;
 }
 
-.dossier-doc-name {
+.dossier-hosp-body {
+  gap: 0.55rem;
+}
+
+.dossier-doc-name,
+.dossier-hosp-name {
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
@@ -1010,7 +1001,8 @@
   overflow-wrap: anywhere;
 }
 
-.dossier-doc-footer {
+.dossier-doc-footer,
+.dossier-hosp-footer {
   margin-top: auto;
   padding-top: 0.75rem;
   border-top: 1px solid var(--dossier-rule-dark);
@@ -1018,6 +1010,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+}
+
+.dossier-hosp-footer {
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
 }
 
 .dossier-doc-meta {
@@ -1065,94 +1062,6 @@
   color: var(--brand-navy);
 }
 
-/* --------------------------------------------------------------------------
-   Section 03 — Partner Hospitals Grid (Dark Azul Brant Alt)
-   -------------------------------------------------------------------------- */
-
-.dossier-hosp-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
-}
-
-@media (min-width: 640px) {
-  .dossier-hosp-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .dossier-hosp-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.dossier-hosp-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background-color: var(--brand-navy-surface);
-  border: 1px solid var(--dossier-rule-dark);
-  border-top: 2px solid transparent;
-  border-radius: var(--dossier-radius-md);
-  box-shadow: var(--brand-shadow-sm);
-  overflow: hidden;
-  text-decoration: none;
-  color: var(--brand-white);
-  min-width: 0;
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-}
-
-.dossier-hosp-card:hover {
-  border-color: var(--brand-periwinkle);
-  border-top-color: var(--brand-gold);
-  box-shadow: var(--brand-shadow-md);
-}
-
-.dossier-hosp-media {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  background-color: var(--brand-navy-deep);
-  overflow: hidden;
-  border-bottom: 1px solid var(--dossier-rule-dark);
-}
-
-.dossier-hosp-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.dossier-hosp-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 1rem 1.15rem;
-  gap: 0.55rem;
-  min-width: 0;
-}
-
-.dossier-hosp-name {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--brand-white);
-  overflow-wrap: anywhere;
-}
-
-.dossier-hosp-footer {
-  margin-top: auto;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--dossier-rule-dark);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 0.75rem;
-}
-
 .dossier-hosp-stats {
   font-family: var(--dossier-font-mono);
   font-size: 0.75rem;
@@ -1185,6 +1094,16 @@
   color: var(--brand-periwinkle-light);
 }
 
+.dossier-alert {
+  border-style: solid;
+  border-color: var(--brand-danger-dark);
+  background-color: var(--brand-danger-soft-dark);
+}
+
+.dossier-alert p {
+  color: var(--brand-danger-dark);
+}
+
 @keyframes dossier-pulse {
   0%,
   100% {
@@ -1203,7 +1122,8 @@
 .dossier-skeleton--dept {
   height: 140px;
   background-color: var(--brand-navy-surface);
-  border-radius: 0;
+  border: 1px solid var(--dossier-rule-dark);
+  border-radius: var(--dossier-radius-sm);
 }
 
 .dossier-skeleton--doc {
@@ -1236,15 +1156,20 @@
   .dossier-ticket-strip,
   .dossier-doc-card,
   .dossier-hosp-card,
-  .dossier-dept-grid,
+  .dossier-dept-cell,
   .dossier-search,
   .dossier-empty {
     border: 1px solid CanvasText;
     box-shadow: none;
   }
 
-  .dossier-page :is(a, button, input):focus-visible {
+  .dossier-page :is(a, button, input):focus-visible,
+  .dossier-search:focus-within {
     outline: 2px solid Highlight;
     outline-offset: 2px;
+  }
+
+  .dossier-search input:focus-visible {
+    outline: none;
   }
 }

@@ -21,10 +21,24 @@ function DiscoverPage() {
     null
   );
 
-  const { data: specialists, isLoading: isLoadingSpecialists } =
-    useFetchSpecialists();
-  const { data: doctors, isLoading: isLoadingDoctors } = useFetchDoctors();
-  const { data: hospitals, isLoading: isLoadingHospitals } = useFetchHospitals();
+  const {
+    data: specialists,
+    isLoading: isLoadingSpecialists,
+    isError: isErrorSpecialists,
+    refetch: refetchSpecialists,
+  } = useFetchSpecialists();
+  const {
+    data: doctors,
+    isLoading: isLoadingDoctors,
+    isError: isErrorDoctors,
+    refetch: refetchDoctors,
+  } = useFetchDoctors();
+  const {
+    data: hospitals,
+    isLoading: isLoadingHospitals,
+    isError: isErrorHospitals,
+    refetch: refetchHospitals,
+  } = useFetchHospitals();
   const { data: orders } = useMyOrders();
 
   const activePendingOrder = orders?.find(
@@ -84,33 +98,53 @@ function DiscoverPage() {
     return Array.from(map.values());
   }, [searchFilteredDoctors]);
 
+  const activeSpecialistId = doctorSpecialties.some(
+    (specialty) => specialty.id === selectedSpecialistId
+  )
+    ? selectedSpecialistId
+    : null;
+
   const visibleDoctors = useMemo(
     () =>
-      selectedSpecialistId === null
+      activeSpecialistId === null
         ? searchFilteredDoctors
         : searchFilteredDoctors.filter(
             (doctor) =>
               (doctor.specialist_id ?? doctor.specialist?.id) ===
-              selectedSpecialistId
+              activeSpecialistId
           ),
-    [searchFilteredDoctors, selectedSpecialistId]
+    [searchFilteredDoctors, activeSpecialistId]
   );
 
   const isCatalogLoading =
     isLoadingSpecialists || isLoadingDoctors || isLoadingHospitals;
+  const hasCatalogError =
+    isErrorSpecialists || isErrorDoctors || isErrorHospitals;
   const totalSearchMatches =
     filteredSpecialists.length +
     searchFilteredDoctors.length +
     filteredHospitals.length;
   const showEmptySearchState =
-    Boolean(normalizedQuery) && !isCatalogLoading && totalSearchMatches === 0;
+    Boolean(normalizedQuery) &&
+    !isCatalogLoading &&
+    !hasCatalogError &&
+    totalSearchMatches === 0;
 
   const showDepartmentsSection =
-    !normalizedQuery || isLoadingSpecialists || filteredSpecialists.length > 0;
+    !normalizedQuery ||
+    isLoadingSpecialists ||
+    isErrorSpecialists ||
+    filteredSpecialists.length > 0;
   const showDoctorsSection =
-    !normalizedQuery || isLoadingDoctors || searchFilteredDoctors.length > 0;
+    !normalizedQuery ||
+    isLoadingDoctors ||
+    isErrorDoctors ||
+    searchFilteredDoctors.length > 0;
   const showHospitalsSection =
-    !normalizedQuery || isLoadingHospitals || filteredHospitals.length > 0;
+    !normalizedQuery ||
+    isLoadingHospitals ||
+    isErrorHospitals ||
+    filteredHospitals.length > 0;
 
   const handleResetSearch = () => {
     setSearchQuery("");
@@ -177,7 +211,7 @@ function DiscoverPage() {
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery("")}
+                  onClick={handleResetSearch}
                   className="dossier-search-clear"
                 >
                   Clear
@@ -197,6 +231,7 @@ function DiscoverPage() {
                   <span>
                     Specialties
                     {!isLoadingSpecialists &&
+                      !isErrorSpecialists &&
                       ` (${filteredSpecialists.length})`}
                   </span>
                 </a>
@@ -204,14 +239,18 @@ function DiscoverPage() {
                   <span className="dossier-quick-idx">02</span>
                   <span>
                     Physicians
-                    {!isLoadingDoctors && ` (${searchFilteredDoctors.length})`}
+                    {!isLoadingDoctors &&
+                      !isErrorDoctors &&
+                      ` (${searchFilteredDoctors.length})`}
                   </span>
                 </a>
                 <a href="#Partner-Hospitals" className="dossier-quick-link">
                   <span className="dossier-quick-idx">03</span>
                   <span>
                     Hospitals
-                    {!isLoadingHospitals && ` (${filteredHospitals.length})`}
+                    {!isLoadingHospitals &&
+                      !isErrorHospitals &&
+                      ` (${filteredHospitals.length})`}
                   </span>
                 </a>
               </nav>
@@ -220,9 +259,11 @@ function DiscoverPage() {
                 <span>
                   {isCatalogLoading
                     ? "Searching directory..."
-                    : `${totalSearchMatches} ${
-                        totalSearchMatches === 1 ? "match" : "matches"
-                      } for "${searchQuery.trim()}"`}
+                    : hasCatalogError && totalSearchMatches === 0
+                      ? "Some directory data could not be loaded."
+                      : `${totalSearchMatches} ${
+                          totalSearchMatches === 1 ? "match" : "matches"
+                        } for "${searchQuery.trim()}"`}
                 </span>
                 <button
                   type="button"
@@ -302,6 +343,21 @@ function DiscoverPage() {
                       />
                     ))}
                   </div>
+                ) : isErrorSpecialists ? (
+                  <div role="alert" className="dossier-empty dossier-alert">
+                    <p>Failed to load specialties. Please try again.</p>
+                    <button
+                      type="button"
+                      onClick={() => void refetchSpecialists()}
+                      className="dossier-btn dossier-btn--outline-dark dossier-btn--sm"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                ) : filteredSpecialists.length === 0 ? (
+                  <div className="dossier-empty">
+                    <p>No specialties available yet.</p>
+                  </div>
                 ) : (
                   <div className="dossier-dept-grid">
                     {filteredSpecialists.map((specialist, index) => (
@@ -330,14 +386,16 @@ function DiscoverPage() {
                       Available Specialists &amp; Fees
                     </h2>
                   </div>
-                  {!isLoadingDoctors && (
+                  {!isLoadingDoctors && !isErrorDoctors && (
                     <p className="dossier-section-note">
                       {visibleDoctors.length} listed
                     </p>
                   )}
                 </div>
 
-                {!isLoadingDoctors && doctorSpecialties.length > 0 && (
+                {!isLoadingDoctors &&
+                  !isErrorDoctors &&
+                  doctorSpecialties.length > 0 && (
                   <div
                     role="group"
                     aria-label="Filter physicians by specialty"
@@ -345,7 +403,7 @@ function DiscoverPage() {
                   >
                     <button
                       type="button"
-                      aria-pressed={selectedSpecialistId === null}
+                      aria-pressed={activeSpecialistId === null}
                       onClick={() => setSelectedSpecialistId(null)}
                       className="dossier-filter-chip"
                     >
@@ -358,10 +416,12 @@ function DiscoverPage() {
                       <button
                         key={specialty.id}
                         type="button"
-                        aria-pressed={selectedSpecialistId === specialty.id}
+                        aria-pressed={activeSpecialistId === specialty.id}
                         onClick={() =>
-                          setSelectedSpecialistId((current) =>
-                            current === specialty.id ? null : specialty.id
+                          setSelectedSpecialistId(
+                            activeSpecialistId === specialty.id
+                              ? null
+                              : specialty.id
                           )
                         }
                         className="dossier-filter-chip"
@@ -384,18 +444,20 @@ function DiscoverPage() {
                       />
                     ))}
                   </div>
-                ) : visibleDoctors.length === 0 ? (
-                  <div className="dossier-empty">
-                    <p>
-                      No matching physicians in the selected specialty filter.
-                    </p>
+                ) : isErrorDoctors ? (
+                  <div role="alert" className="dossier-empty dossier-alert">
+                    <p>Failed to load physicians. Please try again.</p>
                     <button
                       type="button"
-                      onClick={() => setSelectedSpecialistId(null)}
-                      className="dossier-btn dossier-btn--outline-dark"
+                      onClick={() => void refetchDoctors()}
+                      className="dossier-btn dossier-btn--outline-dark dossier-btn--sm"
                     >
-                      Show All Matching Physicians
+                      Retry
                     </button>
+                  </div>
+                ) : visibleDoctors.length === 0 ? (
+                  <div className="dossier-empty">
+                    <p>No physicians available yet.</p>
                   </div>
                 ) : (
                   <div className="dossier-doc-grid">
@@ -467,7 +529,7 @@ function DiscoverPage() {
                     </span>
                     <h2 className="dossier-h2">Partner Hospitals</h2>
                   </div>
-                  {!isLoadingHospitals && (
+                  {!isLoadingHospitals && !isErrorHospitals && (
                     <p className="dossier-section-note">
                       {filteredHospitals.length}{" "}
                       {filteredHospitals.length === 1
@@ -485,6 +547,21 @@ function DiscoverPage() {
                         className="dossier-skeleton dossier-skeleton--hosp"
                       />
                     ))}
+                  </div>
+                ) : isErrorHospitals ? (
+                  <div role="alert" className="dossier-empty dossier-alert">
+                    <p>Failed to load partner hospitals. Please try again.</p>
+                    <button
+                      type="button"
+                      onClick={() => void refetchHospitals()}
+                      className="dossier-btn dossier-btn--outline-dark dossier-btn--sm"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                ) : filteredHospitals.length === 0 ? (
+                  <div className="dossier-empty">
+                    <p>No partner hospitals available yet.</p>
                   </div>
                 ) : (
                   <div className="dossier-hosp-grid">
