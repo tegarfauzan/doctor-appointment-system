@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { format } from "date-fns";
+import { formatSlotDate } from "../../utils/format";
 import { useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { useDoctorAvailability, useFetchDoctor } from "../../hooks/useDoctors";
@@ -228,7 +228,8 @@ function CustomerDoctorDetail() {
                         </h2>
                         <div className="grid grid-cols-3 gap-3">
                           {Object.keys(availability).map((formattedDate) => {
-                            const date = new Date(`${formattedDate}T00:00:00`);
+                            const { dayMonth, weekday } =
+                              formatSlotDate(formattedDate);
                             const isSelected = activeDate === formattedDate;
                             const isSoldOut = !availability[formattedDate]?.length;
 
@@ -264,7 +265,7 @@ function CustomerDoctorDetail() {
                                         : "text-brand-white"
                                   }`}
                                 >
-                                  {format(date, "dd MMM")}
+                                  {dayMonth}
                                 </p>
                                 <p
                                   className={`font-semibold text-sm leading-none ${
@@ -273,7 +274,7 @@ function CustomerDoctorDetail() {
                                       : "text-brand-muted"
                                   }`}
                                 >
-                                  {isSoldOut ? "Soldout" : format(date, "EEE")}
+                                  {isSoldOut ? "Soldout" : weekday}
                                 </p>
                               </label>
                             );

@@ -1,5 +1,5 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { format } from "date-fns";
+import { formatDate } from "../../utils/format";
 import { useMyOrderDetails } from "../../hooks/useBookings";
 import { useEffect, useRef, useState } from "react";
 import { ImagePreviewModal } from "../../components/ImagePreviewModal";
@@ -12,6 +12,10 @@ import {
   getOrderStatusBadge,
   isExpiredPendingOrder,
 } from "../../utils/booking";
+import {
+  getGoogleMapsEmbedUrl,
+  getGoogleMapsSearchUrl,
+} from "../../utils/maps";
 
 function MyOrderDetails() {
   const { bookingCode } = useParams<{ bookingCode: string }>();
@@ -56,6 +60,9 @@ function MyOrderDetails() {
   const isPendingOrder = data?.status === "Pending";
   const isExpiredPending = data ? isExpiredPendingOrder(data) : false;
   const statusBadge = data ? getOrderStatusBadge(data) : null;
+  const mapEmbedUrl = data
+    ? getGoogleMapsEmbedUrl(data.doctor.hospital.name)
+    : null;
   const patientName = data?.patient_name || data?.user?.name || null;
   const patientPhone = data?.patient_phone || data?.user?.phone || null;
 
@@ -109,9 +116,7 @@ function MyOrderDetails() {
         {
           label: "Date",
           icon: "/assets/images/icons/calendar-2-grey.svg",
-          value: data.started_at
-            ? format(new Date(data.started_at), "dd MMM yyyy")
-            : "-",
+          value: formatDate(data.started_at, "short"),
         },
         {
           label: "Time",
@@ -364,12 +369,23 @@ function MyOrderDetails() {
                       <hr className="border-brand-subtle" />
                       <div className="w-full h-[270px] overflow-hidden rounded-[20px] border border-white/10 bg-brand-navy-surface">
                         <div id="g-mapdisplay" className="size-full">
-                          <iframe
-                            title={`Map of ${data.doctor.hospital.name}`}
-                            loading="lazy"
-                            className="size-full border-none"
-                            src={`https://www.google.com/maps/embed/v1/place?q=${encodeURIComponent(data.doctor.hospital.name)}&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8`}
-                          />
+                          {mapEmbedUrl ? (
+                            <iframe
+                              title={`Map of ${data.doctor.hospital.name}`}
+                              loading="lazy"
+                              className="size-full border-none"
+                              src={mapEmbedUrl}
+                            />
+                          ) : (
+                            <a
+                              href={getGoogleMapsSearchUrl(data.doctor.hospital.name)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="brand-focus-gold flex size-full items-center justify-center font-semibold text-sm text-brand-gold"
+                            >
+                              Open in Google Maps
+                            </a>
+                          )}
                         </div>
                       </div>
                       <p className="font-medium leading-[1.6em] text-brand-muted">

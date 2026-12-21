@@ -5,7 +5,6 @@ import { useFetchHospitals } from "../../hooks/useHospitals";
 import { useMyOrders } from "../../hooks/useBookings";
 import { isExpiredPendingOrder } from "../../utils/booking";
 import { Link } from "react-router-dom";
-import { SwiperSlide, Swiper } from "swiper/react";
 import SpecialistCard from "../../components/SpecialistCard";
 import CustomerMenuBar from "../../components/CustomerMenuBar";
 import RatingBadge from "../../components/RatingBadge";
@@ -13,11 +12,33 @@ import RatingBadge from "../../components/RatingBadge";
 function DiscoverPage() {
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data: specialists, isLoading: isLoadingSpecialists } =
-    useFetchSpecialists();
-  const { data: doctors, isLoading: isLoadingDoctors } = useFetchDoctors();
-  const { data: hospitals, isLoading: isLoadingHospitals } = useFetchHospitals();
+  const {
+    data: specialists,
+    isLoading: isLoadingSpecialists,
+    isError: isErrorSpecialists,
+    refetch: refetchSpecialists,
+  } = useFetchSpecialists();
+  const {
+    data: doctors,
+    isLoading: isLoadingDoctors,
+    isError: isErrorDoctors,
+    refetch: refetchDoctors,
+  } = useFetchDoctors();
+  const {
+    data: hospitals,
+    isLoading: isLoadingHospitals,
+    isError: isErrorHospitals,
+    refetch: refetchHospitals,
+  } = useFetchHospitals();
   const { data: orders } = useMyOrders();
+
+  const hasCatalogError =
+    isErrorSpecialists || isErrorDoctors || isErrorHospitals;
+  const handleRetryCatalog = () => {
+    if (isErrorSpecialists) refetchSpecialists();
+    if (isErrorDoctors) refetchDoctors();
+    if (isErrorHospitals) refetchHospitals();
+  };
 
   const activePendingOrder = orders?.find(
     (order) => order.status === "Pending" && !isExpiredPendingOrder(order)
@@ -51,7 +72,10 @@ function DiscoverPage() {
     Boolean(filteredDoctors?.length) ||
     Boolean(filteredHospitals?.length);
   const showEmptySearchState =
-    Boolean(normalizedQuery) && !isCatalogLoading && !hasAnySearchMatch;
+    Boolean(normalizedQuery) &&
+    !isCatalogLoading &&
+    !hasCatalogError &&
+    !hasAnySearchMatch;
 
   return (
     <div id="Mobile-Body" className="min-w-0 flex flex-col flex-1 bg-brand-navy-deep">
@@ -69,14 +93,14 @@ function DiscoverPage() {
             height={85}
             style={{ width: 64, height: 64 }}
             className="rounded-full shrink-0"
-            alt="Bimore Care logo"
+            alt="Janjiloka logo"
           />
           <div className="flex flex-col gap-1 min-w-0">
             <p className="font-bold text-xl leading-none text-brand-white truncate">
-              Bimore Care
+              JanjiLoka
             </p>
             <p className="font-semibold text-sm leading-none text-brand-muted truncate">
-              Doctor Appointment
+              Sistem Janji Temu Dokter
             </p>
           </div>
         </div>
@@ -124,6 +148,25 @@ function DiscoverPage() {
               )}
             </div>
           </div>
+
+          {hasCatalogError && (
+            <div
+              role="alert"
+              className="brand-badge-danger rounded-2xl border border-brand-subtle p-4 mx-5 mt-3 flex items-center justify-between gap-3"
+              style={{ flexWrap: "wrap" }}
+            >
+              <p className="text-sm font-semibold">
+                Failed to load clinic directory. Please try again.
+              </p>
+              <button
+                type="button"
+                onClick={handleRetryCatalog}
+                className="brand-btn brand-btn-primary text-xs font-bold text-nowrap"
+              >
+                Try Again
+              </button>
+            </div>
+          )}
 
           {activePendingOrder?.booking_code && (
             <div
@@ -236,71 +279,61 @@ function DiscoverPage() {
                     </p>
                   </div>
                   {filteredDoctors && filteredDoctors.length > 0 && (
-                    <div className="swiper w-full">
-                      <Swiper
-                        className="swiper-wrapper w-full"
-                        direction="horizontal"
-                        spaceBetween={20}
-                        slidesPerView="auto"
-                        slidesOffsetAfter={20}
-                        slidesOffsetBefore={20}
-                      >
-                        {filteredDoctors.map((doctor) => (
-                          <SwiperSlide
-                            key={doctor.id}
-                            className="swiper-slide !w-fit"
-                          >
-                            <Link
-                              to={`/customer/doctor/details/${doctor.id}`}
-                              className="flex brand-focus-gold rounded-2xl"
-                            >
-                              <div className="brand-card-glass flex flex-col overflow-hidden w-[300px] shrink-0">
-                                <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
+                    <div
+                      className="flex gap-5 px-5 w-full hide-scrollbar"
+                      style={{ overflowX: "auto" }}
+                    >
+                      {filteredDoctors.map((doctor) => (
+                        <Link
+                          key={doctor.id}
+                          to={`/customer/doctor/details/${doctor.id}`}
+                          className="flex shrink-0 brand-focus-gold rounded-2xl"
+                        >
+                          <div className="brand-card-glass flex flex-col overflow-hidden w-[300px] shrink-0">
+                            <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
+                              <img
+                                src={doctor.photo}
+                                className="size-full object-cover"
+                                alt={doctor.name}
+                                loading="lazy"
+                              />
+                              <img
+                                src="/assets/images/icons/available.svg"
+                                className="w-[100px] absolute top-4 left-4"
+                                alt="Available"
+                              />
+                            </div>
+                            <div className="flex items-center justify-between py-3 px-4 bg-white/10 border-t border-white/10">
+                              <p className="font-bold leading-none text-brand-white overflow-hidden truncate">
+                                {doctor.hospital.name}
+                              </p>
+                              <img
+                                src="/assets/images/icons/hospital-white-fill.svg"
+                                className="flex size-5 shrink-0"
+                                alt=""
+                              />
+                            </div>
+                            <div className="flex items-center justify-between py-5 px-4">
+                              <div className="flex flex-col gap-[6px]">
+                                <p className="font-semibold text-lg text-brand-white w-[190px] overflow-hidden truncate">
+                                  {doctor.name}
+                                </p>
+                                <div className="flex items-center gap-1 text-nowrap">
                                   <img
-                                    src={doctor.photo}
-                                    className="size-full object-cover"
-                                    alt={doctor.name}
-                                    loading="lazy"
-                                  />
-                                  <img
-                                    src="/assets/images/icons/available.svg"
-                                    className="w-[100px] absolute top-4 left-4"
-                                    alt="Available"
-                                  />
-                                </div>
-                                <div className="flex items-center justify-between py-3 px-4 bg-white/10 border-t border-white/10">
-                                  <p className="font-bold leading-none text-brand-white overflow-hidden truncate">
-                                    {doctor.hospital.name}
-                                  </p>
-                                  <img
-                                    src="/assets/images/icons/hospital-white-fill.svg"
-                                    className="flex size-5 shrink-0"
+                                    src="/assets/images/icons/stetoscop-grey.svg"
+                                    className="flex size-5 shrink-0 brand-icon-on-dark"
                                     alt=""
                                   />
-                                </div>
-                                <div className="flex items-center justify-between py-5 px-4">
-                                  <div className="flex flex-col gap-[6px]">
-                                    <p className="font-semibold text-lg text-brand-white w-[190px] overflow-hidden truncate">
-                                      {doctor.name}
-                                    </p>
-                                    <div className="flex items-center gap-1 text-nowrap">
-                                      <img
-                                        src="/assets/images/icons/stetoscop-grey.svg"
-                                        className="flex size-5 shrink-0 brand-icon-on-dark"
-                                        alt=""
-                                      />
-                                      <p className="font-semibold text-brand-muted leading-none">
-                                        {doctor.specialist.name}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <RatingBadge />
+                                  <p className="font-semibold text-brand-muted leading-none">
+                                    {doctor.specialist.name}
+                                  </p>
                                 </div>
                               </div>
-                            </Link>
-                          </SwiperSlide>
-                        ))}
-                      </Swiper>
+                              <RatingBadge />
+                            </div>
+                          </div>
+                        </Link>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -321,63 +354,53 @@ function DiscoverPage() {
                     </p>
                   </div>
                   {filteredHospitals && filteredHospitals.length > 0 && (
-                    <div className="swiper w-full">
-                      <Swiper
-                        className="swiper-wrapper w-full"
-                        direction="horizontal"
-                        spaceBetween={20}
-                        slidesPerView="auto"
-                        slidesOffsetAfter={20}
-                        slidesOffsetBefore={20}
-                      >
-                        {filteredHospitals.map((hospital) => (
-                          <SwiperSlide
-                            key={hospital.id}
-                            className="swiper-slide !w-fit"
-                          >
-                            <Link
-                              to={`/customer/hospital/details/${hospital.id}`}
-                              className="flex brand-focus-gold rounded-2xl"
-                            >
-                              <div className="brand-card-glass flex flex-col overflow-hidden w-[220px] shrink-0">
-                                <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
-                                  <img
-                                    src={hospital.photo}
-                                    className="size-full object-cover"
-                                    alt={hospital.name}
-                                    loading="lazy"
-                                  />
-                                </div>
-                                <div className="flex flex-col gap-2 py-5 px-4">
-                                  <p className="font-semibold text-brand-white w-[188px] overflow-hidden truncate">
-                                    {hospital.name}
-                                  </p>
-                                  <div className="flex items-center gap-1 text-nowrap min-w-0">
-                                    <img
-                                      src="/assets/images/icons/location-grey.svg"
-                                      className="flex size-5 shrink-0 brand-icon-on-dark"
-                                      alt=""
-                                    />
-                                    <p className="font-semibold text-brand-muted truncate">
-                                      {hospital.city}
-                                    </p>
-                                  </div>
-                                  <div className="flex items-center gap-1 text-nowrap min-w-0">
-                                    <img
-                                      src="/assets/images/icons/profile-2user-grey.svg"
-                                      className="flex size-5 shrink-0 brand-icon-on-dark"
-                                      alt=""
-                                    />
-                                    <p className="font-semibold text-sm text-brand-muted leading-none truncate">
-                                      {hospital.doctors_count} Doctors
-                                    </p>
-                                  </div>
-                                </div>
+                    <div
+                      className="flex gap-5 px-5 w-full hide-scrollbar"
+                      style={{ overflowX: "auto" }}
+                    >
+                      {filteredHospitals.map((hospital) => (
+                        <Link
+                          key={hospital.id}
+                          to={`/customer/hospital/details/${hospital.id}`}
+                          className="flex shrink-0 brand-focus-gold rounded-2xl"
+                        >
+                          <div className="brand-card-glass flex flex-col overflow-hidden w-[220px] shrink-0">
+                            <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
+                              <img
+                                src={hospital.photo}
+                                className="size-full object-cover"
+                                alt={hospital.name}
+                                loading="lazy"
+                              />
+                            </div>
+                            <div className="flex flex-col gap-2 py-5 px-4">
+                              <p className="font-semibold text-brand-white w-[188px] overflow-hidden truncate">
+                                {hospital.name}
+                              </p>
+                              <div className="flex items-center gap-1 text-nowrap min-w-0">
+                                <img
+                                  src="/assets/images/icons/location-grey.svg"
+                                  className="flex size-5 shrink-0 brand-icon-on-dark"
+                                  alt=""
+                                />
+                                <p className="font-semibold text-brand-muted truncate">
+                                  {hospital.city}
+                                </p>
                               </div>
-                            </Link>
-                          </SwiperSlide>
-                        ))}
-                      </Swiper>
+                              <div className="flex items-center gap-1 text-nowrap min-w-0">
+                                <img
+                                  src="/assets/images/icons/profile-2user-grey.svg"
+                                  className="flex size-5 shrink-0 brand-icon-on-dark"
+                                  alt=""
+                                />
+                                <p className="font-semibold text-sm text-brand-muted leading-none truncate">
+                                  {hospital.doctors_count} Doctors
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </Link>
+                      ))}
                     </div>
                   )}
                 </div>

@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { formatDate } from "../../utils/format";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -6,7 +6,11 @@ import {
   useMyOrderDetails,
   useSubmitGuestBooking,
 } from "../../hooks/useBookings";
-import { z } from "zod";
+import {
+  ALLOWED_PROOF_TYPES,
+  checkoutSchema,
+  type CheckoutFormData,
+} from "../../schemas/checkoutSchema";
 import { AxiosError } from "axios";
 import { ApiErrorResponse } from "../../types/types";
 import { useEffect, useRef, useState } from "react";
@@ -16,35 +20,6 @@ import DoctorMetaStats from "../../components/DoctorMetaStats";
 import BookingDetailRow from "../../components/BookingDetailRow";
 import BookingSteps from "../../components/BookingSteps";
 import { BANK_DETAILS, isExpiredPendingOrder } from "../../utils/booking";
-
-const checkoutSchema = z.object({
-  patient_name: z
-    .string()
-    .trim()
-    .min(2, { message: "Full name is required" })
-    .max(255),
-  patient_phone: z
-    .string()
-    .trim()
-    .min(8, { message: "WhatsApp number is required" })
-    .max(25)
-    .refine((val) => val.replace(/\D/g, "").length >= 8, {
-      message: "WhatsApp number must contain at least 8 digits",
-    }),
-  patient_gender: z.enum(["Male", "Female"], {
-    message: "Please choose gender",
-  }),
-  proof: z
-    .instanceof(File, { message: "Proof of payment is required" })
-    .refine((file) => file.size <= 2 * 1024 * 1024, {
-      message: "File must be less than 2MB",
-    })
-    .refine((file) => file.type.startsWith("image/"), {
-      message: "Only image files are allowed",
-    }),
-});
-
-type CheckoutFormData = z.infer<typeof checkoutSchema>;
 
 function CheckoutDoctor() {
   const { bookingCode } = useParams<{ bookingCode?: string }>();
@@ -497,9 +472,7 @@ function CheckoutDoctor() {
                             {
                               label: "Date",
                               icon: "/assets/images/icons/calendar-2-grey.svg",
-                              value: order.started_at
-                                ? format(new Date(order.started_at), "dd MMM yyyy")
-                                : "-",
+                              value: formatDate(order.started_at, "short"),
                             },
                             {
                               label: "Time",
@@ -600,7 +573,7 @@ function CheckoutDoctor() {
                           <input
                             type="file"
                             ref={fileInputRef}
-                            accept="image/*"
+                            accept="image/jpeg,image/png,image/webp"
                             aria-label="Upload proof of payment"
                             disabled={isFormDisabled}
                             onChange={(e) => {
@@ -609,7 +582,7 @@ function CheckoutDoctor() {
                                 clearErrors("root");
                                 setValue("proof", file, { shouldValidate: true });
                                 setPreviewImage(
-                                  file.type.startsWith("image/")
+                                  ALLOWED_PROOF_TYPES.includes(file.type)
                                     ? URL.createObjectURL(file)
                                     : null
                                 );

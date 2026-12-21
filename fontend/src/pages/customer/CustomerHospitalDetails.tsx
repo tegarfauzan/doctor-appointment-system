@@ -4,6 +4,10 @@ import { useFetchHospital } from "../../hooks/useHospitals";
 import CustomerTopNav from "../../components/CustomerTopNav";
 import RatingBadge from "../../components/RatingBadge";
 import DoctorMetaStats from "../../components/DoctorMetaStats";
+import {
+  getGoogleMapsEmbedUrl,
+  getGoogleMapsSearchUrl,
+} from "../../utils/maps";
 
 function CustomerHospitalDetails() {
   const { hospitalId, specialistId } = useParams<{
@@ -52,6 +56,7 @@ function CustomerHospitalDetails() {
       )
     : hospitalDoctors;
 
+  const mapEmbedUrl = hospital ? getGoogleMapsEmbedUrl(hospital.name) : null;
   const hasHospital = !isLoading && !isError && Boolean(hospital);
   const phoneDigits = hospital?.phone?.replace(/\D/g, "") ?? "";
   const sanitizedPhone = phoneDigits
@@ -334,12 +339,23 @@ function CustomerHospitalDetails() {
                 </h2>
                 <div className="w-full h-[270px] overflow-hidden rounded-[20px] border border-white/10 bg-brand-navy-surface">
                   <div id="g-mapdisplay" className="size-full">
-                    <iframe
-                      title={`Map of ${hospital.name}`}
-                      loading="lazy"
-                      className="size-full border-none"
-                      src={`https://www.google.com/maps/embed/v1/place?q=${encodeURIComponent(hospital.name)}&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8`}
-                    />
+                    {mapEmbedUrl ? (
+                      <iframe
+                        title={`Map of ${hospital.name}`}
+                        loading="lazy"
+                        className="size-full border-none"
+                        src={mapEmbedUrl}
+                      />
+                    ) : (
+                      <a
+                        href={getGoogleMapsSearchUrl(hospital.name)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="brand-focus-gold flex size-full items-center justify-center font-semibold text-sm text-brand-gold"
+                      >
+                        Open in Google Maps
+                      </a>
+                    )}
                   </div>
                 </div>
                 <p className="font-semibold leading-[1.6em] text-brand-white">

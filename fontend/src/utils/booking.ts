@@ -13,12 +13,12 @@ export interface BankDetailItem extends DetailRowItem {
 export const BANK_DETAILS: BankDetailItem[] = [
   {
     label: "Bank Name",
-    value: "BWA BANK",
+    value: "JANJI LOKA",
     icon: "/assets/images/icons/calendar-2-grey.svg",
   },
   {
     label: "Bank Account",
-    value: "Bimore Care",
+    value: "JanjiLoka",
     icon: "/assets/images/icons/clock-grey.svg",
   },
   {

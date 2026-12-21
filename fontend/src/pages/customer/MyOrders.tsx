@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { format } from "date-fns";
+import { formatDate } from "../../utils/format";
 import { AxiosError } from "axios";
 import { useLookupBooking, useMyOrders } from "../../hooks/useBookings";
 import { ApiErrorResponse } from "../../types/types";
@@ -62,11 +62,11 @@ function MyOrders() {
             height={85}
             style={{ width: 64, height: 64 }}
             className="rounded-full shrink-0"
-            alt="Bimore Care logo"
+            alt="Janjiloka logo"
           />
           <div className="flex flex-col gap-1 min-w-0">
             <p className="font-bold text-xl leading-none text-brand-white truncate">
-              Bimore Care
+              JanjiLoka
             </p>
             <p className="font-semibold text-sm leading-none text-brand-muted truncate">
               My Orders
@@ -227,7 +227,7 @@ function MyOrders() {
                       />
                       <BookingDetailRow
                         label="Date"
-                        value={format(new Date(order.started_at), "dd MMMM yyyy")}
+                        value={formatDate(order.started_at)}
                         icon="/assets/images/icons/calendar-2-grey.svg"
                         valueClassName="font-bold leading-none text-brand-white text-right truncate"
                       />
