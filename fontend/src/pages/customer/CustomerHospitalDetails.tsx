@@ -24,11 +24,8 @@ function CustomerHospitalDetails() {
       ? rawSpecialistId
       : 0;
   const backTo =
-    parsedSpecialistId > 0
-      ? `/customer/discover/${parsedSpecialistId}/hospitals`
-      : "/";
-  const backLabel =
-    parsedSpecialistId > 0 ? "Back to Specialist" : "Back to Discover";
+    parsedSpecialistId > 0 ? `/?specialist=${parsedSpecialistId}` : "/";
+  const backLabel = "Back to Discover";
 
   const {
     data: hospital,
@@ -94,7 +91,7 @@ function CustomerHospitalDetails() {
             <>
               <div
                 id="Thumbnail"
-                className="relative w-full h-[460px] overflow-hidden bg-brand-navy-surface"
+                className="relative w-full h-[270px] overflow-hidden bg-brand-navy-surface"
               >
                 <div className="absolute z-10 w-full h-[100px] bg-[linear-gradient(180deg,rgba(7,14,30,0.5)_0%,rgba(7,14,30,0)_100%)]" />
                 <img
@@ -107,9 +104,6 @@ function CustomerHospitalDetails() {
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-2">
                     <RatingBadge />
-                    <p className="font-semibold text-lg leading-none text-brand-muted">
-                      2040 Reviews
-                    </p>
                   </div>
                   <div className="flex flex-col gap-[6px]">
                     <h2 className="font-bold text-2xl leading-tight text-brand-white">
@@ -248,6 +242,22 @@ function CustomerHospitalDetails() {
                             yoe={doctor.yoe}
                             gender={doctor.gender}
                           />
+                          {typeof doctor.specialist?.price === "number" && (
+                            <>
+                              <hr className="border-brand-subtle" />
+                              <div className="flex items-center justify-between gap-3">
+                                <p className="text-sm font-medium text-brand-muted leading-none">
+                                  Consultation Fee
+                                </p>
+                                <p className="font-bold text-sm text-brand-gold text-nowrap leading-none">
+                                  Rp{" "}
+                                  {doctor.specialist.price.toLocaleString(
+                                    "id-ID"
+                                  )}
+                                </p>
+                              </div>
+                            </>
+                          )}
                         </div>
                       </Link>
                     ))}

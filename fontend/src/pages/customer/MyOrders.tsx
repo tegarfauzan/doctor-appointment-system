@@ -173,26 +173,25 @@ function MyOrders() {
                     className="brand-card-glass flex flex-col p-4 gap-4"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="flex size-16 rounded-2xl bg-brand-navy-surface border border-white/10 overflow-hidden shrink-0">
+                      <div className="flex size-16 rounded-full bg-brand-navy-surface border border-white/10 overflow-hidden shrink-0">
                         <img
-                          src={order.doctor.hospital.photo}
+                          src={order.doctor.photo}
                           className="size-full object-cover"
-                          alt=""
+                          alt={order.doctor.name}
                         />
                       </div>
-                      <div className="flex flex-col gap-[6px] w-full overflow-hidden">
+                      <div className="flex flex-col gap-[6px] min-w-0 flex-1 overflow-hidden">
                         <p className="font-semibold text-brand-white truncate">
-                          {order.doctor.hospital.name}
+                          {order.doctor.name}
                         </p>
-                        <div className="flex items-center gap-1 text-nowrap">
+                        <div className="flex items-center gap-1 text-nowrap min-w-0">
                           <img
-                            src="/assets/images/icons/location-grey.svg"
+                            src="/assets/images/icons/stetoscop-grey.svg"
                             className="flex size-5 shrink-0 brand-icon-on-dark"
                             alt=""
                           />
                           <p className="font-semibold text-brand-muted truncate">
-                            {order.doctor.hospital.city} (
-                            {order.doctor.hospital.post_code})
+                            {order.doctor.specialist.name}
                           </p>
                         </div>
                       </div>
@@ -200,6 +199,16 @@ function MyOrders() {
                     </div>
                     <hr className="border-brand-subtle" />
                     <div className="flex flex-col gap-4">
+                      <BookingDetailRow
+                        label="Hospital"
+                        value={`${order.doctor.hospital.name}${
+                          order.doctor.hospital.city
+                            ? ` · ${order.doctor.hospital.city}`
+                            : ""
+                        }`}
+                        icon="/assets/images/icons/location-grey.svg"
+                        valueClassName="font-bold leading-none text-brand-white text-right truncate"
+                      />
                       <BookingDetailRow
                         label="Booking Code"
                         value={code}
@@ -220,12 +229,6 @@ function MyOrders() {
                         </span>
                       </div>
                       <BookingDetailRow
-                        label="Specialist"
-                        value={order.doctor.specialist.name}
-                        icon="/assets/images/icons/stetoscop-grey.svg"
-                        valueClassName="font-bold leading-none text-brand-white text-right truncate"
-                      />
-                      <BookingDetailRow
                         label="Date"
                         value={formatDate(order.started_at)}
                         icon="/assets/images/icons/calendar-2-grey.svg"
@@ -237,11 +240,17 @@ function MyOrders() {
                         icon="/assets/images/icons/clock-grey.svg"
                         valueClassName="font-bold leading-none text-brand-white text-right truncate"
                       />
+                      <BookingDetailRow
+                        label="Grand Total"
+                        value={`Rp ${order.grand_total.toLocaleString("id-ID")}`}
+                        icon="/assets/images/icons/receipt-text-grey.svg"
+                        valueClassName="font-bold leading-none text-brand-gold text-right text-nowrap"
+                      />
                     </div>
                     <hr className="border-brand-subtle" />
                     {isPendingOrder && !isExpiredPending ? (
                       <Link
-                        to={`/customer/checkout/${code}`}
+                        to={`/booking/${code}`}
                         className="brand-btn brand-btn-primary w-full h-[56px] text-lg"
                       >
                         Continue Payment

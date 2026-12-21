@@ -13,40 +13,7 @@ import CustomerTopNav from "../../components/CustomerTopNav";
 import RatingBadge from "../../components/RatingBadge";
 import DoctorMetaStats from "../../components/DoctorMetaStats";
 import BookingSteps from "../../components/BookingSteps";
-
-const WHY_CHOOSE_ITEMS = [
-  {
-    title: "Guarantee",
-    subtitle: "Trusted Doctor",
-    paths: [
-      "M21.7749 3H14.7249C13.1649 3 11.8899 4.26 11.8899 5.82V7.23C11.8899 8.79 13.1499 10.05 14.7099 10.05H21.7749C23.3349 10.05 24.5949 8.79 24.5949 7.23V5.82C24.6099 4.26 23.3349 3 21.7749 3Z",
-      "M26.1101 7.22997C26.1101 9.61497 24.1601 11.565 21.7751 11.565H14.7251C12.3401 11.565 10.3901 9.61497 10.3901 7.22997C10.3901 6.38997 9.49006 5.86497 8.74006 6.25497C6.62506 7.37997 5.18506 9.61497 5.18506 12.18V26.295C5.18506 29.985 8.20006 33 11.8901 33H24.6101C28.3001 33 31.3151 29.985 31.3151 26.295V12.18C31.3151 9.61497 29.8751 7.37997 27.7601 6.25497C27.0101 5.86497 26.1101 6.38997 26.1101 7.22997ZM23.2601 19.095L17.2601 25.095C17.0351 25.32 16.7501 25.425 16.4651 25.425C16.1801 25.425 15.8951 25.32 15.6701 25.095L13.4201 22.845C12.9851 22.41 12.9851 21.69 13.4201 21.255C13.8551 20.82 14.5751 20.82 15.0101 21.255L16.4651 22.71L21.6701 17.505C22.1051 17.07 22.8251 17.07 23.2601 17.505C23.6951 17.94 23.6951 18.66 23.2601 19.095Z",
-    ],
-  },
-  {
-    title: "Certification",
-    subtitle: "Licensed Doctor",
-    paths: [
-      "M33.0901 16.11L31.0501 13.74C30.6601 13.29 30.3451 12.45 30.3451 11.85V9.29997C30.3451 7.70997 29.0401 6.40497 27.4501 6.40497H24.9001C24.3151 6.40497 23.4601 6.08997 23.0101 5.69997L20.6401 3.65997C19.6051 2.77497 17.9101 2.77497 16.8601 3.65997L14.5051 5.71497C14.0551 6.08997 13.2001 6.40497 12.6151 6.40497H10.0201C8.43007 6.40497 7.12507 7.70997 7.12507 9.29997V11.865C7.12507 12.45 6.81007 13.29 6.43507 13.74L4.41007 16.125C3.54007 17.16 3.54007 18.84 4.41007 19.875L6.43507 22.26C6.81007 22.71 7.12507 23.55 7.12507 24.135V26.7C7.12507 28.29 8.43007 29.595 10.0201 29.595H12.6151C13.2001 29.595 14.0551 29.91 14.5051 30.3L16.8751 32.34C17.9101 33.225 19.6051 33.225 20.6551 32.34L23.0251 30.3C23.4751 29.91 24.3151 29.595 24.9151 29.595H27.4651C29.0551 29.595 30.3601 28.29 30.3601 26.7V24.15C30.3601 23.565 30.6751 22.71 31.0651 22.26L33.1051 19.89C33.9751 18.855 33.9751 17.145 33.0901 16.11ZM24.9901 15.165L17.7451 22.41C17.5351 22.62 17.2501 22.74 16.9501 22.74C16.6501 22.74 16.3651 22.62 16.1551 22.41L12.5251 18.78C12.0901 18.345 12.0901 17.625 12.5251 17.19C12.9601 16.755 13.6801 16.755 14.1151 17.19L16.9501 20.025L23.4001 13.575C23.8351 13.14 24.5551 13.14 24.9901 13.575C25.4251 14.01 25.4251 14.73 24.9901 15.165Z",
-    ],
-  },
-  {
-    title: "Patient Care",
-    subtitle: "Personal Care",
-    paths: [
-      "M28.4499 14.865C26.7549 14.865 25.24 15.69 24.295 16.95C23.35 15.69 21.835 14.865 20.14 14.865C17.275 14.865 14.95 17.205 14.95 20.085C14.95 21.195 15.13 22.23 15.43 23.175C16.9 27.84 21.46 30.645 23.71 31.41C24.025 31.515 24.55 31.515 24.865 31.41C27.115 30.645 31.675 27.855 33.145 23.175C33.46 22.215 33.625 21.195 33.625 20.085C33.64 17.205 31.3149 14.865 28.4499 14.865Z",
-      "M31.375 12.51C31.375 12.855 31.03 13.08 30.7 12.99C28.675 12.465 26.455 12.9 24.775 14.1C24.445 14.34 23.995 14.34 23.68 14.1C22.495 13.23 21.055 12.75 19.54 12.75C15.67 12.75 12.52 15.915 12.52 19.815C12.52 24.045 14.545 27.21 16.585 29.325C16.69 29.43 16.6 29.61 16.465 29.55C12.37 28.155 3.25 22.365 3.25 12.51C3.25 8.16002 6.745 4.65002 11.065 4.65002C13.63 4.65002 15.895 5.88002 17.32 7.78502C18.76 5.88002 21.025 4.65002 23.575 4.65002C27.88 4.65002 31.375 8.16002 31.375 12.51Z",
-    ],
-  },
-  {
-    title: "Timely Service",
-    subtitle: "On-Time Schedule",
-    paths: [
-      "M18.7501 6.97498C11.5801 6.97498 5.74512 12.81 5.74512 19.98C5.74512 27.15 11.5801 33 18.7501 33C25.9201 33 31.7551 27.165 31.7551 19.995C31.7551 12.825 25.9201 6.97498 18.7501 6.97498ZM19.8751 19.5C19.8751 20.115 19.3651 20.625 18.7501 20.625C18.1351 20.625 17.6251 20.115 17.6251 19.5V12C17.6251 11.385 18.1351 10.875 18.7501 10.875C19.3651 10.875 19.8751 11.385 19.8751 12V19.5Z",
-      "M23.085 5.175H14.415C13.815 5.175 13.335 4.695 13.335 4.095C13.335 3.495 13.815 3 14.415 3H23.085C23.685 3 24.165 3.48 24.165 4.08C24.165 4.68 23.685 5.175 23.085 5.175Z",
-    ],
-  },
-];
+import { calculateBookingTotals } from "../../utils/booking";
 
 function CustomerDoctorDetail() {
   const { doctorId } = useParams<{ doctorId: string }>();
@@ -69,7 +36,6 @@ function CustomerDoctorDetail() {
   } = useDoctorAvailability(parsedDoctorId);
   const { mutate: reserveBooking, isPending: isReserving } = useReserveBooking();
 
-  const hasDoctor = !isLoading && !isError && Boolean(doctor);
   const backTo =
     doctor?.hospital?.id && doctor?.specialist?.id
       ? `/customer/hospital/details/${doctor.hospital.id}/${doctor.specialist.id}`
@@ -121,7 +87,7 @@ function CustomerDoctorDetail() {
       },
       {
         onSuccess: (transaction) => {
-          navigate(`/customer/checkout/${transaction.booking_code}`);
+          navigate(`/booking/${transaction.booking_code}`);
         },
         onError: (error: AxiosError<ApiErrorResponse>) => {
           const { message, errors: fieldErrors } = error.response?.data || {};
@@ -150,7 +116,6 @@ function CustomerDoctorDetail() {
           title="Doctor Details"
           backTo={backTo}
           backLabel={backLabel}
-          overlay={hasDoctor}
           useHistoryBack
         />
         <main className="flex flex-col flex-1">
@@ -168,355 +133,326 @@ function CustomerDoctorDetail() {
               </Link>
             </div>
           ) : (
-            <>
-              <div
-                id="Thumbnail"
-                className="relative flex flex-col w-full h-[622px] overflow-hidden brand-gradient-navy"
-              >
-                <div className="absolute transform -translate-x-1/2 left-1/2 top-[134px] flex w-[365px] h-[326px] overflow-hidden mx-auto">
-                  <img
-                    src={doctor.photo}
-                    className="size-full object-contain object-top"
-                    alt={doctor.name}
-                  />
-                </div>
-                <div className="brand-card-navy relative z-10 flex flex-col min-h-[189px] p-4 gap-4 mx-5 mb-5 mt-auto">
-                  <div className="flex items-center gap-[10px]">
-                    <div className="flex flex-col gap-[6px] min-w-0 flex-1">
-                      <h2 className="font-bold text-xl text-brand-white">
-                        {doctor.name}
-                      </h2>
-                      <div className="flex items-center gap-1 text-nowrap min-w-0">
+            (() => {
+              const { subTotal, taxTotal, grandTotal } = calculateBookingTotals(
+                doctor.specialist.price
+              );
+              return (
+                <>
+                  <div className="brand-card-glass flex flex-col p-4 gap-4 mx-5">
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-[72px] rounded-2xl bg-brand-navy-surface border border-white/10 overflow-hidden shrink-0">
                         <img
-                          src="/assets/images/icons/stetoscop-grey.svg"
-                          className="flex size-5 shrink-0 brand-icon-on-dark"
-                          alt=""
+                          src={doctor.photo}
+                          className="size-full object-cover object-top"
+                          alt={doctor.name}
                         />
-                        <p className="font-semibold text-lg text-brand-muted truncate">
-                          {doctor.specialist.name}
-                        </p>
                       </div>
-                    </div>
-                    <RatingBadge value="5.0" />
-                  </div>
-                  <DoctorMetaStats
-                    yoe={doctor.yoe}
-                    gender={doctor.gender}
-                    boxed
-                  />
-                </div>
-              </div>
-              <div className="flex flex-col w-full py-6 px-5 gap-6">
-                <BookingSteps currentStep={1} />
-                <div id="Choose-Date" className="flex flex-col gap-6">
-                  {isLoadingAvailability ? (
-                    <p className="text-sm font-medium text-brand-muted">
-                      Loading schedule...
-                    </p>
-                  ) : isErrorAvailability || !availability ? (
-                    <p
-                      role="alert"
-                      className="text-sm font-medium text-brand-danger"
-                    >
-                      Failed to load schedule.
-                    </p>
-                  ) : (
-                    <>
-                      <div className="flex flex-col gap-4">
-                        <h2 className="font-bold text-brand-white">
-                          Choose Date
+                      <div className="flex flex-col gap-[6px] min-w-0 flex-1">
+                        <h2 className="font-bold text-xl text-brand-white truncate">
+                          {doctor.name}
                         </h2>
-                        <div className="grid grid-cols-3 gap-3">
-                          {Object.keys(availability).map((formattedDate) => {
-                            const { dayMonth, weekday } =
-                              formatSlotDate(formattedDate);
-                            const isSelected = activeDate === formattedDate;
-                            const isSoldOut = !availability[formattedDate]?.length;
-
-                            return (
-                              <label
-                                key={formattedDate}
-                                className={`brand-focus-within-gold relative flex flex-col items-center justify-center text-center rounded-xl border-2 py-4 px-2 gap-1 transition-300 ${
-                                  isSoldOut
-                                    ? "bg-brand-navy-deep border-brand-subtle"
-                                    : isSelected
-                                      ? "bg-brand-gold-soft border-brand-gold cursor-pointer"
-                                      : "bg-brand-navy-surface border-brand-control cursor-pointer"
-                                }`}
-                              >
-                                <input
-                                  type="radio"
-                                  name="date"
-                                  className="absolute -z-10 opacity-0"
-                                  checked={isSelected}
-                                  disabled={isSoldOut}
-                                  onChange={() => {
-                                    setSelectedDate(formattedDate);
-                                    setSelectedTime(null);
-                                    setBookingError(null);
-                                  }}
-                                />
-                                <p
-                                  className={`font-bold text-lg transition-300 ${
-                                    isSoldOut
-                                      ? "text-brand-muted"
-                                      : isSelected
-                                        ? "text-brand-gold"
-                                        : "text-brand-white"
-                                  }`}
-                                >
-                                  {dayMonth}
-                                </p>
-                                <p
-                                  className={`font-semibold text-sm leading-none ${
-                                    isSelected
-                                      ? "text-brand-white"
-                                      : "text-brand-muted"
-                                  }`}
-                                >
-                                  {isSoldOut ? "Soldout" : weekday}
-                                </p>
-                              </label>
-                            );
-                          })}
+                        <div className="flex items-center gap-1 text-nowrap min-w-0">
+                          <img
+                            src="/assets/images/icons/stetoscop-grey.svg"
+                            className="flex size-5 shrink-0 brand-icon-on-dark"
+                            alt=""
+                          />
+                          <p className="font-semibold text-sm text-brand-muted truncate">
+                            {doctor.specialist.name}
+                          </p>
                         </div>
                       </div>
-                      {activeDate && (
-                        <div className="flex flex-col gap-4">
-                          <h2 className="font-bold text-brand-white">
-                            Choose Time
-                          </h2>
-                          <div className="grid grid-cols-3 gap-3">
-                            {availableTimes.map((time) => {
-                              const isAvailable = Boolean(
-                                availability[activeDate]?.includes(time)
-                              );
-                              const isSelected = activeTime === time;
+                      <RatingBadge value="5.0" />
+                    </div>
+                    <DoctorMetaStats
+                      yoe={doctor.yoe}
+                      gender={doctor.gender}
+                      boxed
+                    />
+                  </div>
+                  <div className="flex flex-col w-full py-5 px-5 gap-6">
+                    <BookingSteps currentStep={1} />
+                    <div id="Choose-Date" className="flex flex-col gap-6">
+                      {isLoadingAvailability ? (
+                        <p className="text-sm font-medium text-brand-muted">
+                          Loading schedule...
+                        </p>
+                      ) : isErrorAvailability || !availability ? (
+                        <p
+                          role="alert"
+                          className="text-sm font-medium text-brand-danger"
+                        >
+                          Failed to load schedule.
+                        </p>
+                      ) : (
+                        <>
+                          <div className="flex flex-col gap-4">
+                            <h2 className="font-bold text-brand-white">
+                              Choose Date
+                            </h2>
+                            <div className="grid grid-cols-3 gap-3">
+                              {Object.keys(availability).map((formattedDate) => {
+                                const { dayMonth, weekday } =
+                                  formatSlotDate(formattedDate);
+                                const isSelected = activeDate === formattedDate;
+                                const isSoldOut =
+                                  !availability[formattedDate]?.length;
 
-                              return (
-                                <label
-                                  key={time}
-                                  className={`brand-focus-within-gold relative flex flex-col items-center justify-center text-center rounded-xl border-2 py-4 px-2 gap-1 transition-300 ${
-                                    !isAvailable
-                                      ? "bg-brand-navy-deep border-brand-subtle"
-                                      : isSelected
-                                        ? "bg-brand-gold-soft border-brand-gold cursor-pointer"
-                                        : "bg-brand-navy-surface border-brand-control cursor-pointer"
-                                  }`}
-                                >
-                                  <input
-                                    type="radio"
-                                    name="time"
-                                    value={time}
-                                    className="absolute -z-10 opacity-0"
-                                    checked={isSelected}
-                                    disabled={!isAvailable}
-                                    onChange={() => {
-                                      setSelectedTime(time);
-                                      setBookingError(null);
-                                    }}
-                                  />
-                                  <div
-                                    className={`flex items-center gap-1 transition-300 ${
-                                      !isAvailable
-                                        ? "text-brand-muted"
+                                return (
+                                  <label
+                                    key={formattedDate}
+                                    className={`brand-focus-within-gold relative flex flex-col items-center justify-center text-center rounded-xl border-2 py-4 px-2 gap-1 transition-300 ${
+                                      isSoldOut
+                                        ? "bg-brand-navy-deep border-brand-subtle"
                                         : isSelected
-                                          ? "text-brand-gold"
-                                          : "text-brand-white"
+                                          ? "bg-brand-gold-soft border-brand-gold cursor-pointer"
+                                          : "bg-brand-navy-surface border-brand-control cursor-pointer"
                                     }`}
                                   >
-                                    <svg
-                                      width="18"
-                                      height="18"
-                                      viewBox="0 0 18 18"
-                                      fill="none"
-                                      className="size-[18px] shrink-0"
-                                      aria-hidden="true"
+                                    <input
+                                      type="radio"
+                                      name="date"
+                                      className="absolute -z-10 opacity-0"
+                                      checked={isSelected}
+                                      disabled={isSoldOut}
+                                      onChange={() => {
+                                        setSelectedDate(formattedDate);
+                                        setSelectedTime(null);
+                                        setBookingError(null);
+                                      }}
+                                    />
+                                    <p
+                                      className={`font-bold text-lg transition-300 ${
+                                        isSoldOut
+                                          ? "text-brand-muted"
+                                          : isSelected
+                                            ? "text-brand-gold"
+                                            : "text-brand-white"
+                                      }`}
                                     >
-                                      <path
-                                        d="M16.5 9C16.5 13.14 13.14 16.5 9 16.5C4.86 16.5 1.5 13.14 1.5 9C1.5 4.86 4.86 1.5 9 1.5C13.14 1.5 16.5 4.86 16.5 9Z"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                      />
-                                      <path
-                                        d="M11.7824 11.3853L9.45741 9.99781C9.05241 9.75781 8.72241 9.18031 8.72241 8.70781V5.63281"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                      />
-                                    </svg>
-                                    <p className="font-bold">{time}</p>
-                                  </div>
-                                  <p
-                                    className={`font-semibold text-sm leading-none transition-300 ${
-                                      !isAvailable
-                                        ? "text-brand-muted"
-                                        : isSelected
+                                      {dayMonth}
+                                    </p>
+                                    <p
+                                      className={`font-semibold text-sm leading-none ${
+                                        isSelected
                                           ? "text-brand-white"
-                                          : "text-brand-success"
-                                    }`}
-                                  >
-                                    {isAvailable ? "Available" : "Soldout"}
-                                  </p>
-                                </label>
-                              );
-                            })}
+                                          : "text-brand-muted"
+                                      }`}
+                                    >
+                                      {isSoldOut ? "Soldout" : weekday}
+                                    </p>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          </div>
+                          {activeDate && (
+                            <div className="flex flex-col gap-4">
+                              <h2 className="font-bold text-brand-white">
+                                Choose Time
+                              </h2>
+                              <div className="grid grid-cols-3 gap-3">
+                                {availableTimes.map((time) => {
+                                  const isAvailable = Boolean(
+                                    availability[activeDate]?.includes(time)
+                                  );
+                                  const isSelected = activeTime === time;
+
+                                  return (
+                                    <label
+                                      key={time}
+                                      className={`brand-focus-within-gold relative flex flex-col items-center justify-center text-center rounded-xl border-2 py-4 px-2 gap-1 transition-300 ${
+                                        !isAvailable
+                                          ? "bg-brand-navy-deep border-brand-subtle"
+                                          : isSelected
+                                            ? "bg-brand-gold-soft border-brand-gold cursor-pointer"
+                                            : "bg-brand-navy-surface border-brand-control cursor-pointer"
+                                      }`}
+                                    >
+                                      <input
+                                        type="radio"
+                                        name="time"
+                                        value={time}
+                                        className="absolute -z-10 opacity-0"
+                                        checked={isSelected}
+                                        disabled={!isAvailable}
+                                        onChange={() => {
+                                          setSelectedTime(time);
+                                          setBookingError(null);
+                                        }}
+                                      />
+                                      <div
+                                        className={`flex items-center gap-1 transition-300 ${
+                                          !isAvailable
+                                            ? "text-brand-muted"
+                                            : isSelected
+                                              ? "text-brand-gold"
+                                              : "text-brand-white"
+                                        }`}
+                                      >
+                                        <svg
+                                          width="18"
+                                          height="18"
+                                          viewBox="0 0 18 18"
+                                          fill="none"
+                                          className="size-[18px] shrink-0"
+                                          aria-hidden="true"
+                                        >
+                                          <path
+                                            d="M16.5 9C16.5 13.14 13.14 16.5 9 16.5C4.86 16.5 1.5 13.14 1.5 9C1.5 4.86 4.86 1.5 9 1.5C13.14 1.5 16.5 4.86 16.5 9Z"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                          />
+                                          <path
+                                            d="M11.7824 11.3853L9.45741 9.99781C9.05241 9.75781 8.72241 9.18031 8.72241 8.70781V5.63281"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                          />
+                                        </svg>
+                                        <p className="font-bold">{time}</p>
+                                      </div>
+                                      <p
+                                        className={`font-semibold text-sm leading-none transition-300 ${
+                                          !isAvailable
+                                            ? "text-brand-muted"
+                                            : isSelected
+                                              ? "text-brand-white"
+                                              : "text-brand-success"
+                                        }`}
+                                      >
+                                        {isAvailable ? "Available" : "Soldout"}
+                                      </p>
+                                    </label>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+                          {bookingError && (
+                            <div
+                              role="alert"
+                              className="brand-badge-danger rounded-2xl border border-brand-subtle p-4 text-sm font-semibold"
+                            >
+                              {bookingError}
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                    <Link
+                      to={`/customer/hospital/details/${doctor.hospital.id}/${doctor.specialist.id}`}
+                      className="brand-focus-gold rounded-[20px]"
+                    >
+                      <div className="brand-card-glass flex items-center p-4 gap-3">
+                        <div className="flex size-16 rounded-2xl bg-brand-navy-surface border border-white/10 overflow-hidden shrink-0">
+                          <img
+                            src={doctor.hospital.photo}
+                            className="size-full object-cover"
+                            alt={doctor.hospital.name}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-[6px] min-w-0 flex-1 overflow-hidden">
+                          <p className="font-bold text-brand-white truncate">
+                            {doctor.hospital.name}
+                          </p>
+                          <div className="flex items-center gap-1 text-nowrap min-w-0">
+                            <img
+                              src="/assets/images/icons/location-grey.svg"
+                              className="flex size-5 shrink-0 brand-icon-on-dark"
+                              alt=""
+                            />
+                            <p className="font-semibold text-sm text-brand-muted truncate">
+                              {doctor.hospital.city} ({doctor.hospital.post_code})
+                            </p>
                           </div>
                         </div>
-                      )}
-                      {bookingError && (
-                        <div
-                          role="alert"
-                          className="brand-badge-danger rounded-2xl border border-brand-subtle p-4 text-sm font-semibold"
-                        >
-                          {bookingError}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-                <Link
-                  to={`/customer/hospital/details/${doctor.hospital.id}/${doctor.specialist.id}`}
-                  className="brand-focus-gold rounded-[20px]"
-                >
-                  <div className="brand-card-glass flex items-center p-4 gap-3">
-                    <div className="flex size-16 rounded-2xl bg-brand-navy-surface border border-white/10 overflow-hidden shrink-0">
-                      <img
-                        src={doctor.hospital.photo}
-                        className="size-full object-cover"
-                        alt={doctor.hospital.name}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-[6px] min-w-0 flex-1 overflow-hidden">
-                      <p className="font-bold text-brand-white truncate">
-                        {doctor.hospital.name}
+                        <span className="font-bold text-xs text-brand-gold text-nowrap shrink-0">
+                          View Hospital
+                        </span>
+                      </div>
+                    </Link>
+                    <div className="brand-card-glass flex flex-col p-5 gap-2">
+                      <h2 className="font-bold text-lg leading-none text-brand-white">
+                        About Doctor
+                      </h2>
+                      <p className="font-medium leading-[1.6em] text-brand-muted">
+                        {doctor.about}
                       </p>
-                      <div className="flex items-center gap-1 text-nowrap min-w-0">
-                        <img
-                          src="/assets/images/icons/location-grey.svg"
-                          className="flex size-5 shrink-0 brand-icon-on-dark"
-                          alt=""
-                        />
-                        <p className="font-semibold text-sm text-brand-muted truncate">
-                          {doctor.hospital.city} ({doctor.hospital.post_code})
+                    </div>
+                  </div>
+                  <div
+                    id="Bottom-Bar"
+                    className="flex relative w-full h-[141px] mt-3"
+                  >
+                    <div className="brand-surface-navy-card fixed z-30 bottom-0 flex flex-col w-full max-w-[640px] px-5 py-6 border-t border-brand-subtle gap-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex flex-col gap-0.5 min-w-0">
+                          <p className="font-semibold text-sm text-brand-white leading-none">
+                            Total (incl. 11% tax)
+                          </p>
+                          <p className="font-medium text-xs text-brand-muted leading-none">
+                            Rp {subTotal.toLocaleString("id-ID")} + Rp{" "}
+                            {taxTotal.toLocaleString("id-ID")} tax
+                          </p>
+                        </div>
+                        <p className="font-bold text-xl text-brand-gold text-nowrap">
+                          Rp {grandTotal.toLocaleString("id-ID")}
                         </p>
                       </div>
-                    </div>
-                    <span className="font-bold text-xs text-brand-gold text-nowrap shrink-0">
-                      View Hospital
-                    </span>
-                  </div>
-                </Link>
-                <div className="brand-card-glass flex flex-col p-5 gap-2">
-                  <h2 className="font-bold text-lg leading-none text-brand-white">
-                    About Doctor
-                  </h2>
-                  <p className="font-medium leading-[1.6em] text-brand-muted">
-                    {doctor.about}
-                  </p>
-                </div>
-                <div className="flex flex-col gap-4">
-                  <h2 className="font-bold text-lg text-brand-white">
-                    Why Choose Me
-                  </h2>
-                  <div className="grid grid-cols-2 gap-4">
-                    {WHY_CHOOSE_ITEMS.map((item) => (
-                      <div
-                        key={item.title}
-                        className="brand-card-glass flex flex-col items-center text-center py-6 px-4 gap-4"
+                      <button
+                        type="button"
+                        onClick={handleContinue}
+                        disabled={!activeDate || !activeTime || isReserving}
+                        className="brand-btn brand-btn-primary w-full h-[56px] text-lg"
                       >
+                        <span>
+                          {isReserving
+                            ? "Locking Slot..."
+                            : !activeDate || !activeTime
+                              ? "Choose Date & Time"
+                              : "Lock Slot & Pay"}
+                        </span>
                         <svg
-                          width="37"
-                          height="36"
-                          viewBox="0 0 37 36"
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
                           fill="none"
-                          className="size-9 shrink-0 text-brand-gold"
+                          className="size-6 shrink-0"
                           aria-hidden="true"
                         >
-                          {item.paths.map((d) => (
-                            <path key={d} d={d} fill="currentColor" />
-                          ))}
+                          <path
+                            d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M8.5 12H14.5"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M12.5 15L15.5 12L12.5 9"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
                         </svg>
-                        <div className="flex flex-col gap-0.5">
-                          <p className="font-bold text-lg text-brand-white">
-                            {item.title}
-                          </p>
-                          <p className="font-medium text-sm text-brand-muted leading-none">
-                            {item.subtitle}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <div id="Bottom-Bar" className="flex relative w-full h-[141px] mt-3">
-                <div className="brand-surface-navy-card fixed z-30 bottom-0 flex flex-col w-full max-w-[640px] px-5 py-6 border-t border-brand-subtle gap-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1 text-nowrap">
-                      <img
-                        src="/assets/images/icons/ticket-expired-grey.svg"
-                        className="flex size-5 shrink-0 brand-icon-on-dark"
-                        alt=""
-                      />
-                      <p className="font-semibold text-brand-muted leading-none">
-                        Price:
-                      </p>
+                      </button>
                     </div>
-                    <p className="font-bold text-xl text-brand-gold">
-                      Rp {doctor.specialist.price.toLocaleString("id")}
-                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleContinue}
-                    disabled={!activeDate || !activeTime || isReserving}
-                    className="brand-btn brand-btn-primary w-full h-[56px] text-lg"
-                  >
-                    <span>
-                      {isReserving
-                        ? "Locking Slot..."
-                        : !activeDate || !activeTime
-                          ? "Choose Date & Time"
-                          : "Continue Payment"}
-                    </span>
-                    <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      className="size-6 shrink-0"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M8.5 12H14.5"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M12.5 15L15.5 12L12.5 9"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </>
+                </>
+              );
+            })()
           )}
         </main>
       </div>
