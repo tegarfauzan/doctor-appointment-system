@@ -61,9 +61,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     try {
       await authService.logout();
       setUser(null);
-      navigate("/", { replace: true });
+      navigate("/admin/login", { replace: true });
     } catch (error) {
       console.error("Logout failed", error);
+      throw error;
     }
   };
 

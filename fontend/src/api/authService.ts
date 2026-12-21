@@ -1,7 +1,6 @@
 import apiClient from "./axiosConfig";
 import { User } from "../types/types";
 import { AxiosError } from "axios"; 
-import csrfClient from "./csrfClient";
 
 export const authService = {
   fetchUser: async (): Promise<User | null> => {
@@ -18,9 +17,6 @@ export const authService = {
 
   login: async (email: string, password: string): Promise<User> => {
     try { 
-       
-      await csrfClient.get("/sanctum/csrf-cookie");
-
       const { data } = await apiClient.post(
         "/login",
         { email, password },
@@ -35,12 +31,13 @@ export const authService = {
   }, 
 
   logout: async (): Promise<void> => {
-      try {
-        await apiClient.post("/logout"); 
-
-        window.location.href = "/";
-      } catch (error) {
-        console.error("Logout failed", error);
+    try {
+      await apiClient.post("/logout");
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        throw new Error(error.response?.data?.message || "Logout failed.");
       }
-    },
+      throw new Error("Unexpected error. Please try again.");
+    }
+  },
 };

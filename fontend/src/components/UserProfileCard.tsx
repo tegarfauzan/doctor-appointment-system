@@ -1,13 +1,21 @@
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 
 const UserProfileCard = () => {
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
   const handleLogout = async () => {
-    await logout();
-    navigate("/login");
+    setLogoutError(null);
+    setIsLoggingOut(true);
+    try {
+      await logout();
+    } catch (error) {
+      setLogoutError(error instanceof Error ? error.message : "Logout failed.");
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   if(!user) return <p>Loading user not found...</p>;
@@ -33,8 +41,19 @@ const UserProfileCard = () => {
           {user.roles?.join(", ")}
 
         </p>
+        {logoutError && (
+          <p role="alert" className="text-xs font-semibold text-monday-red leading-none">
+            {logoutError}
+          </p>
+        )}
       </div>
-      <button onClick={handleLogout} className="flex w-6">
+      <button
+        type="button"
+        onClick={handleLogout}
+        disabled={isLoggingOut}
+        aria-label="Log out"
+        className="flex w-6"
+      >
         <img
           src="/assets/images/icons/logout.svg"
           className="flex size-6 shrink-0"
