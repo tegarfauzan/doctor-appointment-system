@@ -1,5 +1,6 @@
 interface BookingStepsProps {
   currentStep: 1 | 2 | 3;
+  step3Label?: string;
 }
 
 const STEPS = [
@@ -8,7 +9,10 @@ const STEPS = [
   { step: 3, label: "Confirmed" },
 ] as const;
 
-function BookingSteps({ currentStep }: BookingStepsProps) {
+function BookingSteps({
+  currentStep,
+  step3Label = "Confirmed",
+}: BookingStepsProps) {
   return (
     <ol
       aria-label="Booking progress"
@@ -63,7 +67,7 @@ function BookingSteps({ currentStep }: BookingStepsProps) {
                     : "text-brand-muted"
               }`}
             >
-              {label}
+              {step === 3 ? step3Label : label}
             </span>
           </li>
         );

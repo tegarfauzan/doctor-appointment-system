@@ -117,15 +117,10 @@ export const useReserveBooking = () => {
         removeSavedBookingCode(payload.replace_booking_code);
       }
       if (transaction.booking_code) {
-        saveBookingCode(transaction.booking_code);
-        setPendingBookingCodeForDoctor(
-          payload.doctor_id,
-          transaction.booking_code
-        );
-        queryClient.setQueryData(
-          ["my-order", transaction.booking_code],
-          transaction
-        );
+        const normalizedCode = transaction.booking_code.trim().toUpperCase();
+        saveBookingCode(normalizedCode);
+        setPendingBookingCodeForDoctor(payload.doctor_id, normalizedCode);
+        queryClient.setQueryData(["my-order", normalizedCode], transaction);
       }
       queryClient.invalidateQueries({ queryKey: ["my-orders"] });
       queryClient.invalidateQueries({
@@ -167,12 +162,15 @@ export const useSubmitGuestBooking = () => {
       return response.data;
     },
     onSuccess: (transaction, { bookingCode }) => {
+      const normalizedCode = (transaction.booking_code ?? bookingCode)
+        .trim()
+        .toUpperCase();
       clearPendingBookingCodeForDoctor(transaction.doctor_id);
-      if (transaction.booking_code) {
-        saveBookingCode(transaction.booking_code);
+      if (normalizedCode) {
+        saveBookingCode(normalizedCode);
+        queryClient.setQueryData(["my-order", normalizedCode], transaction);
       }
       queryClient.invalidateQueries({ queryKey: ["my-orders"] });
-      queryClient.setQueryData(["my-order", bookingCode], transaction);
       queryClient.invalidateQueries({ queryKey: ["doctor-availability"] });
     },
   });
@@ -220,11 +218,9 @@ export const useLookupBooking = () => {
     },
     onSuccess: (transaction) => {
       if (transaction.booking_code) {
-        saveBookingCode(transaction.booking_code);
-        queryClient.setQueryData(
-          ["my-order", transaction.booking_code],
-          transaction
-        );
+        const normalizedCode = transaction.booking_code.trim().toUpperCase();
+        saveBookingCode(normalizedCode);
+        queryClient.setQueryData(["my-order", normalizedCode], transaction);
       }
       queryClient.invalidateQueries({ queryKey: ["my-orders"] });
     },

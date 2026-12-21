@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getOrderStatusBadge, isExpiredPendingOrder } from "../utils/booking";
+import {
+  calculateBookingTotals,
+  getOrderStatusBadge,
+  isExpiredPendingOrder,
+} from "../utils/booking";
 import {
   clearPendingBookingCodeForDoctor,
   getPendingBookingCodeForDoctor,
@@ -71,6 +75,29 @@ describe("booking utils", () => {
       isExpiredPendingOrder({ status: "Waiting", expires_at: null }, nowMs)
     ).toBe(false);
   });
+  it("calculates booking totals with 11% tax rounding and clamps invalid prices", () => {
+    expect(calculateBookingTotals(250000)).toEqual({
+      subTotal: 250000,
+      taxTotal: 27500,
+      grandTotal: 277500,
+    });
+    expect(calculateBookingTotals(100005)).toEqual({
+      subTotal: 100005,
+      taxTotal: 11001,
+      grandTotal: 111006,
+    });
+    expect(calculateBookingTotals(0)).toEqual({
+      subTotal: 0,
+      taxTotal: 0,
+      grandTotal: 0,
+    });
+    expect(calculateBookingTotals(-50000)).toEqual({
+      subTotal: 0,
+      taxTotal: 0,
+      grandTotal: 0,
+    });
+  });
+
   it("formats slot dates in Asia/Jakarta and guards invalid input", () => {
     expect(formatSlotDate("2026-12-22")).toEqual({
       dayMonth: "22 Dec",

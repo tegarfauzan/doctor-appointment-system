@@ -39,6 +39,16 @@ export const STATUS_BADGE: Record<
   Rejected: { label: "Rejected", className: "brand-badge-danger" },
 };
 
+export function calculateBookingTotals(price: number): {
+  subTotal: number;
+  taxTotal: number;
+  grandTotal: number;
+} {
+  const subTotal = Math.max(0, Math.round(price));
+  const taxTotal = Math.round(subTotal * 0.11);
+  return { subTotal, taxTotal, grandTotal: subTotal + taxTotal };
+}
+
 export function isExpiredPendingOrder(
   order: Pick<BookingTransaction, "status" | "expires_at">,
   nowMs = Date.now()
