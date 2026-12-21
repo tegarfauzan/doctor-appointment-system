@@ -18,9 +18,23 @@ class BookingTransactionController extends Controller
         $this->bookingTransactionService = $bookingTransactionService;
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $transactions = $this->bookingTransactionService->getAll();
+
+        if ($request->has('page') || $request->boolean('paginated')) {
+            return response()->json([
+                'data' => TransactionResource::collection($transactions->items()),
+                'meta' => [
+                    'current_page' => $transactions->currentPage(),
+                    'last_page' => $transactions->lastPage(),
+                    'per_page' => $transactions->perPage(),
+                    'total' => $transactions->total(),
+                    'approved_revenue' => $this->bookingTransactionService->getApprovedRevenue(),
+                ],
+            ]);
+        }
+
         return response()->json(TransactionResource::collection($transactions));
     }
 

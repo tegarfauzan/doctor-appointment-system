@@ -32,6 +32,11 @@ class BookingTransactionService
         return $this->bookingTransactionRepository->getAll();
     }
 
+    public function getApprovedRevenue(): int
+    {
+        return $this->bookingTransactionRepository->getApprovedRevenue();
+    }
+
     public function getAllForUser(int $userId)
     {
         return $this->bookingTransactionRepository->getAllForUser($userId);

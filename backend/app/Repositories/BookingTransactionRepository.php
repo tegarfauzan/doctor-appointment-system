@@ -15,6 +15,11 @@ class BookingTransactionRepository
             ->paginate(10);
     }
 
+    public function getApprovedRevenue(): int
+    {
+        return (int) BookingTransaction::where('status', 'Approved')->sum('grand_total');
+    }
+
     public function getAllForUser(int $userId)
     {
         return BookingTransaction::where('user_id', $userId)

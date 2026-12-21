@@ -9,7 +9,8 @@ class SpecialistRepository
 
     public function getAll(array $fields)
     {
-        return Specialist::select($fields)->withCount('doctors')->latest()->paginate(10);
+        // shortcut: returns full catalog without pagination; add pagination/search if specialists exceed ~200 rows.
+        return Specialist::select($fields)->withCount('doctors')->latest()->get();
 
         // select id, name, photo ...
 

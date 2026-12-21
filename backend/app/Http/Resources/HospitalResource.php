@@ -26,8 +26,8 @@ class HospitalResource extends JsonResource
             'post_code' => $this->post_code,
             'phone' => $this->phone,
 
-            'doctors_count' => $this->doctors->count(),
-            'specialists_count' => $this->specialists->count(),
+            'doctors_count' => $this->doctors_count ?? $this->doctors->count(),
+            'specialists_count' => $this->specialists_count ?? $this->specialists->count(),
 
             'doctors' => DoctorResource::collection($this->whenLoaded('doctors')),
             'specialists' => SpecialistResource::collection($this->whenLoaded('specialists')),

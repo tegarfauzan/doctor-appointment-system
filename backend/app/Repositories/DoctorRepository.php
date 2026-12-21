@@ -8,7 +8,8 @@ class DoctorRepository
 {
     public function getAll(array $fields)
     {
-        return Doctor::select($fields)->with(['specialist', 'hospital'])->latest()->paginate(10);
+        // shortcut: returns full catalog without pagination; add pagination/search if doctors exceed ~200 rows.
+        return Doctor::select($fields)->with(['specialist', 'hospital'])->latest()->get();
     }
 
     public function getById(int $id, array $fields, bool $withRecentTransactions = false)
