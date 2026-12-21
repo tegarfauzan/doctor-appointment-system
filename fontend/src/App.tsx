@@ -122,6 +122,8 @@ function App() {
               <Route path="/admin/doctors/create" element={<AddDoctor />} />
               <Route path="/admin/doctors/edit/:id" element={<EditDoctor />} />
             </Route>
+
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AuthProvider>
       </BrowserRouter>
