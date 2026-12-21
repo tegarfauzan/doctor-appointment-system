@@ -1,61 +1,23 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useFetchTransactions } from "../../../hooks/useTransactions";
-import UserProfileCard from "../../../components/UserProfileCard";
+import AdminTopBar from "../../../components/AdminTopBar";
 import { formatDate } from "../../../utils/format";
 
 const TransactionList = () => {
-  const { data: transactions, isPending, isError } = useFetchTransactions();
+  const [page, setPage] = useState(1);
+  const { data: transactionsPage, isPending, isError } = useFetchTransactions(page);
+
+  const transactions = transactionsPage?.data ?? [];
+  const totalTransactions = transactionsPage?.meta.total ?? 0;
+  const lastPage = transactionsPage?.meta.last_page ?? 1;
 
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <div
-          id="Top-Bar"
-          className="flex items-center w-full gap-6 mt-[30px] mb-6"
-        >
-          <div className="flex items-center gap-6 h-[102px] bg-white w-full rounded-3xl p-[18px]">
-            <div className="flex flex-col gap-2 w-full">
-              <h1 className="font-bold text-2xl capitalize">
-                Manage Transactions
-              </h1>
-              <p className="flex items-center gap-1 font-semibold text-monday-gray text-lg leading-none">
-                View &amp; Update Your Transactions Here
-              </p>
-            </div>
-            <div className="flex items-center flex-nowrap gap-3">
-              <a href="#">
-                <div className="flex size-14 rounded-full bg-monday-gray-background items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/search-normal-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-              </a>
-              <a href="#">
-                <div className="flex size-14 rounded-full bg-monday-gray-background items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/notification-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-              </a>
-              <div className="relative w-fit">
-                <div className="flex size-14 rounded-full bg-monday-lime-green items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/help-desk-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-                <p className="absolute transform -translate-x-1/2 left-1/2 -bottom-2 rounded-[20px] py-1 px-2 bg-monday-black text-white w-fit font-extrabold text-[8px]">
-                  24/7
-                </p>
-              </div>
-            </div>
-          </div>
-          <UserProfileCard />
-        </div>
+        <AdminTopBar
+          title="Manage Transactions"
+          subtitle="View & Update Your Transactions Here"
+        />
         <main className="flex flex-col gap-5 flex-1">
           <section className="flex flex-col gap-6 flex-1 rounded-[20px] p-5 px-0 bg-white">
             <div id="Header" className="flex items-center justify-between px-5">
@@ -67,7 +29,7 @@ const TransactionList = () => {
                     className="size-5"
                     alt="icon"
                   />
-                  {transactions?.length ?? 0} Total Transactions
+                  {totalTransactions} Total Transactions
                 </p>
               </div>
             </div>
@@ -83,7 +45,10 @@ const TransactionList = () => {
               ) : transactions && transactions.length > 0 ? (
                 <div className="flex flex-col gap-5">
                   {transactions.map((transaction) => (
-                    <div className="card flex flex-col gap-5 p-4 rounded-2xl border border-monday-stroke">
+                    <div
+                      key={transaction.id}
+                      className="card flex flex-col gap-5 p-4 rounded-2xl border border-monday-stroke"
+                    >
                       <div className="flex items-center justify-between gap-5">
                         <div className="flex items-center gap-4 w-full">
                           <div className="flex size-[92px] rounded-full bg-monday-background overflow-hidden shrink-0">
@@ -150,7 +115,7 @@ const TransactionList = () => {
                                 ? "bg-monday-red"
                                 : transaction.status === "Approved"
                                 ? "bg-monday-green"
-                                : "bg-gray-400"
+                                : "bg-monday-gray"
                             }`}
                           >
                             {transaction.status}
@@ -206,7 +171,7 @@ const TransactionList = () => {
               ) : (
                 <div
                   id="Empty-State"
-                  className="hidden flex flex-col flex-1 items-center justify-center rounded-[20px] border-dashed border-2 border-monday-stroke gap-8"
+                  className="flex flex-col flex-1 items-center justify-center rounded-[20px] border-dashed border-2 border-monday-stroke gap-8"
                 >
                   <img
                     src="/assets/images/icons/note-remove-grey.svg"
@@ -221,6 +186,29 @@ const TransactionList = () => {
                 </div>
               )}
             </div>
+            {lastPage > 1 && (
+              <div className="flex items-center justify-between gap-4 border-t border-monday-stroke p-5">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="btn btn-primary-opacity font-semibold disabled:bg-monday-stroke"
+                >
+                  Previous
+                </button>
+                <p className="font-semibold text-monday-gray">
+                  Page {page} of {lastPage}
+                </p>
+                <button
+                  type="button"
+                  disabled={page >= lastPage}
+                  onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
+                  className="btn btn-primary-opacity font-semibold disabled:bg-monday-stroke"
+                >
+                  Next
+                </button>
+              </div>
+            )}
           </section>
         </main>
       </div>

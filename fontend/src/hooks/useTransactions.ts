@@ -3,11 +3,24 @@ import apiClient from "../api/axiosConfig";
 import { AxiosError } from "axios";
 import { BookingTransaction } from "../types/types";
 
-export const useFetchTransactions = () => {
-  return useQuery<BookingTransaction[], AxiosError>({
-    queryKey: ["transactions"],
+export interface PaginatedTransactions {
+  data: BookingTransaction[];
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    approved_revenue: number;
+  };
+}
+
+export const useFetchTransactions = (page = 1) => {
+  return useQuery<PaginatedTransactions, AxiosError>({
+    queryKey: ["transactions", page],
     queryFn: async () => {
-      const response = await apiClient.get("/transactions");
+      const response = await apiClient.get("/transactions", {
+        params: { page },
+      });
       return response.data;
     },
     staleTime: 0,
@@ -20,8 +33,8 @@ export const useFetchTransaction = (id: number) => {
     return useQuery<BookingTransaction, AxiosError>({
       queryKey: ["transaction", id],
       queryFn: async () => {
-        const response = await apiClient.get(`/transactions/${id}`);
-        return response.data ?? [];
+      const response = await apiClient.get(`/transactions/${id}`);
+      return response.data;
       },
       enabled: !!id,
     });

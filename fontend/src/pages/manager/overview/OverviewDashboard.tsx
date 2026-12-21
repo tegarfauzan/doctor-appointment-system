@@ -3,75 +3,43 @@ import { useFetchDoctors } from "../../../hooks/useDoctors";
 import { useFetchSpecialists } from "../../../hooks/useSpecialists";
 import { useFetchHospitals } from "../../../hooks/useHospitals";
 import { Link } from "react-router-dom";
-import UserProfileCard from "../../../components/UserProfileCard";
+import AdminTopBar from "../../../components/AdminTopBar";
+import { formatDate } from "../../../utils/format";
 import React from "react";
 
 function OverviewDashboard() {
-  const { data: transactions } = useFetchTransactions();
+  const { data: transactionsPage } = useFetchTransactions(1);
   const { data: doctors } = useFetchDoctors();
   const { data: specialists } = useFetchSpecialists();
   const { data: hospitals } = useFetchHospitals();
 
-  const totalRevenue =
-    transactions?.reduce((acc, tx) => acc + tx.grand_total, 0) || 0;
+  const transactions = transactionsPage?.data ?? [];
+  const totalTransactions = transactionsPage?.meta.total ?? 0;
+  const totalRevenue = transactionsPage?.meta.approved_revenue ?? 0;
 
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <div
-          id="Top-Bar"
-          className="flex items-center w-full gap-6 mt-[30px] mb-6"
-        >
-          <div className="flex items-center gap-6 h-[102px] bg-white w-full rounded-3xl p-[18px]">
-            <div className="flex flex-col gap-2 w-full">
-              <h1 className="font-bold text-2xl capitalize">
-                Dashboard Overview
-              </h1>
-              <p className="flex items-center gap-1 font-semibold text-monday-gray text-lg leading-none">
-                <img
-                  src="/assets/images/icons/calendar-2-grey.svg"
-                  className="size-6 flex shrink-0"
-                  alt="icon"
-                />
-                Tue, 26 April 2025
-              </p>
-            </div>
-            <div className="flex items-center flex-nowrap gap-3">
-              <a href="#">
-                <div className="flex size-14 rounded-full bg-monday-gray-background items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/search-normal-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-              </a>
-              <a href="#">
-                <div className="flex size-14 rounded-full bg-monday-gray-background items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/notification-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-              </a>
-              <div className="relative w-fit">
-                <div className="flex size-14 rounded-full bg-monday-lime-green items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/help-desk-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-                <p className="absolute transform -translate-x-1/2 left-1/2 -bottom-2 rounded-[20px] py-1 px-2 bg-monday-black text-white w-fit font-extrabold text-[8px]">
-                  24/7
-                </p>
-              </div>
-            </div>
-          </div>
-          <UserProfileCard />
-        </div>
+        <AdminTopBar
+          title="Dashboard Overview"
+          subtitle={
+            <>
+              <img
+                src="/assets/images/icons/calendar-2-grey.svg"
+                className="size-6 flex shrink-0"
+                alt="icon"
+              />
+              {new Intl.DateTimeFormat("en-GB", {
+                weekday: "short",
+                day: "2-digit",
+                month: "long",
+                year: "numeric",
+                timeZone: "Asia/Jakarta",
+              }).format(new Date())}
+            </>
+          }
+        />
         <main className="flex flex-col gap-5 flex-1">
-          <section className="grid grid-cols-2 gap-5">
+          <section className="flex flex-col">
             <div className="flex flex-col rounded-3xl p-5 gap-8 blue-gradient">
               <div className="flex items-center gap-4">
                 <div className="flex size-14 rounded-full bg-monday-orange items-center justify-center">
@@ -89,27 +57,6 @@ function OverviewDashboard() {
                 </p>
                 <hr className="border-monday-stroke/20" />
                 <p className="font-medium text-lg text-white/60">
-                  Last Updated Today
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-col rounded-3xl p-5 gap-8 bg-white">
-              <div className="flex items-center gap-4">
-                <div className="flex size-14 rounded-full bg-monday-blue/10 items-center justify-center">
-                  <img
-                    src="/assets/images/icons/star-blue.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-                <p className="font-medium text-lg text-monday-gray">
-                  Total Testimonials
-                </p>
-              </div>
-              <div className="flex flex-col gap-3">
-                <p className="font-bold text-[36px]">320.500</p>
-                <hr className="border-monday-stroke" />
-                <p className="font-medium text-lg text-monday-gray">
                   Last Updated Today
                 </p>
               </div>
@@ -208,7 +155,7 @@ function OverviewDashboard() {
                 </div>
                 <div className="flex items-center justify-between px-5">
                   <p className="font-bold text-[36px]">
-                    {transactions?.length.toLocaleString("id")}
+                    {totalTransactions.toLocaleString("id")}
                   </p>
                   <p className="font-semibold text-lg text-monday-gray">
                     Last Updated Today
@@ -258,13 +205,7 @@ function OverviewDashboard() {
                               alt="icon"
                             />
                             <p className="font-semibold text-lg text-nowrap">
-                              {new Date(
-                                transaction.started_at
-                              ).toLocaleDateString("id-ID", {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric",
-                              })}
+                              {formatDate(transaction.started_at, "short")}
                             </p>
                           </div>
                           <div className="flex items-center gap-1 w-[210px] shrink-0">

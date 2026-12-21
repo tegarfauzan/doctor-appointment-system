@@ -1,12 +1,16 @@
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import {
   useFetchTransaction,
   useUpdateTransactionStatus,
 } from "../../../hooks/useTransactions";
 import { useState } from "react";
-import UserProfileCard from "../../../components/UserProfileCard";
+import AdminTopBar from "../../../components/AdminTopBar";
 import { formatDate } from "../../../utils/format";
 import { ImagePreviewModal } from "../../../components/ImagePreviewModal";
+import {
+  getGoogleMapsEmbedUrl,
+  getGoogleMapsSearchUrl,
+} from "../../../utils/maps";
 
 const TransactionDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -17,6 +21,9 @@ const TransactionDetails = () => {
   const [actionError, setActionError] = useState("");
 
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const mapEmbedUrl = transaction
+    ? getGoogleMapsEmbedUrl(transaction.doctor.hospital.name)
+    : null;
 
   const handleStatusChange = (newStatus: "Approved" | "Rejected") => {
     if (!transaction?.id) return;
@@ -37,62 +44,11 @@ const TransactionDetails = () => {
   return (
     <>
       <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-          <div
-            id="Top-Bar"
-            className="flex items-center w-full gap-6 mt-[30px] mb-6"
-          >
-            <div className="flex items-center gap-6 h-[102px] bg-white w-full rounded-3xl p-[18px]">
-              <div className="flex flex-col gap-2 w-full">
-                <h1 className="font-bold text-2xl capitalize">
-                  Transaction Details
-                </h1>
-                <Link
-                  to={`/admin/transactions/`}
-                  className="flex items-center gap-1 font-semibold text-monday-gray text-lg leading-none"
-                >
-                  <img
-                    src="/assets/images/icons/arrow-left-grey.svg"
-                    className="size-[18px] flex shrink-0"
-                    alt="icon"
-                  />
-                  Manage Transactions
-                </Link>
-              </div>
-              <div className="flex items-center flex-nowrap gap-3">
-                <a href="#">
-                  <div className="flex size-14 rounded-full bg-monday-gray-background items-center justify-center overflow-hidden">
-                    <img
-                      src="/assets/images/icons/search-normal-black.svg"
-                      className="size-6"
-                      alt="icon"
-                    />
-                  </div>
-                </a>
-                <a href="#">
-                  <div className="flex size-14 rounded-full bg-monday-gray-background items-center justify-center overflow-hidden">
-                    <img
-                      src="/assets/images/icons/notification-black.svg"
-                      className="size-6"
-                      alt="icon"
-                    />
-                  </div>
-                </a>
-                <div className="relative w-fit">
-                  <div className="flex size-14 rounded-full bg-monday-lime-green items-center justify-center overflow-hidden">
-                    <img
-                      src="/assets/images/icons/help-desk-black.svg"
-                      className="size-6"
-                      alt="icon"
-                    />
-                  </div>
-                  <p className="absolute transform -translate-x-1/2 left-1/2 -bottom-2 rounded-[20px] py-1 px-2 bg-monday-black text-white w-fit font-extrabold text-[8px]">
-                    24/7
-                  </p>
-                </div>
-              </div>
-            </div>
-            <UserProfileCard />
-          </div>
+          <AdminTopBar
+            title="Transaction Details"
+            backTo="/admin/transactions"
+            backLabel="Manage Transactions"
+          />
           <main className="flex flex-col gap-5 flex-1">
             {isPending ? (
               <p className="p-6 font-medium text-monday-gray">
@@ -172,7 +128,7 @@ const TransactionDetails = () => {
                     ? "bg-monday-red"
                     : transaction.status === "Approved"
                     ? "bg-monday-green"
-                    : "bg-gray-400"
+                    : "bg-monday-gray"
                 }`}
               >
                 {transaction.status}
@@ -428,7 +384,7 @@ const TransactionDetails = () => {
                     </div>
                   )}
                   {actionError && (
-                    <p className="text-red-500 text-sm">{actionError}</p>
+                    <p className="text-monday-red text-sm">{actionError}</p>
                   )}
                 </div>
               </section>
@@ -469,10 +425,23 @@ const TransactionDetails = () => {
                 </div>
                 <div className="w-full h-[290px] overflow-hidden rounded-3xl resize-none">
                   <div id="g-mapdisplay" className="size-full">
-                    <iframe
-                      className="size-full border-none"
-                      src={`https://www.google.com/maps/embed/v1/place?q=${transaction.doctor.hospital.name}&key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8`}
-                    ></iframe>
+                    {mapEmbedUrl ? (
+                      <iframe
+                        title={`Map of ${transaction.doctor.hospital.name}`}
+                        loading="lazy"
+                        className="size-full border-none"
+                        src={mapEmbedUrl}
+                      ></iframe>
+                    ) : (
+                      <a
+                        href={getGoogleMapsSearchUrl(transaction.doctor.hospital.name)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex size-full items-center justify-center font-semibold text-sm text-monday-blue"
+                      >
+                        Open in Google Maps
+                      </a>
+                    )}
                   </div>
                 </div>
                 <p className="font-semibold text-lg leading-[1.6em]">
