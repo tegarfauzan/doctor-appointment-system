@@ -1,4 +1,10 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useParams,
+} from "react-router-dom";
 import { AuthProvider } from "./providers/AuthProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ProtectedRoute from "./routes/ProtectedRoute";
@@ -21,12 +27,25 @@ import DoctorDetails from "./pages/manager/doctor/DoctorDetails";
 import TransactionList from "./pages/manager/transaction/TransactionList";
 import TransactionDetails from "./pages/manager/transaction/TransactionDetails";
 import Discover from "./pages/customer/Discover";
-import BrowseHospital from "./pages/customer/BrowseHospital";
 import CustomerHospitalDetails from "./pages/customer/CustomerHospitalDetails";
 import CustomerDoctorDetail from "./pages/customer/CustomerDoctorDetails";
-import CheckoutDoctor from "./pages/customer/CheckoutDoctor";
 import MyOrders from "./pages/customer/MyOrders";
-import MyOrderDetails from "./pages/customer/MyOrderDetails";
+import BookingDetails from "./pages/customer/BookingDetails";
+
+function SpecialistRedirect() {
+  const { specialistId } = useParams<{ specialistId: string }>();
+  const parsed = Number(specialistId);
+  const target =
+    Number.isInteger(parsed) && parsed > 0 ? `/?specialist=${parsed}` : "/";
+  return <Navigate to={target} replace />;
+}
+
+function BookingRedirect() {
+  const { bookingCode } = useParams<{ bookingCode?: string }>();
+  const normalized = (bookingCode ?? "").trim().toUpperCase();
+  const target = normalized ? `/booking/${normalized}` : "/customer/my-orders";
+  return <Navigate to={target} replace />;
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -54,7 +73,7 @@ function App() {
             />
             <Route
               path="/customer/discover/:specialistId/hospitals"
-              element={<BrowseHospital />}
+              element={<SpecialistRedirect />}
             />
             <Route
               path="/customer/hospital/details/:hospitalId/:specialistId?"
@@ -66,14 +85,14 @@ function App() {
             />
             <Route
               path="/customer/checkout/:bookingCode?"
-              element={<CheckoutDoctor />}
+              element={<BookingRedirect />}
             />
             <Route path="/customer/my-orders" element={<MyOrders />} />
             <Route
               path="/customer/my-orders/:bookingCode"
-              element={<MyOrderDetails />}
+              element={<BookingRedirect />}
             />
-            <Route path="/booking/:bookingCode" element={<MyOrderDetails />} />
+            <Route path="/booking/:bookingCode" element={<BookingDetails />} />
 
             <Route path="/admin/login" element={<LoginManager />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
