@@ -1,612 +1,393 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
 import { useFetchSpecialists } from "../../hooks/useSpecialists";
 import { useFetchDoctors } from "../../hooks/useDoctors";
 import { useFetchHospitals } from "../../hooks/useHospitals";
 import { useMyOrders } from "../../hooks/useBookings";
 import { isExpiredPendingOrder } from "../../utils/booking";
-import { formatRupiah } from "../../utils/format";
-import CustomerShell from "../../components/CustomerShell";
+import { Link } from "react-router-dom";
+import { SwiperSlide, Swiper } from "swiper/react";
 import SpecialistCard from "../../components/SpecialistCard";
-
-const PROTOCOL_STEPS = [
-  { index: "01", label: "Select" },
-  { index: "02", label: "Hold 15m" },
-  { index: "03", label: "Confirmed" },
-] as const;
+import CustomerMenuBar from "../../components/CustomerMenuBar";
+import RatingBadge from "../../components/RatingBadge";
 
 function DiscoverPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedSpecialistId, setSelectedSpecialistId] = useState<number | null>(
-    null
-  );
 
-  const {
-    data: specialists,
-    isLoading: isLoadingSpecialists,
-    isError: isErrorSpecialists,
-    refetch: refetchSpecialists,
-  } = useFetchSpecialists();
-  const {
-    data: doctors,
-    isLoading: isLoadingDoctors,
-    isError: isErrorDoctors,
-    refetch: refetchDoctors,
-  } = useFetchDoctors();
-  const {
-    data: hospitals,
-    isLoading: isLoadingHospitals,
-    isError: isErrorHospitals,
-    refetch: refetchHospitals,
-  } = useFetchHospitals();
+  const { data: specialists, isLoading: isLoadingSpecialists } =
+    useFetchSpecialists();
+  const { data: doctors, isLoading: isLoadingDoctors } = useFetchDoctors();
+  const { data: hospitals, isLoading: isLoadingHospitals } = useFetchHospitals();
   const { data: orders } = useMyOrders();
 
   const activePendingOrder = orders?.find(
     (order) => order.status === "Pending" && !isExpiredPendingOrder(order)
   );
-  const activePendingCode = activePendingOrder?.booking_code ?? null;
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-
-  const filteredSpecialists = useMemo(
-    () =>
-      specialists?.filter(
-        (specialist) =>
-          !normalizedQuery ||
-          specialist.name.toLowerCase().includes(normalizedQuery)
-      ) ?? [],
-    [specialists, normalizedQuery]
+  const filteredSpecialists = specialists?.filter(
+    (specialist) =>
+      !normalizedQuery ||
+      specialist.name.toLowerCase().includes(normalizedQuery)
   );
-
-  const searchFilteredDoctors = useMemo(
-    () =>
-      doctors?.filter(
-        (doctor) =>
-          !normalizedQuery ||
-          doctor.name.toLowerCase().includes(normalizedQuery) ||
-          (doctor.specialist?.name ?? "").toLowerCase().includes(normalizedQuery) ||
-          (doctor.hospital?.name ?? "").toLowerCase().includes(normalizedQuery) ||
-          (doctor.hospital?.city ?? "").toLowerCase().includes(normalizedQuery)
-      ) ?? [],
-    [doctors, normalizedQuery]
+  const filteredDoctors = doctors?.filter(
+    (doctor) =>
+      !normalizedQuery ||
+      doctor.name.toLowerCase().includes(normalizedQuery) ||
+      doctor.specialist.name.toLowerCase().includes(normalizedQuery) ||
+      doctor.hospital.name.toLowerCase().includes(normalizedQuery) ||
+      doctor.hospital.city.toLowerCase().includes(normalizedQuery)
   );
-
-  const filteredHospitals = useMemo(
-    () =>
-      hospitals?.filter(
-        (hospital) =>
-          !normalizedQuery ||
-          hospital.name.toLowerCase().includes(normalizedQuery) ||
-          hospital.city.toLowerCase().includes(normalizedQuery)
-      ) ?? [],
-    [hospitals, normalizedQuery]
-  );
-
-  const doctorSpecialties = useMemo(() => {
-    const map = new Map<number, { id: number; name: string; count: number }>();
-    for (const doctor of searchFilteredDoctors) {
-      const id = doctor.specialist_id ?? doctor.specialist?.id;
-      const name = doctor.specialist?.name;
-      if (typeof id !== "number" || !name) continue;
-      const existing = map.get(id);
-      if (existing) {
-        existing.count += 1;
-      } else {
-        map.set(id, { id, name, count: 1 });
-      }
-    }
-    return Array.from(map.values());
-  }, [searchFilteredDoctors]);
-
-  const activeSpecialistId = doctorSpecialties.some(
-    (specialty) => specialty.id === selectedSpecialistId
-  )
-    ? selectedSpecialistId
-    : null;
-
-  const visibleDoctors = useMemo(
-    () =>
-      activeSpecialistId === null
-        ? searchFilteredDoctors
-        : searchFilteredDoctors.filter(
-            (doctor) =>
-              (doctor.specialist_id ?? doctor.specialist?.id) ===
-              activeSpecialistId
-          ),
-    [searchFilteredDoctors, activeSpecialistId]
+  const filteredHospitals = hospitals?.filter(
+    (hospital) =>
+      !normalizedQuery ||
+      hospital.name.toLowerCase().includes(normalizedQuery) ||
+      hospital.city.toLowerCase().includes(normalizedQuery)
   );
 
   const isCatalogLoading =
     isLoadingSpecialists || isLoadingDoctors || isLoadingHospitals;
-  const hasCatalogError =
-    isErrorSpecialists || isErrorDoctors || isErrorHospitals;
-  const totalSearchMatches =
-    filteredSpecialists.length +
-    searchFilteredDoctors.length +
-    filteredHospitals.length;
+  const hasAnySearchMatch =
+    Boolean(filteredSpecialists?.length) ||
+    Boolean(filteredDoctors?.length) ||
+    Boolean(filteredHospitals?.length);
   const showEmptySearchState =
-    Boolean(normalizedQuery) &&
-    !isCatalogLoading &&
-    !hasCatalogError &&
-    totalSearchMatches === 0;
-
-  const showDepartmentsSection =
-    !normalizedQuery ||
-    isLoadingSpecialists ||
-    isErrorSpecialists ||
-    filteredSpecialists.length > 0;
-  const showDoctorsSection =
-    !normalizedQuery ||
-    isLoadingDoctors ||
-    isErrorDoctors ||
-    searchFilteredDoctors.length > 0;
-  const showHospitalsSection =
-    !normalizedQuery ||
-    isLoadingHospitals ||
-    isErrorHospitals ||
-    filteredHospitals.length > 0;
-
-  const handleResetSearch = () => {
-    setSearchQuery("");
-    setSelectedSpecialistId(null);
-  };
+    Boolean(normalizedQuery) && !isCatalogLoading && !hasAnySearchMatch;
 
   return (
-    <CustomerShell active="home" activePendingCode={activePendingCode}>
-      <section className="dossier-band-navy dossier-hero">
-        <div className="dossier-container">
-          <div className="dossier-hero-top">
-            <div className="dossier-hero-title">
-              <h1 className="dossier-h1">
-                Book <em>verified specialists</em> without an account.
-              </h1>
-              <p className="dossier-lead">
-                Compare upfront fees, hold a slot for 15 minutes, and track with
-                your BK- code.
-              </p>
-            </div>
-
-            <ol aria-label="Booking protocol" className="dossier-protocol-bar">
-              {PROTOCOL_STEPS.map((step, i) => (
-                <li key={step.index} className="dossier-protocol-bar-step">
-                  {i > 0 && <span aria-hidden="true">·</span>}
-                  <span className="dossier-protocol-bar-idx">{step.index}</span>
-                  <span>{step.label}</span>
-                </li>
-              ))}
-            </ol>
+    <div id="Mobile-Body" className="min-w-0 flex flex-col flex-1 bg-brand-navy-deep">
+      <div
+        id="Content-Container"
+        className="brand-surface-navy flex flex-col min-h-screen w-full max-w-[640px] mx-auto"
+      >
+        <div
+          id="Top-Nav"
+          className="flex items-center gap-3 h-[112px] w-full p-5 pt-8 bg-brand-navy"
+        >
+          <img
+            src="/assets/images/logos/logo-new.svg"
+            width={85}
+            height={85}
+            style={{ width: 64, height: 64 }}
+            className="rounded-full shrink-0"
+            alt="Bimore Care logo"
+          />
+          <div className="flex flex-col gap-1 min-w-0">
+            <p className="font-bold text-xl leading-none text-brand-white truncate">
+              Bimore Care
+            </p>
+            <p className="font-semibold text-sm leading-none text-brand-muted truncate">
+              Doctor Appointment
+            </p>
           </div>
-
-          <form
-            role="search"
-            className="dossier-search-form"
-            onSubmit={(e) => e.preventDefault()}
-          >
-            <div className="dossier-search">
+        </div>
+        <main className="flex flex-col flex-1">
+          <div className="flex px-5 mt-3">
+            <div className="brand-card-glass border-brand-control brand-focus-within-gold flex items-center gap-3 w-full h-12 px-4">
               <svg
+                width="24"
+                height="24"
                 viewBox="0 0 24 24"
                 fill="none"
-                className="dossier-search-icon"
+                className="size-5 shrink-0 text-brand-muted"
                 aria-hidden="true"
               >
                 <path
-                  d="M11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19Z"
+                  d="M11 20C15.9706 20 20 15.9706 20 11C20 6.02944 15.9706 2 11 2C6.02944 2 2 6.02944 2 11C2 15.9706 6.02944 20 11 20Z"
                   stroke="currentColor"
-                  strokeWidth="1.8"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
                 <path
-                  d="M21 21L16.65 16.65"
+                  d="M18.9299 20.6898C19.4599 22.2898 20.6699 22.4498 21.5999 21.0498C22.4499 19.7698 21.8899 18.7198 20.3499 18.7198C19.2099 18.7098 18.5699 19.5998 18.9299 20.6898Z"
                   stroke="currentColor"
-                  strokeWidth="1.8"
+                  strokeWidth="2"
                   strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
               </svg>
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Search physicians, specialties, hospitals, or cities"
-                placeholder="Search physician, specialty, hospital, or city..."
+                placeholder="Search doctors, specialists, or hospitals..."
+                className="w-full bg-brand-transparent font-semibold text-sm text-brand-white outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={handleResetSearch}
-                  className="dossier-search-clear"
+                  onClick={() => setSearchQuery("")}
+                  className="brand-focus-gold rounded-[4px] text-xs font-bold text-brand-muted shrink-0 cursor-pointer"
                 >
                   Clear
                 </button>
               )}
             </div>
-          </form>
-
-          <div className="dossier-hero-meta">
-            {!normalizedQuery ? (
-              <nav
-                aria-label="Directory sections"
-                className="dossier-quick-links"
-              >
-                <a href="#Browse-Specialist" className="dossier-quick-link">
-                  <span className="dossier-quick-idx">01</span>
-                  <span>
-                    Specialties
-                    {!isLoadingSpecialists &&
-                      !isErrorSpecialists &&
-                      ` (${filteredSpecialists.length})`}
-                  </span>
-                </a>
-                <a href="#Our-Doctor" className="dossier-quick-link">
-                  <span className="dossier-quick-idx">02</span>
-                  <span>
-                    Physicians
-                    {!isLoadingDoctors &&
-                      !isErrorDoctors &&
-                      ` (${searchFilteredDoctors.length})`}
-                  </span>
-                </a>
-                <a href="#Partner-Hospitals" className="dossier-quick-link">
-                  <span className="dossier-quick-idx">03</span>
-                  <span>
-                    Hospitals
-                    {!isLoadingHospitals &&
-                      !isErrorHospitals &&
-                      ` (${filteredHospitals.length})`}
-                  </span>
-                </a>
-              </nav>
-            ) : (
-              <>
-                <span>
-                  {isCatalogLoading
-                    ? "Searching directory..."
-                    : hasCatalogError && totalSearchMatches === 0
-                      ? "Some directory data could not be loaded."
-                      : `${totalSearchMatches} ${
-                          totalSearchMatches === 1 ? "match" : "matches"
-                        } for "${searchQuery.trim()}"`}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleResetSearch}
-                  className="dossier-btn--link-dark"
-                >
-                  Clear search
-                </button>
-              </>
-            )}
           </div>
 
-          {activePendingCode && (
-            <div className="dossier-ticket-strip">
-              <div className="dossier-mono" style={{ fontSize: "0.8125rem" }}>
-                <span className="text-brand-gold">Active hold:</span>{" "}
-                <strong className="text-brand-white">{activePendingCode}</strong>
-                {activePendingOrder?.doctor?.name
-                  ? ` · ${activePendingOrder.doctor.name}`
-                  : ""}
+          {activePendingOrder?.booking_code && (
+            <div
+              className="brand-badge-gold rounded-2xl border border-brand-gold p-4 mx-5 mt-3 flex items-center justify-between gap-3"
+              style={{ flexWrap: "wrap" }}
+            >
+              <div className="flex flex-col gap-1 min-w-0">
+                <p className="text-xs font-bold leading-none text-brand-gold">
+                  Unpaid Reservation · {activePendingOrder.booking_code}
+                </p>
+                {activePendingOrder.doctor?.name && (
+                  <p className="text-sm font-semibold leading-tight text-brand-white truncate">
+                    {activePendingOrder.doctor.name}
+                  </p>
+                )}
               </div>
               <Link
-                to={`/customer/checkout/${activePendingCode}`}
-                className="dossier-btn dossier-btn--primary dossier-btn--sm"
+                to={`/customer/checkout/${activePendingOrder.booking_code}`}
+                className="brand-btn brand-btn-primary text-xs font-bold text-nowrap"
               >
-                Resume Payment →
+                Resume Payment
               </Link>
             </div>
           )}
-        </div>
-      </section>
 
-      {showEmptySearchState ? (
-        <section className="dossier-band dossier-band-navy-alt">
-          <div className="dossier-container">
-            <div className="dossier-empty">
-              <p>
-                No specialties, physicians, or hospitals matched &ldquo;
-                {searchQuery.trim()}&rdquo;.
+          {!normalizedQuery && (
+            <div className="flex py-6 px-5">
+              <div className="brand-card-glass brand-gradient-navy flex flex-col w-full p-6 gap-4">
+                <span className="brand-badge brand-badge-gold w-fit">
+                  Trusted Medical Care
+                </span>
+                <div className="flex flex-col gap-2">
+                  <h1 className="font-bold text-2xl leading-tight text-brand-white">
+                    Book Specialist Doctors in Minutes
+                  </h1>
+                  <p className="text-sm font-medium text-brand-muted leading-[1.6em]">
+                    Choose a specialist or hospital, reserve your slot for 15 minutes, and track your visit easily.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .getElementById("Browse-Specialist")
+                      ?.scrollIntoView({ behavior: "smooth" })
+                  }
+                  className="brand-btn brand-btn-primary w-fit text-sm font-bold"
+                >
+                  Choose a Specialist
+                </button>
+              </div>
+            </div>
+          )}
+
+          {showEmptySearchState ? (
+            <div className="brand-card-glass flex flex-col items-center text-center mx-5 mt-5 p-5 gap-4">
+              <p className="text-sm font-semibold text-brand-muted">
+                No matching specialists, doctors, or hospitals found.
               </p>
               <button
                 type="button"
-                onClick={handleResetSearch}
-                className="dossier-btn dossier-btn--outline-dark"
+                onClick={() => setSearchQuery("")}
+                className="brand-btn brand-btn-primary text-sm"
               >
-                Reset Search
+                Clear Search
               </button>
             </div>
-          </div>
-        </section>
-      ) : (
-        <>
-          {showDepartmentsSection && (
-            <section
-              id="Browse-Specialist"
-              className="dossier-band dossier-band-navy-alt"
-            >
-              <div className="dossier-container">
-                <div className="dossier-section-head">
-                  <div className="dossier-section-title-group">
-                    <span className="dossier-eyebrow dossier-eyebrow--gold">
-                      01 / Specialties
-                    </span>
-                    <h2 className="dossier-h2">Browse by Specialty</h2>
-                  </div>
-                  <p className="dossier-section-note">
-                    Upfront consultation fees per specialty
-                  </p>
-                </div>
-
-                {isLoadingSpecialists ? (
-                  <div className="dossier-dept-grid" aria-busy="true">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="dossier-skeleton dossier-skeleton--dept"
-                      />
-                    ))}
-                  </div>
-                ) : isErrorSpecialists ? (
-                  <div role="alert" className="dossier-empty dossier-alert">
-                    <p>Failed to load specialties. Please try again.</p>
-                    <button
-                      type="button"
-                      onClick={() => void refetchSpecialists()}
-                      className="dossier-btn dossier-btn--outline-dark dossier-btn--sm"
-                    >
-                      Retry
-                    </button>
-                  </div>
-                ) : filteredSpecialists.length === 0 ? (
-                  <div className="dossier-empty">
-                    <p>No specialties available yet.</p>
-                  </div>
-                ) : (
-                  <div className="dossier-dept-grid">
-                    {filteredSpecialists.map((specialist, index) => (
-                      <SpecialistCard
-                        key={specialist.id}
-                        specialist={specialist}
-                        index={index}
-                        lazy={index >= 4}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </section>
-          )}
-
-          {showDoctorsSection && (
-            <section id="Our-Doctor" className="dossier-band dossier-band-navy">
-              <div className="dossier-container">
-                <div className="dossier-section-head">
-                  <div className="dossier-section-title-group">
-                    <span className="dossier-eyebrow dossier-eyebrow--gold">
-                      02 / Physicians
-                    </span>
-                    <h2 className="dossier-h2">
-                      Available Specialists &amp; Fees
+          ) : (
+            <>
+              {(!normalizedQuery ||
+                Boolean(filteredSpecialists && filteredSpecialists.length > 0)) && (
+                <div
+                  id="Browse-Specialist"
+                  className="flex flex-col w-full p-5 gap-4"
+                >
+                  <div className="flex flex-col gap-1">
+                    <h2 className="font-bold text-lg text-brand-white">
+                      Browse Specialist
                     </h2>
-                  </div>
-                  {!isLoadingDoctors && !isErrorDoctors && (
-                    <p className="dossier-section-note">
-                      {visibleDoctors.length} listed
+                    <p className="font-semibold text-sm text-brand-muted leading-none">
+                      Find Our Expert Doctors
                     </p>
+                  </div>
+                  {filteredSpecialists && filteredSpecialists.length > 0 && (
+                    <div className="grid grid-cols-2 gap-4">
+                      {filteredSpecialists.map((specialist, index) => (
+                        <SpecialistCard
+                          key={specialist.id}
+                          specialist={specialist}
+                          lazy={index >= 4}
+                        />
+                      ))}
+                    </div>
                   )}
                 </div>
+              )}
 
-                {!isLoadingDoctors &&
-                  !isErrorDoctors &&
-                  doctorSpecialties.length > 0 && (
-                  <div
-                    role="group"
-                    aria-label="Filter physicians by specialty"
-                    className="dossier-filter-bar"
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={activeSpecialistId === null}
-                      onClick={() => setSelectedSpecialistId(null)}
-                      className="dossier-filter-chip"
-                    >
-                      <span>All</span>
-                      <span className="dossier-filter-count">
-                        {searchFilteredDoctors.length}
-                      </span>
-                    </button>
-                    {doctorSpecialties.map((specialty) => (
-                      <button
-                        key={specialty.id}
-                        type="button"
-                        aria-pressed={activeSpecialistId === specialty.id}
-                        onClick={() =>
-                          setSelectedSpecialistId(
-                            activeSpecialistId === specialty.id
-                              ? null
-                              : specialty.id
-                          )
-                        }
-                        className="dossier-filter-chip"
+              {(!normalizedQuery ||
+                Boolean(filteredDoctors && filteredDoctors.length > 0)) && (
+                <div
+                  id="Our-Doctor"
+                  className="flex flex-col w-full py-5 gap-4 mt-3"
+                >
+                  <div className="flex flex-col gap-1 px-5">
+                    <h2 className="font-bold text-lg text-brand-white">
+                      Our Great Doctors
+                    </h2>
+                    <p className="font-semibold text-sm text-brand-muted leading-none">
+                      Make Appointment
+                    </p>
+                  </div>
+                  {filteredDoctors && filteredDoctors.length > 0 && (
+                    <div className="swiper w-full">
+                      <Swiper
+                        className="swiper-wrapper w-full"
+                        direction="horizontal"
+                        spaceBetween={20}
+                        slidesPerView="auto"
+                        slidesOffsetAfter={20}
+                        slidesOffsetBefore={20}
                       >
-                        <span>{specialty.name}</span>
-                        <span className="dossier-filter-count">
-                          {specialty.count}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {isLoadingDoctors ? (
-                  <div className="dossier-doc-grid" aria-busy="true">
-                    {Array.from({ length: 3 }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="dossier-skeleton dossier-skeleton--doc"
-                      />
-                    ))}
-                  </div>
-                ) : isErrorDoctors ? (
-                  <div role="alert" className="dossier-empty dossier-alert">
-                    <p>Failed to load physicians. Please try again.</p>
-                    <button
-                      type="button"
-                      onClick={() => void refetchDoctors()}
-                      className="dossier-btn dossier-btn--outline-dark dossier-btn--sm"
-                    >
-                      Retry
-                    </button>
-                  </div>
-                ) : visibleDoctors.length === 0 ? (
-                  <div className="dossier-empty">
-                    <p>No physicians available yet.</p>
-                  </div>
-                ) : (
-                  <div className="dossier-doc-grid">
-                    {visibleDoctors.map((doctor) => {
-                      const price = doctor.specialist?.price;
-                      const location = [
-                        doctor.hospital?.name,
-                        doctor.hospital?.city,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ");
-
-                      return (
-                        <Link
-                          key={doctor.id}
-                          to={`/customer/doctor/details/${doctor.id}`}
-                          className="dossier-doc-card"
-                        >
-                          <div className="dossier-doc-media">
-                            <img
-                              src={doctor.photo}
-                              alt={doctor.name}
-                              loading="lazy"
-                            />
-                            {doctor.specialist?.name && (
-                              <span className="dossier-stamp dossier-doc-stamp">
-                                {doctor.specialist.name}
-                              </span>
-                            )}
-                          </div>
-                          <div className="dossier-doc-body">
-                            <h3 className="dossier-doc-name">{doctor.name}</h3>
-                            {location && (
-                              <p className="dossier-doc-hospital">{location}</p>
-                            )}
-                            <div className="dossier-doc-footer">
-                              <div className="dossier-doc-meta">
-                                <span className="dossier-doc-yoe">
-                                  {doctor.yoe} yrs exp
-                                </span>
-                                {typeof price === "number" && (
-                                  <span className="dossier-doc-fee">
-                                    {formatRupiah(price)}
-                                  </span>
-                                )}
+                        {filteredDoctors.map((doctor) => (
+                          <SwiperSlide
+                            key={doctor.id}
+                            className="swiper-slide !w-fit"
+                          >
+                            <Link
+                              to={`/customer/doctor/details/${doctor.id}`}
+                              className="flex brand-focus-gold rounded-2xl"
+                            >
+                              <div className="brand-card-glass flex flex-col overflow-hidden w-[300px] shrink-0">
+                                <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
+                                  <img
+                                    src={doctor.photo}
+                                    className="size-full object-cover"
+                                    alt={doctor.name}
+                                    loading="lazy"
+                                  />
+                                  <img
+                                    src="/assets/images/icons/available.svg"
+                                    className="w-[100px] absolute top-4 left-4"
+                                    alt="Available"
+                                  />
+                                </div>
+                                <div className="flex items-center justify-between py-3 px-4 bg-white/10 border-t border-white/10">
+                                  <p className="font-bold leading-none text-brand-white overflow-hidden truncate">
+                                    {doctor.hospital.name}
+                                  </p>
+                                  <img
+                                    src="/assets/images/icons/hospital-white-fill.svg"
+                                    className="flex size-5 shrink-0"
+                                    alt=""
+                                  />
+                                </div>
+                                <div className="flex items-center justify-between py-5 px-4">
+                                  <div className="flex flex-col gap-[6px]">
+                                    <p className="font-semibold text-lg text-brand-white w-[190px] overflow-hidden truncate">
+                                      {doctor.name}
+                                    </p>
+                                    <div className="flex items-center gap-1 text-nowrap">
+                                      <img
+                                        src="/assets/images/icons/stetoscop-grey.svg"
+                                        className="flex size-5 shrink-0 brand-icon-on-dark"
+                                        alt=""
+                                      />
+                                      <p className="font-semibold text-brand-muted leading-none">
+                                        {doctor.specialist.name}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <RatingBadge />
+                                </div>
                               </div>
-                              <span className="dossier-doc-cta">Book →</span>
-                            </div>
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </section>
-          )}
-
-          {showHospitalsSection && (
-            <section
-              id="Partner-Hospitals"
-              className="dossier-band dossier-band-navy-alt"
-            >
-              <div className="dossier-container">
-                <div className="dossier-section-head">
-                  <div className="dossier-section-title-group">
-                    <span className="dossier-eyebrow dossier-eyebrow--gold">
-                      03 / Hospitals
-                    </span>
-                    <h2 className="dossier-h2">Partner Hospitals</h2>
-                  </div>
-                  {!isLoadingHospitals && !isErrorHospitals && (
-                    <p className="dossier-section-note">
-                      {filteredHospitals.length}{" "}
-                      {filteredHospitals.length === 1
-                        ? "facility"
-                        : "facilities"}
-                    </p>
+                            </Link>
+                          </SwiperSlide>
+                        ))}
+                      </Swiper>
+                    </div>
                   )}
                 </div>
+              )}
 
-                {isLoadingHospitals ? (
-                  <div className="dossier-hosp-grid" aria-busy="true">
-                    {Array.from({ length: 3 }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="dossier-skeleton dossier-skeleton--hosp"
-                      />
-                    ))}
+              {(!normalizedQuery ||
+                Boolean(filteredHospitals && filteredHospitals.length > 0)) && (
+                <div
+                  id="Partner-Hospitals"
+                  className="flex flex-col w-full py-5 gap-4 mt-3 mb-5"
+                >
+                  <div className="flex flex-col gap-1 px-5">
+                    <h2 className="font-bold text-lg text-brand-white">
+                      Partner Hospitals
+                    </h2>
+                    <p className="font-semibold text-sm text-brand-muted leading-none">
+                      Browse by Location
+                    </p>
                   </div>
-                ) : isErrorHospitals ? (
-                  <div role="alert" className="dossier-empty dossier-alert">
-                    <p>Failed to load partner hospitals. Please try again.</p>
-                    <button
-                      type="button"
-                      onClick={() => void refetchHospitals()}
-                      className="dossier-btn dossier-btn--outline-dark dossier-btn--sm"
-                    >
-                      Retry
-                    </button>
-                  </div>
-                ) : filteredHospitals.length === 0 ? (
-                  <div className="dossier-empty">
-                    <p>No partner hospitals available yet.</p>
-                  </div>
-                ) : (
-                  <div className="dossier-hosp-grid">
-                    {filteredHospitals.map((hospital) => (
-                      <Link
-                        key={hospital.id}
-                        to={`/customer/hospital/details/${hospital.id}`}
-                        className="dossier-hosp-card"
+                  {filteredHospitals && filteredHospitals.length > 0 && (
+                    <div className="swiper w-full">
+                      <Swiper
+                        className="swiper-wrapper w-full"
+                        direction="horizontal"
+                        spaceBetween={20}
+                        slidesPerView="auto"
+                        slidesOffsetAfter={20}
+                        slidesOffsetBefore={20}
                       >
-                        <div className="dossier-hosp-media">
-                          <img
-                            src={hospital.photo}
-                            alt={hospital.name}
-                            loading="lazy"
-                          />
-                        </div>
-                        <div className="dossier-hosp-body">
-                          <span className="dossier-stamp dossier-stamp--gold-dark">
-                            {hospital.city}
-                          </span>
-                          <h3 className="dossier-hosp-name">{hospital.name}</h3>
-                          <div className="dossier-hosp-footer">
-                            <span className="dossier-hosp-stats">
-                              {hospital.doctors_count}{" "}
-                              {hospital.doctors_count === 1
-                                ? "Physician"
-                                : "Physicians"}{" "}
-                              · {hospital.specialists_count}{" "}
-                              {hospital.specialists_count === 1
-                                ? "Dept"
-                                : "Depts"}
-                            </span>
-                            <span className="dossier-hosp-cta">View →</span>
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </section>
+                        {filteredHospitals.map((hospital) => (
+                          <SwiperSlide
+                            key={hospital.id}
+                            className="swiper-slide !w-fit"
+                          >
+                            <Link
+                              to={`/customer/hospital/details/${hospital.id}`}
+                              className="flex brand-focus-gold rounded-2xl"
+                            >
+                              <div className="brand-card-glass flex flex-col overflow-hidden w-[220px] shrink-0">
+                                <div className="relative flex w-full h-[180px] bg-brand-navy-surface overflow-hidden">
+                                  <img
+                                    src={hospital.photo}
+                                    className="size-full object-cover"
+                                    alt={hospital.name}
+                                    loading="lazy"
+                                  />
+                                </div>
+                                <div className="flex flex-col gap-2 py-5 px-4">
+                                  <p className="font-semibold text-brand-white w-[188px] overflow-hidden truncate">
+                                    {hospital.name}
+                                  </p>
+                                  <div className="flex items-center gap-1 text-nowrap min-w-0">
+                                    <img
+                                      src="/assets/images/icons/location-grey.svg"
+                                      className="flex size-5 shrink-0 brand-icon-on-dark"
+                                      alt=""
+                                    />
+                                    <p className="font-semibold text-brand-muted truncate">
+                                      {hospital.city}
+                                    </p>
+                                  </div>
+                                  <div className="flex items-center gap-1 text-nowrap min-w-0">
+                                    <img
+                                      src="/assets/images/icons/profile-2user-grey.svg"
+                                      className="flex size-5 shrink-0 brand-icon-on-dark"
+                                      alt=""
+                                    />
+                                    <p className="font-semibold text-sm text-brand-muted leading-none truncate">
+                                      {hospital.doctors_count} Doctors
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            </Link>
+                          </SwiperSlide>
+                        ))}
+                      </Swiper>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           )}
-        </>
-      )}
-    </CustomerShell>
+        </main>
+        <CustomerMenuBar active="home" />
+      </div>
+    </div>
   );
 }
 

@@ -6,7 +6,4 @@ export const formatDate = (iso: string) => {
       year: "numeric",
     }).format(date);
   };
-
-export const formatRupiah = (amount: number): string =>
-  `Rp ${amount.toLocaleString("id-ID")}`;
   
