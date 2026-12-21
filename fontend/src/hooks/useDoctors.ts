@@ -79,7 +79,7 @@ export const useCreateDoctor = () => {
 export const useUpdateDoctor = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<Doctor, AxiosError<ApiErrorResponse>, { id: number } & CreateDoctorPayload>({
+  return useMutation<Doctor, AxiosError<ApiErrorResponse>, { id: number } & Omit<CreateDoctorPayload, "photo"> & { photo?: File }>({
     mutationFn: async ({ id, ...payload }) => {
       const formData = new FormData();
       formData.append("name", payload.name);
@@ -103,23 +103,6 @@ export const useUpdateDoctor = () => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: ["doctors"] });
       queryClient.invalidateQueries({ queryKey: ["doctor", id] });
-    },
-  });
-};
-
-
-export const useDeleteDoctor = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (id: number) => {
-      await apiClient.delete(`/doctors/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["doctors"] });
-    },
-    onError: (error: AxiosError) => {
-      console.error("Failed to delete category:", error.message);
     },
   });
 };

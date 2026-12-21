@@ -17,4 +17,9 @@ export const hospitalSchema = z.object({
     }),
 });
 
+export const editHospitalSchema = hospitalSchema.extend({
+  photo: hospitalSchema.shape.photo.optional(),
+});
+
 export type HospitalFormData = z.infer<typeof hospitalSchema>;
+export type EditHospitalFormData = z.infer<typeof editHospitalSchema>;

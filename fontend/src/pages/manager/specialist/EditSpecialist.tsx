@@ -3,8 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  specialistSchema,
-  SpecialistFormData,
+  editSpecialistSchema,
+  EditSpecialistFormData,
 } from "../../../schemas/specialistSchema";
 import {
   useFetchSpecialist,
@@ -12,7 +12,7 @@ import {
 } from "../../../hooks/useSpecialists";
 import { ApiErrorResponse } from "../../../types/types";
 import { AxiosError } from "axios";
-import UserProfileCard from "../../../components/UserProfileCard";
+import AdminTopBar from "../../../components/AdminTopBar";
 
 const EditSpecialist = () => {
   const { id } = useParams<{ id: string }>();
@@ -22,6 +22,11 @@ const EditSpecialist = () => {
   const [imagePreview, setImagePreview] = useState(
     "/assets/images/icons/gallery-grey.svg"
   );
+
+  useEffect(() => {
+    if (!imagePreview.startsWith("blob:")) return;
+    return () => URL.revokeObjectURL(imagePreview);
+  }, [imagePreview]);
 
   const { data: specialist, isPending: isLoading } = useFetchSpecialist(
     Number(id)
@@ -36,8 +41,8 @@ const EditSpecialist = () => {
     setError,
     setValue,
     formState: { errors },
-  } = useForm<SpecialistFormData>({
-    resolver: zodResolver(specialistSchema),
+  } = useForm<EditSpecialistFormData>({
+    resolver: zodResolver(editSpecialistSchema),
   });
 
   useEffect(() => {
@@ -51,7 +56,9 @@ const EditSpecialist = () => {
     }
   }, [specialist, setValue]);
 
-  const onSubmit = (data: SpecialistFormData) => {
+  const onSubmit = (data: EditSpecialistFormData) => {
+    setError("root", { type: "server", message: "" });
+
     updateSpecialist(
       { id: Number(id), ...data },
       {
@@ -60,10 +67,15 @@ const EditSpecialist = () => {
           const { message, errors: fieldErrors } = error.response?.data || {};
           if (message) {
             setError("root", { type: "server", message });
+          } else if (!fieldErrors) {
+            setError("root", {
+              type: "server",
+              message: "Failed to update specialist. Please try again.",
+            });
           }
           if (fieldErrors) {
             Object.entries(fieldErrors).forEach(([key, value]) => {
-              setError(key as keyof SpecialistFormData, {
+              setError(key as keyof EditSpecialistFormData, {
                 type: "server",
                 message: value[0],
               });
@@ -76,62 +88,11 @@ const EditSpecialist = () => {
 
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <div
-          id="Top-Bar"
-          className="flex items-center w-full gap-6 mt-[30px] mb-6"
-        >
-          <div className="flex items-center gap-6 h-[102px] bg-white w-full rounded-3xl p-[18px]">
-            <div className="flex flex-col gap-2 w-full">
-              <h1 className="font-bold text-2xl capitalize">
-                Add New Specialist
-              </h1>
-              <Link
-                to={`/admin/specialists/`}
-                className="flex items-center gap-1 font-semibold text-monday-gray text-lg leading-none"
-              >
-                <img
-                  src="/assets/images/icons/arrow-left-grey.svg"
-                  className="size-[18px] flex shrink-0"
-                  alt="icon"
-                />
-                Manage Specialist
-              </Link>
-            </div>
-            <div className="flex items-center flex-nowrap gap-3">
-              <a href="#">
-                <div className="flex size-14 rounded-full bg-monday-gray-background items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/search-normal-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-              </a>
-              <a href="#">
-                <div className="flex size-14 rounded-full bg-monday-gray-background items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/notification-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-              </a>
-              <div className="relative w-fit">
-                <div className="flex size-14 rounded-full bg-monday-lime-green items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/help-desk-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-                <p className="absolute transform -translate-x-1/2 left-1/2 -bottom-2 rounded-[20px] py-1 px-2 bg-monday-black text-white w-fit font-extrabold text-[8px]">
-                  24/7
-                </p>
-              </div>
-            </div>
-          </div>
-          <UserProfileCard />
-        </div>
+        <AdminTopBar
+          title="Edit Specialist"
+          backTo="/admin/specialists"
+          backLabel="Manage Specialist"
+        />
         <main className="flex flex-col gap-5 flex-1">
           {isLoading ? (
             <p className="p-6 font-medium text-monday-gray">
@@ -165,11 +126,13 @@ const EditSpecialist = () => {
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (file) {
-                        setValue("photo", file);
+                        setValue("photo", file, { shouldValidate: true });
                         setImagePreview(URL.createObjectURL(file));
                       } else {
+                        setValue("photo", undefined, { shouldValidate: true });
                         setImagePreview(
-                          "/assets/images/icons/gallery-grey.svg"
+                          specialist?.photo ||
+                            "/assets/images/icons/gallery-grey.svg"
                         );
                       }
                     }}
@@ -189,7 +152,7 @@ const EditSpecialist = () => {
               </div>
             </div>
             {errors.photo && (
-              <p className="text-red-500">
+              <p className="text-monday-red">
                 <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                   {errors.photo.message}
                 </span>
@@ -224,7 +187,7 @@ const EditSpecialist = () => {
                   />
                 </label>
                 {errors.name && (
-                  <p className="text-red-500">
+                  <p className="text-monday-red">
                     <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                       {errors.name.message}
                     </span>
@@ -262,7 +225,7 @@ const EditSpecialist = () => {
                   />
                 </label>
                 {errors.price && (
-                  <p className="text-red-500">
+                  <p className="text-monday-red">
                     <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                       {errors.price.message}
                     </span>
@@ -303,7 +266,7 @@ const EditSpecialist = () => {
                   </div>
                 </label>
                 {errors.about && (
-                  <p className="text-red-500">
+                  <p className="text-monday-red">
                     <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                       {errors.about.message}
                     </span>
@@ -311,6 +274,14 @@ const EditSpecialist = () => {
                 )}
               </div>
             </div>
+            {errors.root?.message && (
+              <p
+                role="alert"
+                className="rounded-2xl bg-monday-red/10 p-4 font-semibold text-monday-red"
+              >
+                {errors.root.message}
+              </p>
+            )}
             <div className="flex items-center justify-end gap-4">
               <Link
                 to={`/admin/specialists/`}

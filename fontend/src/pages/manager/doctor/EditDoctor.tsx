@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { doctorSchema, DoctorFormData } from "../../../schemas/doctorSchema";
+import { editDoctorSchema, EditDoctorFormData } from "../../../schemas/doctorSchema";
 import { AxiosError } from "axios";
 import { ApiErrorResponse } from "../../../types/types";
 import { useFetchDoctor, useUpdateDoctor } from "../../../hooks/useDoctors";
 import { useFetchHospitals } from "../../../hooks/useHospitals";
 import { useFetchSpecialists } from "../../../hooks/useSpecialists";
-import UserProfileCard from "../../../components/UserProfileCard";
+import AdminTopBar from "../../../components/AdminTopBar";
 
 const EditDoctor = () => {
   const { id } = useParams<{ id: string }>();
@@ -24,14 +24,19 @@ const EditDoctor = () => {
     "/assets/images/icons/gallery-grey.svg"
   );
 
+  useEffect(() => {
+    if (!imagePreview.startsWith("blob:")) return;
+    return () => URL.revokeObjectURL(imagePreview);
+  }, [imagePreview]);
+
   const {
     register,
     handleSubmit,
     setValue,
     setError,
     formState: { errors },
-  } = useForm<DoctorFormData>({
-    resolver: zodResolver(doctorSchema),
+  } = useForm<EditDoctorFormData>({
+    resolver: zodResolver(editDoctorSchema),
   });
 
   useEffect(() => {
@@ -48,7 +53,7 @@ const EditDoctor = () => {
     }
   }, [doctor, setValue]);
 
-  const onSubmit = (data: DoctorFormData) => {
+  const onSubmit = (data: EditDoctorFormData) => {
     setError("root", { type: "server", message: "" });
 
     updateDoctor(
@@ -59,10 +64,15 @@ const EditDoctor = () => {
           const { message, errors: fieldErrors } = error.response?.data || {};
           if (message) {
             setError("root", { type: "server", message });
+          } else if (!fieldErrors) {
+            setError("root", {
+              type: "server",
+              message: "Failed to update doctor. Please try again.",
+            });
           }
           if (fieldErrors) {
             Object.entries(fieldErrors).forEach(([key, value]) => {
-              setError(key as keyof DoctorFormData, {
+              setError(key as keyof EditDoctorFormData, {
                 type: "server",
                 message: value[0],
               });
@@ -75,60 +85,11 @@ const EditDoctor = () => {
 
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <div
-          id="Top-Bar"
-          className="flex items-center w-full gap-6 mt-[30px] mb-6"
-        >
-          <div className="flex items-center gap-6 h-[102px] bg-white w-full rounded-3xl p-[18px]">
-            <div className="flex flex-col gap-2 w-full">
-              <h1 className="font-bold text-2xl capitalize">Edit Doctor</h1>
-              <Link
-                to={"/admin/doctors"}
-                className="flex items-center gap-1 font-semibold text-monday-gray text-lg leading-none"
-              >
-                <img
-                  src="/assets/images/icons/arrow-left-grey.svg"
-                  className="size-[18px] flex shrink-0"
-                  alt="icon"
-                />
-                Manage Doctors
-              </Link>
-            </div>
-            <div className="flex items-center flex-nowrap gap-3">
-              <a href="#">
-                <div className="flex size-14 rounded-full bg-monday-gray-background items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/search-normal-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-              </a>
-              <a href="#">
-                <div className="flex size-14 rounded-full bg-monday-gray-background items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/notification-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-              </a>
-              <div className="relative w-fit">
-                <div className="flex size-14 rounded-full bg-monday-lime-green items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/help-desk-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-                <p className="absolute transform -translate-x-1/2 left-1/2 -bottom-2 rounded-[20px] py-1 px-2 bg-monday-black text-white w-fit font-extrabold text-[8px]">
-                  24/7
-                </p>
-              </div>
-            </div>
-          </div>
-          <UserProfileCard />
-        </div>
+        <AdminTopBar
+          title="Edit Doctor"
+          backTo="/admin/doctors"
+          backLabel="Manage Doctors"
+        />
         <main className="flex flex-col gap-5 flex-1">
           {isLoading ? (
             <p className="p-6 font-medium text-monday-gray">
@@ -162,11 +123,13 @@ const EditDoctor = () => {
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (file) {
-                        setValue("photo", file);
+                        setValue("photo", file, { shouldValidate: true });
                         setImagePreview(URL.createObjectURL(file));
                       } else {
+                        setValue("photo", undefined, { shouldValidate: true });
                         setImagePreview(
-                          "/assets/images/icons/gallery-grey.svg"
+                          doctor?.photo ||
+                            "/assets/images/icons/gallery-grey.svg"
                         );
                       }
                     }}
@@ -186,7 +149,7 @@ const EditDoctor = () => {
               </div>
             </div>
             {errors.photo && (
-              <p className="text-red-500">
+              <p className="text-monday-red">
                 <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                   {errors.photo.message}
                 </span>
@@ -221,7 +184,7 @@ const EditDoctor = () => {
                   />
                 </label>
                 {errors.name && (
-                  <p className="text-red-500">
+                  <p className="text-monday-red">
                     <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                       {errors.name.message}
                     </span>
@@ -262,7 +225,7 @@ const EditDoctor = () => {
                   </div>
                 </label>
                 {errors.about && (
-                  <p className="text-red-500">
+                  <p className="text-monday-red">
                     <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                       {errors.about.message}
                     </span>
@@ -297,9 +260,12 @@ const EditDoctor = () => {
                     id=""
                     className="appearance-none w-full h-[72px] font-semibold text-lg outline-none pl-20 pr-6 pb-[14.5px] pt-[32px]"
                   >
-                    <option value={doctor?.hospital.id}>
-                      {doctor?.hospital.name}
-                    </option>
+                    {doctor &&
+                      !hospitals?.some((h) => h.id === doctor.hospital.id) && (
+                        <option value={doctor.hospital.id}>
+                          {doctor.hospital.name}
+                        </option>
+                      )}
                     {hospitals?.map((hospital) => (
                       <option key={hospital.id} value={hospital.id}>
                         {hospital.name}
@@ -313,7 +279,7 @@ const EditDoctor = () => {
                   />
                 </label>
                 {errors.hospital_id && (
-                  <p className="text-red-500">
+                  <p className="text-monday-red">
                     <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                       {errors.hospital_id.message}
                     </span>
@@ -348,9 +314,14 @@ const EditDoctor = () => {
                     id=""
                     className="appearance-none w-full h-[72px] font-semibold text-lg outline-none pl-20 pr-6 pb-[14.5px] pt-[32px]"
                   >
-                    <option value={doctor?.specialist.id}>
-                      {doctor?.specialist.name}
-                    </option>
+                    {doctor &&
+                      !specialists?.some(
+                        (s) => s.id === doctor.specialist.id
+                      ) && (
+                        <option value={doctor.specialist.id}>
+                          {doctor.specialist.name}
+                        </option>
+                      )}
                     {specialists?.map((specialist) => (
                       <option key={specialist.id} value={specialist.id}>
                         {specialist.name}
@@ -364,7 +335,7 @@ const EditDoctor = () => {
                   />
                 </label>
                 {errors.specialist_id && (
-                  <p className="text-red-500">
+                  <p className="text-monday-red">
                     <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                       {errors.specialist_id.message}
                     </span>
@@ -376,7 +347,7 @@ const EditDoctor = () => {
               <p className="font-medium text-lg text-monday-gray mt-[24.5px]">
                 Choose Gender
               </p>
-              <div className="flex items-center gap-6 w-[500px] h-[56px">
+              <div className="flex items-center gap-6 w-[500px] h-[56px]">
                 <label className="group relative flex items-center h-full py-4 px-5 gap-4 rounded-3xl border-[2px] border-monday-border focus-within:border-monday-black transition-300 w-full">
                   <div className="flex h-full shrink-0 pr-4 pl-1 border-r-[1.5px] border-monday-border ">
                     <img
@@ -420,7 +391,7 @@ const EditDoctor = () => {
               </div>
             </div>
             {errors.gender && (
-              <p className="text-red-500">
+              <p className="text-monday-red">
                 <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                   {errors.gender.message}
                 </span>
@@ -445,7 +416,7 @@ const EditDoctor = () => {
                     {...register("yoe")}
                     className={`appearance-none w-full h-[72px] font-semibold text-lg rounded-3xl border-[2px] pl-20 pr-6 pb-[14.5px] pt-[34.5px] placeholder-shown:pt-[14.5px] focus:border-monday-black transition-300
                       ${
-                        errors.name
+                        errors.yoe
                           ? "group-[&.invalid]/errorState:border-monday-red"
                           : "border-monday-border"
                       }`}
@@ -458,7 +429,7 @@ const EditDoctor = () => {
                   </div>
                 </label>
                 {errors.yoe && (
-                  <p className="text-red-500">
+                  <p className="text-monday-red">
                     <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                       {errors.yoe.message}
                     </span>
@@ -466,12 +437,21 @@ const EditDoctor = () => {
                 )}
               </div>
             </div>
+            {errors.root?.message && (
+              <p
+                role="alert"
+                className="rounded-2xl bg-monday-red/10 p-4 font-semibold text-monday-red"
+              >
+                {errors.root.message}
+              </p>
+            )}
             <div className="flex items-center justify-end gap-4">
               <Link to={"/admin/doctors"} className="btn btn-red font-semibold">
                 Cancel
               </Link>
               <button
                 type="submit"
+                disabled={isUpdating}
                 className="btn btn-primary font-semibold rounded-full"
               >
                 {isUpdating ? "Saving..." : "Save data"}

@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import apiClient from "../api/axiosConfig";
-import { ApiErrorResponse, AssignHospitalSpecialistPayload, DeleteHospitalSpecialistPayload, Hospital } from "../types/types"; 
+import { ApiErrorResponse, AssignHospitalSpecialistPayload, DeleteHospitalSpecialistPayload } from "../types/types"; 
 
 
 
@@ -42,16 +42,5 @@ export const useDeleteHospitalSpecialist = () => {
       queryClient.invalidateQueries({ queryKey: ["hospital", hospital_id] });
       queryClient.invalidateQueries({ queryKey: ["hospitals"] });
     },
-  });
-}; 
-
-export const useHospitalsBySpecialist = (specialistId: number) => {
-  return useQuery<Hospital[]>({
-    queryKey: ["hospitals-by-specialist", specialistId],
-    queryFn: async () => {
-      const response = await apiClient.get(`/hospital-specialists/specialist/${specialistId}`);
-      return response.data.data;
-    },
-    enabled: !!specialistId,
   });
 };

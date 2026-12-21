@@ -62,7 +62,7 @@ export const useCreateHospital = () => {
 export const useUpdateHospital = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<Hospital, AxiosError<ApiErrorResponse>, { id: number } & CreateHospitalPayload>({
+  return useMutation<Hospital, AxiosError<ApiErrorResponse>, { id: number } & Omit<CreateHospitalPayload, "photo"> & { photo?: File }>({
     mutationFn: async ({ id, ...payload }) => {
       const formData = new FormData();
       formData.append("name", payload.name);
@@ -86,20 +86,6 @@ export const useUpdateHospital = () => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: ["hospitals"] });
       queryClient.invalidateQueries({ queryKey: ["hospital", id] });
-    },
-  });
-};
-
-
-export const useDeleteHospital = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (id: number) => {
-      await apiClient.delete(`/hospitals/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hospitals"] });
     },
   });
 };

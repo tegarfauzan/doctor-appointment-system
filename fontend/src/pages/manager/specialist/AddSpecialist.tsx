@@ -4,8 +4,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateSpecialist } from "../../../hooks/useSpecialists";
 import { ApiErrorResponse } from "../../../types/types";
-import UserProfileCard from "../../../components/UserProfileCard";
-import { useRef, useState } from "react";
+import AdminTopBar from "../../../components/AdminTopBar";
+import { useEffect, useRef, useState } from "react";
 import {
   SpecialistFormData,
   specialistSchema,
@@ -19,6 +19,11 @@ const AddSpecialist = () => {
   const [imagePreview, setImagePreview] = useState(
     "/assets/images/icons/gallery-grey.svg"
   );
+
+  useEffect(() => {
+    if (!imagePreview.startsWith("blob:")) return;
+    return () => URL.revokeObjectURL(imagePreview);
+  }, [imagePreview]);
 
   const {
     register,
@@ -36,21 +41,24 @@ const AddSpecialist = () => {
     createSpecialist(data, {
       onSuccess: () => navigate("/admin/specialists"),
       onError: (error: AxiosError<ApiErrorResponse>) => {
-        if (error.response) {
-          const { message, errors } = error.response.data;
+        const { message, errors } = error.response?.data || {};
 
-          if (message) {
-            setError("root", { type: "server", message });
-          }
+        if (message) {
+          setError("root", { type: "server", message });
+        } else if (!errors) {
+          setError("root", {
+            type: "server",
+            message: "Failed to save specialist. Please try again.",
+          });
+        }
 
-          if (errors) {
-            Object.entries(errors).forEach(([key, messages]) => {
-              setError(key as keyof SpecialistFormData, {
-                type: "server",
-                message: messages[0],
-              });
+        if (errors) {
+          Object.entries(errors).forEach(([key, messages]) => {
+            setError(key as keyof SpecialistFormData, {
+              type: "server",
+              message: messages[0],
             });
-          }
+          });
         }
       },
     });
@@ -58,62 +66,11 @@ const AddSpecialist = () => {
 
   return (
     <div id="Content" className="flex flex-col flex-1 p-6 pt-0">
-        <div
-          id="Top-Bar"
-          className="flex items-center w-full gap-6 mt-[30px] mb-6"
-        >
-          <div className="flex items-center gap-6 h-[102px] bg-white w-full rounded-3xl p-[18px]">
-            <div className="flex flex-col gap-2 w-full">
-              <h1 className="font-bold text-2xl capitalize">
-                Add New Specialist
-              </h1>
-              <Link
-                to={`/admin/specialists/`}
-                className="flex items-center gap-1 font-semibold text-monday-gray text-lg leading-none"
-              >
-                <img
-                  src="/assets/images/icons/arrow-left-grey.svg"
-                  className="size-[18px] flex shrink-0"
-                  alt="icon"
-                />
-                Manage Specialist
-              </Link>
-            </div>
-            <div className="flex items-center flex-nowrap gap-3">
-              <a href="#">
-                <div className="flex size-14 rounded-full bg-monday-gray-background items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/search-normal-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-              </a>
-              <a href="#">
-                <div className="flex size-14 rounded-full bg-monday-gray-background items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/notification-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-              </a>
-              <div className="relative w-fit">
-                <div className="flex size-14 rounded-full bg-monday-lime-green items-center justify-center overflow-hidden">
-                  <img
-                    src="/assets/images/icons/help-desk-black.svg"
-                    className="size-6"
-                    alt="icon"
-                  />
-                </div>
-                <p className="absolute transform -translate-x-1/2 left-1/2 -bottom-2 rounded-[20px] py-1 px-2 bg-monday-black text-white w-fit font-extrabold text-[8px]">
-                  24/7
-                </p>
-              </div>
-            </div>
-          </div>
-          <UserProfileCard />
-        </div>
+        <AdminTopBar
+          title="Add New Specialist"
+          backTo="/admin/specialists"
+          backLabel="Manage Specialist"
+        />
         <main className="flex flex-col gap-5 flex-1">
           <form
             onSubmit={handleSubmit(onSubmit)}
@@ -166,7 +123,7 @@ const AddSpecialist = () => {
               </div>
             </div>
             {errors.photo && (
-              <p className="text-red-500">
+              <p className="text-monday-red">
                 <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                   {errors.photo.message}
                 </span>
@@ -201,7 +158,7 @@ const AddSpecialist = () => {
                   />
                 </label>
                 {errors.name && (
-                  <p className="text-red-500">
+                  <p className="text-monday-red">
                     <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                       {errors.name.message}
                     </span>
@@ -239,7 +196,7 @@ const AddSpecialist = () => {
                   />
                 </label>
                 {errors.price && (
-                  <p className="text-red-500">
+                  <p className="text-monday-red">
                     <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                       {errors.price.message}
                     </span>
@@ -280,7 +237,7 @@ const AddSpecialist = () => {
                   </div>
                 </label>
                 {errors.about && (
-                  <p className="text-red-500">
+                  <p className="text-monday-red">
                     <span className="font-semibold text-lg text-monday-red leading-none group-[&.invalid]/errorState:block">
                       {errors.about.message}
                     </span>
@@ -288,6 +245,14 @@ const AddSpecialist = () => {
                 )}
               </div>
             </div>
+            {errors.root?.message && (
+              <p
+                role="alert"
+                className="rounded-2xl bg-monday-red/10 p-4 font-semibold text-monday-red"
+              >
+                {errors.root.message}
+              </p>
+            )}
             <div className="flex items-center justify-end gap-4">
               <Link
                 to={`/admin/specialists/`}

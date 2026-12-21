@@ -20,5 +20,10 @@ export const specialistSchema = z.object({
     }),
 });
 
+export const editSpecialistSchema = specialistSchema.extend({
+  photo: specialistSchema.shape.photo.optional(),
+});
+
 export type SpecialistFormData = z.infer<typeof specialistSchema>;
+export type EditSpecialistFormData = z.infer<typeof editSpecialistSchema>;
 

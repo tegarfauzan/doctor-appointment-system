@@ -17,4 +17,9 @@ export const doctorSchema = z.object({
   yoe: z.coerce.number().min(1, "Experience must be at least 1 year"),
 });
 
+export const editDoctorSchema = doctorSchema.extend({
+  photo: doctorSchema.shape.photo.optional(),
+});
+
 export type DoctorFormData = z.infer<typeof doctorSchema>;
+export type EditDoctorFormData = z.infer<typeof editDoctorSchema>;

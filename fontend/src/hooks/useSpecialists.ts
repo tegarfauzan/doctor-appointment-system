@@ -56,7 +56,7 @@ export const useUpdateSpecialist = () => {
   return useMutation<
     Specialist,  
     AxiosError<ApiErrorResponse>,  
-    { id: number } & CreateSpecialistPayload  
+    { id: number } & Omit<CreateSpecialistPayload, "photo"> & { photo?: File }  
   >({
     mutationFn: async ({ id, ...payload }) => {
       const formData = new FormData();
@@ -78,21 +78,6 @@ export const useUpdateSpecialist = () => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: ["specialists"] });
       queryClient.invalidateQueries({ queryKey: ["specialist", id] });
-    },
-  });
-};
-
-
- 
-export const useDeleteSpecialist = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (id: number) => {
-      await apiClient.delete(`/specialists/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["specialists"] });
     },
   });
 };
